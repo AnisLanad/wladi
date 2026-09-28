@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ecomm
+      POSTGRES_PASSWORD: ecomm
+      POSTGRES_DB: ecomm
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ecomm -d ecomm"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: dev-insecure-change-me
+      DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,10.0.2.2,backend
+      DATABASE_URL: postgres://ecomm:ecomm@db:5432/ecomm
+      DATABASE_URL_TEST: postgres://ecomm:ecomm@db:5432/ecomm_test
+      CORS_ORIGIN: http://localhost:8080
+    ports:
+      - "3000:8000"
+    volumes:
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Taches periodiques : publication planifiee des produits (Module 3).
+  scheduler:
+    build: ./backend
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do python manage.py publish_scheduled_products; sleep 60; done"]
+    environment:
+      DJANGO_SECRET_KEY: dev-insecure-change-me
+      DJANGO_DEBUG: "true"
+      DATABASE_URL: postgres://ecomm:ecomm@db:5432/ecomm
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  static_data:
+  media_data:

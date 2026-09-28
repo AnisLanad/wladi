@@ -1,0 +1,523 @@
+{
+  "app": {
+    "title": "Lajouzi Admin"
+  },
+  "common": {
+    "save": "Save",
+    "saving": "Saving…",
+    "saveError": "Saving failed. Please try again.",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "sort": "Sort",
+    "filter": "Filter",
+    "export": "Export",
+    "all": "All",
+    "apply": "Apply",
+    "reset": "Reset",
+    "clear": "Clear",
+    "searchPlaceholder": "Search in the dashboard",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleting": "Deleting…",
+    "create": "Create",
+    "add": "Add",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "actions": "Actions",
+    "remove": "Remove",
+    "back": "Back"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "invalid": "Invalid value.",
+    "email": "Invalid email address.",
+    "phone": "Invalid phone number.",
+    "tooLong": "This text is too long.",
+    "passwordMin": "At least 8 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "imageType": "Unsupported format (PNG, JPEG or WebP).",
+    "imageTooLarge": "The image must not exceed 2 MB.",
+    "price": "Invalid amount (e.g. 3500.00).",
+    "integer": "Positive whole number expected.",
+    "url": "Invalid URL.",
+    "hex": "Expected format: #RRGGBB.",
+    "catalogImageTooLarge": "The image must not exceed 5 MB.",
+    "imageRequired": "An image is required."
+  },
+  "nav": {
+    "main": "Main navigation",
+    "secondary": "Help and settings",
+    "dashboard": "Dashboard",
+    "catalogue": "Catalogue",
+    "orders": "Orders",
+    "confirmations": "Confirmations",
+    "validations": "Validations",
+    "help": "Help",
+    "settings": "Settings",
+    "profile": "My profile",
+    "activity": "Activity log",
+    "logout": "Log out",
+    "language": "Language",
+    "userMenu": "Account menu",
+    "languages": {
+      "fr": "Français",
+      "en": "English"
+    }
+  },
+  "auth": {
+    "title": "Back-office sign in",
+    "subtitle": "Restricted to store administrators.",
+    "email": "Email",
+    "emailPlaceholder": "admin@lajouzi.dz",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "errors": {
+      "INVALID_CREDENTIALS": "Incorrect email or password.",
+      "ADMIN_ONLY": "This account cannot access the back-office.",
+      "EMAIL_NOT_VERIFIED": "Email not verified. A verification code has been sent to you.",
+      "TOO_MANY_REQUESTS": "Too many attempts. Try again in a minute.",
+      "NETWORK_ERROR": "Server unreachable. Check that the API is running.",
+      "generic": "Unable to sign in. Please try again."
+    }
+  },
+  "notifications": {
+    "bell": "Notifications",
+    "bellUnread": "Notifications ({count} unread)",
+    "title": "Notifications",
+    "markAllRead": "Mark all as read",
+    "empty": "No notifications.",
+    "error": "Unable to load notifications."
+  },
+  "table": {
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "empty": "No results.",
+    "error": "Unable to load data.",
+    "retry": "Retry",
+    "pagination": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}"
+  },
+  "dashboard": {
+    "title": "Overview",
+    "greeting": "Hello {name}! Check out what's happening"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "dashboard": "KPIs, recent orders and alerts come with the “Admin dashboard & Reporting” module.",
+    "catalogue": "Category and product management comes with the “Catalogue” module.",
+    "orders": "Order list and details come with the “Checkout & Payment” module.",
+    "confirmations": "The confirmation call queue comes with the “Phone confirmation” module.",
+    "validations": "CCP receipt validation comes with the “Checkout & Payment” module.",
+    "help": "The help center will be added later.",
+    "settings_delivery": "Delivery rates and wilayas come with the “Addresses & Delivery” module.",
+    "settings_payment": "Payment methods come with the “Store settings” module.",
+    "settings_workflow": "Phone confirmation and stock management come with the “Store settings” module.",
+    "settings_integrations": "Integrations (Yalidine, Firebase, SMS) come with the “Store settings” module."
+  },
+  "settings": {
+    "tabs": {
+      "label": "Settings sections",
+      "general": "General",
+      "delivery": "Delivery",
+      "payment": "Payment",
+      "workflow": "Workflow",
+      "integrations": "Integrations"
+    },
+    "general": {
+      "loadError": "Unable to load settings.",
+      "storeInfo": "Store information",
+      "storeName": "Name of the store",
+      "email": "Email",
+      "phone": "Phone number",
+      "timezone": "Timezone",
+      "currency": "Currency",
+      "currencies": {
+        "DZD": "DZD — Algerian dinar",
+        "EUR": "EUR — Euro",
+        "USD": "USD — US dollar"
+      },
+      "interfaceLanguage": "Interface language",
+      "interfaceLanguageHint": "Default language of the store and the back-office.",
+      "about": "About",
+      "logo": "Store logo",
+      "storeLabel": "Online store",
+      "changeLogo": "Change logo",
+      "removeLogo": "Remove",
+      "language": "Language",
+      "saved": "Settings saved."
+    }
+  },
+  "profile": {
+    "loadError": "Unable to load your profile.",
+    "roles": {
+      "admin": "Super Admin",
+      "customer": "Customer"
+    },
+    "personal": {
+      "title": "Personal information",
+      "saved": "Profile updated.",
+      "avatarSaved": "Profile picture updated.",
+      "changeAvatar": "Change profile picture",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "emailHint": "The sign-in email cannot be changed here.",
+      "phone": "Phone number"
+    },
+    "password": {
+      "title": "Password",
+      "description": "Your other sessions will be signed out.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "saved": "Password changed.",
+      "invalidCurrent": "The current password is incorrect."
+    },
+    "preferences": {
+      "title": "Notification preferences",
+      "description": "Choose which alerts reach your bell.",
+      "notify_new_orders": {
+        "label": "New orders",
+        "description": "Alert for each order placed."
+      },
+      "notify_pending_receipts": {
+        "label": "Pending receipts",
+        "description": "A CCP receipt awaits your approval."
+      },
+      "notify_stock_alerts": {
+        "label": "Stock alerts",
+        "description": "Products below the alert threshold."
+      },
+      "notify_weekly_reports": {
+        "label": "Weekly reports",
+        "description": "Weekly performance summary."
+      }
+    },
+    "security": {
+      "title": "Security",
+      "twoFactor": "Two-factor authentication (2FA)",
+      "twoFactorHint": "One-time code at sign in.",
+      "twoFactorSoon": "Coming soon",
+      "sessions": "Active sessions",
+      "sessionsError": "Unable to load sessions.",
+      "current": "Current",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this session?",
+      "revokeDescription": "The device “{device}” will be signed out.",
+      "revoked": "Session revoked."
+    },
+    "account": {
+      "title": "Account",
+      "role": "Role",
+      "createdAt": "Created",
+      "lastLogin": "Last login",
+      "twoFactor": "2FA",
+      "twoFactorDisabled": "Disabled",
+      "delete": "Delete this account",
+      "deleteTitle": "Delete your administrator account?",
+      "deleteDescription": "Your account will be deactivated and all your sessions closed. Another administrator will have to reactivate it.",
+      "deleteConfirm": "Delete",
+      "lastAdmin": "The last administrator account cannot be deleted."
+    }
+  },
+  "activity": {
+    "empty": "No recorded actions.",
+    "columns": {
+      "date": "Date",
+      "actor": "Administrator",
+      "action": "Action",
+      "target": "Target",
+      "changes": "Changed fields",
+      "ip": "IP"
+    },
+    "sort": {
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "action": "Action (A → Z)",
+      "actor": "Administrator (A → Z)"
+    },
+    "filters": {
+      "title": "Filter the log"
+    },
+    "actions": {
+      "settings_update": "Settings updated",
+      "profile_update": "Profile updated",
+      "profile_password_change": "Password changed",
+      "session_revoke": "Session revoked",
+      "account_delete": "Account deleted"
+    }
+  },
+  "catalog": {
+    "nav": {
+      "label": "Catalogue sections",
+      "products": "Products",
+      "categories": "Categories",
+      "brands": "Brands",
+      "colors": "Colors",
+      "banners": "Banners",
+      "promoStrips": "Promo strips"
+    },
+    "status": {
+      "draft": "Draft",
+      "published": "Published",
+      "archived": "Archived",
+      "scheduled": "Scheduled",
+      "out_of_stock": "Out of stock",
+      "backorder": "Pre-order",
+      "in_stock": "In stock"
+    },
+    "list": {
+      "create": "Create a product",
+      "tabsLabel": "Filter by status",
+      "tabs": {
+        "all": "All",
+        "published": "Published",
+        "out_of_stock": "Out of stock",
+        "drafts": "Drafts",
+        "archived": "Archived"
+      },
+      "columns": {
+        "product": "Product",
+        "category": "Category",
+        "qty": "QTY",
+        "date": "Date",
+        "price": "Price",
+        "status": "Status",
+        "action": "Action"
+      },
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "nameAsc": "Name (A → Z)",
+        "nameDesc": "Name (Z → A)",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "stockAsc": "Quantity: low to high",
+        "stockDesc": "Quantity: high to low",
+        "bestSellers": "Best sellers"
+      },
+      "filters": {
+        "title": "Filter products",
+        "category": "Category",
+        "brand": "Brand",
+        "status": "Status",
+        "stockStatus": "Stock"
+      },
+      "empty": "No products.",
+      "noSku": "No SKU",
+      "editLabel": "Edit {name}",
+      "deleteLabel": "Delete {name}",
+      "deleteTitle": "Delete this product?",
+      "deleteDescription": "“{name}” will be permanently deleted. This cannot be undone.",
+      "deleted": "Product deleted.",
+      "deleteError": "Deletion failed.",
+      "selected": "{count, plural, one {# product selected} other {# products selected}}",
+      "clearSelection": "Clear selection",
+      "bulk": {
+        "publish": "Publish",
+        "archive": "Archive",
+        "draft": "Back to draft",
+        "delete": "Delete"
+      },
+      "bulkDeleteTitle": "Delete the selected products?",
+      "bulkDeleteDescription": "{count, plural, one {# product will be} other {# products will be}} permanently deleted.",
+      "bulkDone": "{count, plural, one {# product processed} other {# products processed}}.",
+      "bulkFailed": "{name}: {message}",
+      "bulkError": "The bulk action failed."
+    },
+    "editor": {
+      "createTitle": "Create a product",
+      "editTitle": "Edit product",
+      "newCrumb": "New product",
+      "backToList": "Back to catalogue",
+      "tabsLabel": "Product sections",
+      "tabs": {
+        "information": "Information",
+        "media": "Media",
+        "attributes": "Attributes",
+        "variants": "Variants & Stock"
+      },
+      "saveFirst": "Save the product information first.",
+      "created": "Draft created.",
+      "autoSaved": "Changes saved.",
+      "saveError": "Saving failed. Check the fields.",
+      "loadError": "Unable to load the product.",
+      "notFound": "This product could not be found.",
+      "unsavedChanges": "Unsaved changes"
+    },
+    "info": {
+      "name": "Product title",
+      "namePlaceholder": "Samsung Galaxy A54 5G — 256 GB",
+      "brand": "Brand",
+      "brandPlaceholder": "Choose a brand",
+      "category": "Category",
+      "categoryPlaceholder": "Choose a category",
+      "description": "Description",
+      "descriptionPlaceholder": "Describe the product: materials, highlights, care…",
+      "price": "Price (DZD)",
+      "compareAtPrice": "Compare-at price (DZD)",
+      "compareAtPriceHint": "Must be higher than the price.",
+      "sku": "SKU",
+      "fit": "Fit",
+      "fitPlaceholder": "Regular, Slim…",
+      "season": "Season",
+      "seasonPlaceholder": "Summer, Winter…",
+      "backorder": "Allow backorder / preorder",
+      "backorderHint": "The product remains orderable even without stock. Lead time: TBD.",
+      "leadTime": "Lead time (days)",
+      "leadTimeHint": "Empty = TBD."
+    },
+    "media": {
+      "images": "Images",
+      "drop": "Drag your images here, or",
+      "browse": "browse your files",
+      "constraints": "PNG, JPG, WebP — 5 MB max per image",
+      "uploading": "Uploading…",
+      "uploaded": "{count, plural, one {# image added} other {# images added}}.",
+      "uploadError": "Image upload failed.",
+      "rejected": "{name}: {reason}",
+      "main": "Main image",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "delete": "Delete image",
+      "reorderHint": "Drag and drop or use the arrows to reorder; the first image is the main image.",
+      "reorderError": "Reordering failed.",
+      "deleteError": "Deleting the image failed.",
+      "video": "Video URL (optional)",
+      "videoPlaceholder": "https://youtube.com/watch?v=… or https://vimeo.com/…",
+      "empty": "No images yet."
+    },
+    "attributes": {
+      "title": "Characteristics",
+      "titleFor": "Characteristics — {category}",
+      "name": "Name",
+      "value": "Value",
+      "namePlaceholder": "Power",
+      "valuePlaceholder": "25 W",
+      "add": "Add other attributes",
+      "remove": "Remove attribute",
+      "suggestions": "Suggestions:",
+      "empty": "No characteristics. Add one below."
+    },
+    "variants": {
+      "title": "Variants ({count})",
+      "add": "Add a variant",
+      "remove": "Remove variant",
+      "size": "Size / option",
+      "sizePlaceholder": "M, 42, 256 GB…",
+      "color": "Color",
+      "noColor": "—",
+      "sku": "SKU",
+      "price": "Price (DZD)",
+      "pricePlaceholder": "Product price",
+      "stock": "Stock",
+      "sold": "Sold",
+      "empty": "No variants. A published product needs at least one variant.",
+      "total": "Total stock: {stock}",
+      "skuTaken": "A SKU is already used by another product or variant."
+    },
+    "publication": {
+      "title": "Publication",
+      "launchDate": "Planned launch date",
+      "saveDraft": "Register as Draft",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "incomplete": "Complete the product (100%) to publish it.",
+      "published": "Product published.",
+      "scheduled": "Publication scheduled for {date}.",
+      "draftSaved": "Draft saved.",
+      "statusLabel": "Current status",
+      "publishError": "Publishing failed.",
+      "archive": "Archive",
+      "archived": "Product archived."
+    },
+    "completion": {
+      "title": "Completion",
+      "label": "Completion",
+      "items": {
+        "title": "Title filled in",
+        "category": "Category chosen",
+        "description": "Description added",
+        "main_image": "Main image",
+        "variants": "Variants with price",
+        "stock": "Stock defined"
+      }
+    },
+    "reference": {
+      "saved": "Saved.",
+      "deleted": "Deleted.",
+      "deleteError": "Deletion failed.",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteDescription": "This cannot be undone.",
+      "image": "Image",
+      "changeImage": "Choose an image",
+      "removeImage": "Remove image",
+      "active": "Active",
+      "position": "Order",
+      "name": "Name",
+      "slug": "Slug",
+      "products": "Products",
+      "toggleError": "The update failed."
+    },
+    "categories": {
+      "add": "New category",
+      "addChild": "Add a sub-category",
+      "createTitle": "New category",
+      "createChildTitle": "New sub-category of “{parent}”",
+      "editTitle": "Edit category",
+      "parent": "Parent category",
+      "root": "None (root category)",
+      "featured": "Featured",
+      "children": "Sub-categories",
+      "empty": "No categories.",
+      "searchPlaceholder": "Search a category",
+      "depthHint": "Two levels maximum: a sub-category cannot have children."
+    },
+    "brands": {
+      "add": "New brand",
+      "createTitle": "New brand",
+      "editTitle": "Edit brand",
+      "logo": "Logo",
+      "empty": "No brands.",
+      "searchPlaceholder": "Search a brand"
+    },
+    "colors": {
+      "add": "New color",
+      "createTitle": "New color",
+      "editTitle": "Edit color",
+      "hex": "Hex code",
+      "swatch": "Swatch",
+      "picker": "Color picker",
+      "empty": "No colors.",
+      "searchPlaceholder": "Search a color"
+    },
+    "banners": {
+      "add": "New banner",
+      "createTitle": "New banner",
+      "editTitle": "Edit banner",
+      "title": "Title",
+      "subtitle": "Subtitle",
+      "link": "Link",
+      "linkHint": "product:[slug], category:[slug] or a full URL.",
+      "tab": "Home tab",
+      "allTabs": "All (home)",
+      "empty": "No banners.",
+      "searchPlaceholder": "Search a banner"
+    },
+    "promoStrips": {
+      "add": "New strip",
+      "createTitle": "New promo strip",
+      "editTitle": "Edit promo strip",
+      "text": "Text",
+      "link": "Link",
+      "empty": "No promo strips.",
+      "searchPlaceholder": "Search a strip"
+    }
+  }
+}

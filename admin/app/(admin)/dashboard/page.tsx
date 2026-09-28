@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
+import { ComingSoon } from "@/components/shared/states";
+import { DashboardGreeting } from "@/features/dashboard/dashboard-greeting";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("dashboard");
+  return { title: t("title") };
+}
+
+// KPI, commandes récentes et alertes : Module 13 (Dashboard admin & Reporting).
+export default async function DashboardPage() {
+  const t = await getTranslations("comingSoon");
+  return (
+    <>
+      <DashboardGreeting />
+      <ComingSoon title={t("title")} description={t("dashboard")} />
+    </>
+  );
+}

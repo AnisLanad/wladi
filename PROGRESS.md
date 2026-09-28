@@ -1,0 +1,507 @@
+# PROGRESS.md — Ecomm Lajouzi
+
+> Source de vérité sur l'avancement. Un module passe à ✅ **uniquement** quand front + back sont faits **et** que les tests écrits par le sous-agent `test-writer` passent (voir CLAUDE.md).
+
+**Légende :** ⬜ Non commencé · 🟡 En cours · ✅ Terminé
+
+## ⚠️ État des sources (à lire avant de commencer)
+
+- **Figma** ([Ecomm-lajouzi](https://www.figma.com/design/8aUmR9muRDvkkdrwrtHbfh/Ecomm-lajouzi?node-id=3-3214), clé `8aUmR9muRDvkkdrwrtHbfh`) : **4 pages** — `Colors + Typography` (3:3214, tokens + collections de variables `Colors-layer-01` / `Colors-layer-02` + styles de texte `Phone/*` et `Desktop/*`), **`screens`** (11:1357 : 18 écrans mobile, 17 écrans admin, ~30 component sets), `icons` (15:18396 : 175 icônes) et `components` (vide). ⚠️ `get_metadata` sans `nodeId` ne liste **que la première page** : pour énumérer les pages / écrans, utiliser `use_figma` avec `figma.root.children` (voir CLAUDE.md). Le découpage ci-dessous a été **confronté aux écrans le 2026-09-28** (écrans 20–26 en HD, 27–34 via `app-images/`, 35–37 non encore relus).
+- **Carte des écrans Figma (page `screens`)** — mobile 440×1000 « iPhone 16 & 17 Pro Max - N » : 20 Accueil `15:18239` · 21 Catégories `15:20661` · 22 Détail produit `15:21095` · 23 Recherche (suggestions) `15:22128` · 24 Résultats `15:23064` · 25 Filtres `15:23388` · 26 Favoris `15:23762` · 27 Panier `15:24314` · 28 Adresse de livraison `15:24755` · 29 Livraison & paiement `15:25157` · 30 Récap commande `16:25617` · 31 Commande passée `18:25942` · 32 Suivi commande `18:26166` · 33 Login (bottom-sheet) `19:27166` · 34 Profil `19:27801` · 35 `60:4990` · 36 `112:7558` · 37 `112:8708` (35–37 = écrans récents, à identifier : probablement feedback / reçu / annulation). Admin 1440×1024 : Dashboard `19:28700` · Orders liste `19:29164` · Validations `26:15152` · Catalogue liste `27:7653` · Produit Information `27:8388` · Media `28:9032` · Attributes `28:9387` · Variants `28:9686` · Confirmations `29:9997` · Confirmation détail `29:10656` · Order détail `30:11283` · Settings General `30:12413` · Delivery `30:13317` · Payment `30:13828` · Workflow `30:14253` · Integrations `30:14510` · Notifications push `31:15196` · Profile `31:15379` · Templates `31:16534`.
+- **To-do du designer (sticky `112:6376` sur la page `screens`)** — APP : feedback section, onboarding, order passed, redo sorting pop-up, receipt, cancel order + pop-up « why » + confirmation, notifications. ADMIN : add new category / sub-category, filter, sort type, edit colors, brands, logo, delivery services, make integrations more detailed (separate delivery from others). → intégré dans les modules ci-dessous (marqué « to-do Figma »).
+- **Maquettes d'écrans** : captures dans `app-images/` (accueil, catégories, recherche, filtres, détail produit, login, favoris, panier, adresse, livraison & paiement, confirmation, suivi, profil). Bottom nav : Home · Category · Search · Cart · Profile ; devise DZD ; livraison Yalidine ; paiement à la livraison / reçu CCP.
+- **Maquettes admin** : captures dans `admin-app-images/` (Dashboard, Orders liste/détail, Validations des reçus, Catalogue liste/création produit 4 onglets, Confirmations file d'appels, Settings General/Delivery/Payment/Workflow/Integrations, Notifications push/templates, My profile). Le **back-office est une application web indépendante Next.js orientée PC** dans `admin/`, qui consomme la même API Django sous `/api/admin/*`. Ces écrans sont aussi dans le Figma (à confronter dès que le quota MCP le permet).
+- **Cahier des charges (cdc)** : aucun fichier cdc n'est présent dans le repo. Les sections « Notes / contraintes du cdc » contiennent les contraintes déduites du Figma et du code existant, plus des `À COMPLÉTER` à remplir dès que le cdc est disponible.
+- **Modèle utilisateur** : `AUTH_USER_MODEL = accounts.User` (UUID, login par email) depuis le Module 1 ; la base de dev a été réinitialisée le 2026-09-28 (`migrate` + `seed_dev`).
+- **Stack réelle** : Flutter (`ecomm/`) + Python 3.12 / Django 5.2 / Django REST Framework / PostgreSQL 17 (`backend/`, `docker-compose.yml`) + Next.js / TypeScript (`admin/`, à créer au Module 2). Migration depuis Node/Express effectuée le 2026-09-28.
+- **Restructuration du 2026-09-28** : les modules 2+ ont été renumérotés pour intégrer l'app admin (nouveau Module 2 « Socle Admin ») ; l'ancien Module 12 « Back-office » est dissous dans les sections « Admin (Next.js) » de chaque module et dans le Module 13 « Dashboard ».
+
+## Vue d'ensemble
+
+| # | Module | Dépend de | Statut |
+|---|--------|-----------|--------|
+| 0 | Socle technique & Design System | — | ✅ |
+| 1 | Authentification & Compte | 0 | ✅ |
+| 2 | Socle Admin (Next.js, desktop) | 1 | ✅ |
+| 3 | Catalogue (catégories, produits, recherche) + admin catalogue | 2 | ✅ |
+| 4 | Favoris | 1, 3 | ⬜ |
+| 5 | Panier | 1, 3 | ⬜ |
+| 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ⬜ |
+| 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ⬜ |
+| 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ⬜ |
+| 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ⬜ |
+| 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ⬜ |
+| 11 | Avis & Notes produits | 3, 8 | ⬜ |
+| 12 | Promotions & Codes promo | 5, 7 | ⬜ |
+| 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ⬜ |
+
+---
+
+## Module 0 — Socle technique & Design System
+**Statut :** ✅ Terminé (tests `test-writer` : back 32 ✔, front 117 ✔)
+
+### Back-end
+- [x] Projet Django `config/` + application partagée `apps/core/` ; chaque module métier sera une app `apps/<module>/` (`models`, `serializers`, `services`, `views`, `urls`, `admin`)
+- [x] Migrations Django (`apps/<module>/migrations/`, `manage.py makemigrations` / `migrate`)
+- [x] Gestion d'erreurs globale : `apps/core/exceptions.py` (format `{ error: { code, message, details } }`, `BusinessError` 422, `ConflictError` 409) + logging console
+- [x] Validation des entrées par serializers DRF (400 `VALIDATION_ERROR` avec `details`)
+- [x] Config d'environnement (`.env` : `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS`, `DATABASE_URL`, `DATABASE_URL_TEST`, `JWT_*`, `CORS_ORIGIN`)
+- [x] Pagination standard `apps/core/pagination.py` (`?page=&limit=` → `{ data, meta: { page, limit, total } }`)
+- [x] Setup tests : `pytest` + `pytest-django`, `pytest.ini`, `tests/conftest.py` (fixtures `api_client`, `auth_client`), base de test dédiée
+- [x] `docker-compose.yml` : services `db` et `backend` (gunicorn), healthchecks, volumes ; migrations + collectstatic au démarrage via `entrypoint.sh`
+- [x] Endpoint `GET /api/health` (statut API + base)
+- [x] Back-office Django admin : personnalisation de base (titre, langue FR) et enregistrement des modèles au fil des modules
+- [x] Seed de données de dev via une commande `manage.py seed_dev` (idempotente, admin + client ; catégories/produits ajoutés au Module 3)
+
+### Front-end
+- [x] Nettoyer `lib/main.dart` (supprimer le compteur démo), créer `lib/app.dart`
+- [x] Arborescence feature-first : `lib/core/`, `lib/features/<feature>/{data,domain,presentation}`, `lib/shared/`
+- [x] Dépendances : `flutter_riverpod`, `go_router`, `dio`, `flutter_secure_storage`, `shared_preferences`, `freezed` + `json_serializable`, police Outfit en assets locaux (`assets/fonts/`, à la place de `google_fonts`), `cached_network_image`, `intl`, `flutter_localizations`
+- [x] Thème depuis les tokens Figma : `core/theme/app_colors.dart` (primitives + sémantiques), `core/theme/app_typography.dart` (échelle Outfit), `core/theme/app_theme.dart` (`ThemeData` light)
+- [x] Composants partagés (`shared/widgets/`) : `AppButton` (primary / secondary / tertiary, états default / hover / pressed / disabled), `AppTextField` (default / focus / error / disabled), `AppAlert` (success / warning / error), `AppCard`, `AppDivider`, `Loader`, `EmptyState`, `ErrorState`
+- [x] Client HTTP `core/network/api_client.dart` (dio, base URL par env, interceptors auth + refresh + erreurs)
+- [x] Gestion d'erreurs unifiée (`Failure` sealed class) + mapping erreurs API → messages UI
+- [x] Navigation `go_router` : routes nommées, `StatefulShellRoute` avec bottom nav des maquettes (Home, Category, Search, Cart, Profile), redirections auth (splash pendant restauration, routes protégées → login)
+- [x] Splash screen (restauration de session) — pas d'onboarding dans les maquettes
+- [x] Config d'env (`--dart-define-from-file=env/dev.json|env/prod.json` : `APP_ENV`, `API_BASE_URL`)
+- [x] Setup tests : `flutter_test`, `mocktail`, structure `test/features/<feature>/`, helpers `test/helpers/`
+
+### Notes / contraintes du cdc
+- Figma : **toujours utiliser les tokens sémantiques**, ne jamais consommer les primitives directement dans les widgets (règle explicite de la page « Colors + Typography »). Convention `[category]/[component]/[property]/[state]` (ex. `text/primary`, `button/primary/bg/hover`, `input/border/error`).
+- Figma : famille **Outfit**, letter-spacing **-2 %** partout. Échelle Phone : Display 1 = 64, Display 2 = 48, Display 3 = 40, Header 1 = 28, Header 2 = 24, Header 3 = 18, Body 1 = 14, Body 2 = 12, Captions = 10 (bold / medium / regular). Échelles Tablet et Website existent aussi (Display 1 jusqu'à 128 px) → prévoir une typographie responsive.
+- Figma : tokens principaux → `text/primary=grey-900`, `text/secondary=grey-500`, `text/tertiary=grey-400`, `text/light=grey-200`, `text/inverse=grey-50`, `text/disabled=grey-300`, `text/main=blue-500`, `text/success=green-700`, `text/warning=yellow-500`, `text/error=red-500` ; `bg/primary=grey-50`, `bg/secondary=grey-100`, `bg/tertiary=grey-200`, `bg/inverse=grey-900` ; alertes `success/warning/error` = `{green,yellow,red}-50` (bg) et `-600` (border/icon/text). Couleur de marque : `blue-500 #2aa4e7`.
+- Tester le contraste pour l'accessibilité (règle Figma).
+- Primitives recalées le 2026-09-28 sur la collection `Colors-layer-01` (valeurs exactes dans `app_colors.dart`) ; tokens `border/*`, `icon/*`, `input/state/*`, `bg/{success,warning,error}`, `disabled/*`, `nav/bg|border` ajoutés.
+- ⚠️ Écart Figma variables ↔ écrans : la collection `Colors-layer-02` définit `button/primary/bg = blue-500` (texte `grey-800`) et `button/secondary` en bleu clair, mais **tous les écrans (mobile et admin) utilisent des boutons primaires noirs** (`grey-900`, texte blanc). Le code suit les écrans. `text/inverse` et `text/light` sont inversés entre la doc et les variables (`grey-200` / `grey-50`). À trancher avec le designer ; ne pas changer sans décision.
+- ⚠️ Écart typographie : la frame `Typography_Phone` documente Body 1 = 14 / Body 2 = 12 / Captions = 10, mais les **styles de texte** `Phone/Body/B1` = 16, `B2` = 14, `label` = 10 (et « regular » = graisse *Light* 300). `app_typography.dart` suit la frame de doc (14/12/10). À trancher ; les écrans semblent utiliser les styles (16/14). Desktop (admin) : Display 128/96/72, Headline 48/36/24, Body 18/16, label 12.
+- `À COMPLÉTER` : plateformes cibles (Android / iOS / web ?), langues (FR / AR ? RTL ?), devise (DZD ?).
+
+---
+
+## Module 1 — Authentification & Compte
+**Statut :** ✅ Terminé (tests `test-writer` : back 78 ✔ dont 46 auth, front 206 ✔) — connexion sociale reportée, voir ci-dessous
+
+### Back-end
+- [x] Migration `users` (id uuid, email unique, phone unique nullable, password_hash, first_name, last_name, avatar_url, is_verified, role `customer|admin`, created_at, updated_at)
+- [x] Migration `refresh_tokens` (token hash, user_id, expires_at, revoked_at) et `otp_codes` (user_id, code hash, purpose `verify|reset`, expires_at, consumed_at) — refresh tokens suivis par `token_blacklist` de simplejwt (`OutstandingToken` / `BlacklistedToken`)
+- [x] `POST /api/auth/register` (validation email / mot de passe ≥ 8 car., hash bcrypt/argon2, 409 si email existant)
+- [x] `POST /api/auth/login` → `{ accessToken (15 min), refreshToken (30 j), user }`
+- [x] `POST /api/auth/refresh` (rotation du refresh token, révocation de l'ancien)
+- [x] `POST /api/auth/logout` (révocation refresh token)
+- [x] `POST /api/auth/forgot-password` → envoi code OTP / lien (réponse 200 même si email inconnu)
+- [x] `POST /api/auth/check-reset-code` (vérifie le code OTP avant l'écran « Nouveau mot de passe », sans le consommer)
+- [x] `POST /api/auth/reset-password` (code OTP valide + nouveau mot de passe)
+- [x] `POST /api/auth/verify-email` + `POST /api/auth/resend-code` (rate-limit)
+- [x] `GET /api/auth/me` (protégé)
+- [x] Middleware `requireAuth` (JWT Bearer) et `requireRole('admin')` — `IsAuthenticated` par défaut + `IsAdmin` (champ `role`)
+- [x] Rate limiting sur login / forgot-password / resend-code
+- [x] Service d'envoi d'email (abstraction + implémentation console en dev)
+
+### Front-end
+- [x] Feature `auth` : entités `User`, `AuthTokens`, repository, datasource distant, stockage sécurisé des tokens
+- [x] `AuthNotifier` (Riverpod) : états `unknown / unauthenticated / authenticated`, restauration de session au démarrage
+- [x] Écran Connexion (email + mot de passe, afficher/masquer, erreurs inline, lien mot de passe oublié, lien inscription)
+- [x] Écran Inscription (nom, prénom, email, téléphone, mot de passe, confirmation, CGU)
+- [x] Écran Vérification (saisie code OTP à 4–6 chiffres, renvoyer le code avec compte à rebours)
+- [x] Écrans Mot de passe oublié → Code → Nouveau mot de passe → Succès
+- [x] Intercepteur dio : ajout du Bearer, refresh automatique sur 401, déconnexion si refresh échoue
+- [x] Redirection go_router : routes protégées → login ; login réussi → destination initiale
+- [x] Mode invité (navigation catalogue sans compte, incitation à se connecter au panier/favoris)
+- [ ] ⏸ Connexion sociale (Google / Apple) — **si prévue au cdc** : boutons présents sur la maquette login, mais reportée (cdc absent, identifiants OAuth Google / Apple nécessaires). Ne bloque pas le module.
+
+### Notes / contraintes du cdc
+- Mot de passe : règles de complexité `À COMPLÉTER`.
+- Vérification par email ou SMS ? `À COMPLÉTER`.
+- Connexion sociale (Google / Apple / Facebook) ? `À COMPLÉTER`.
+- Conserver la session entre deux lancements de l'app (refresh token en secure storage).
+- Choix faits en l'absence de cdc : vérification **par email** (code OTP à 6 chiffres, valable 10 min, 5 tentatives, renvoi toutes les 60 s) ; un compte non vérifié ne peut pas se connecter (403 `EMAIL_NOT_VERIFIED` → écran de vérification) ; mots de passe = validateurs Django (8 caractères min., refus des mots de passe courants, entièrement numériques ou trop proches du nom / de l'email) ; téléphone facultatif à l'inscription.
+- Login affiché en plein écran (la maquette le montre en bottom-sheet sur l'accueil) ; liens CGU / confidentialité à brancher au Module 9.
+
+---
+
+## Module 2 — Socle Admin (Next.js, desktop)
+**Statut :** ✅ Terminé (tests `test-writer` : back 144 ✔ dont 66 back-office, admin vitest 133 ✔, e2e Playwright login 3 ✔) — relevé Figma HD des composants reporté (quota MCP), voir ci-dessous
+
+> Application **indépendante** dans `admin/` (Next.js App Router, TypeScript, orientée PC ≥ 1280 px). Elle consomme la même API Django via `/api/admin/*`. Ce module pose le squelette ; les écrans métier sont répartis dans les modules suivants (section « Admin »).
+
+### Back-end
+- [x] `POST /api/admin/auth/login` (email + mot de passe, refuse `role != admin` avec 403 `ADMIN_ONLY`) — réutilise simplejwt ; `refresh` / `logout` / `me` communs au Module 1
+- [x] Permission `IsAdmin` appliquée par défaut à tout `apps/*/admin_views.py` monté sous `/api/admin/`
+- [x] Modèle `StoreSettings` (singleton) : `store_name`, `contact_email`, `contact_phone`, `timezone` (défaut `Africa/Algiers`), `currency` (défaut `DZD`), `default_language` (`fr|en`) + `GET/PATCH /api/admin/settings/general`
+- [x] Modèle `AuditLog` (admin, action, cible, payload diff, created_at) + helper `log_admin_action()` utilisé par tous les modules suivants
+- [x] `GET /api/admin/notifications` (cloche : alertes non lues de l'admin) — alimenté par les modules 3, 7, 8
+- [x] Export CSV générique (`?export=csv` sur les listes admin, respecte filtres et tri) dans `apps/core/export.py`
+- [x] Sessions actives : `GET /api/admin/sessions`, `DELETE /api/admin/sessions/<id>` (révocation d'un refresh token via `OutstandingToken`)
+- [x] Modèle `accounts.DeviceSession` (appareil, IP, dernière activité, jti courant) créé à chaque login ; claim `sid` dans les jetons (conservé à la rotation) pour marquer la session « Current » ; `POST /api/auth/refresh` refuse une session révoquée (401 `SESSION_REVOKED`)
+- [x] Contrôle système `core.E001` : `manage.py check` échoue si une route `/api/admin/*` n'exige pas `IsAdmin` (classes de base `apps/core/admin_api.py`, `admin_public` pour le login)
+- [x] `GET /api/admin/audit-logs` (recherche `?q=`, tri `?sort=`, filtres, `?export=csv`) — convention globale DRF `SEARCH_PARAM=q`, `ORDERING_PARAM=sort`
+- [x] Cloche : `POST /api/admin/notifications/<id>/read`, `POST /api/admin/notifications/read-all`, `meta.unread` ; helper `notify_admins(kind, …)` qui respecte les préférences de chaque admin
+- [x] Profil admin : `GET/PATCH/DELETE /api/admin/profile` (avatar en multipart ; suppression = désactivation, refusée pour le dernier admin → 422 `LAST_ADMIN`), `POST /api/admin/profile/password` (révoque les autres sessions), `GET/PATCH /api/admin/profile/preferences` (New orders, Pending receipts, Stock alerts, Weekly reports)
+- [x] Upload d'images (logo boutique, avatar) : `pillow`, `MAX_IMAGE_UPLOAD_SIZE` (2 Mo), médias servis par Django en dev ; `seed_dev` crée les paramètres boutique et 3 alertes de démo
+
+### Admin (Next.js)
+- [x] Init `admin/` : Next.js 15 (App Router) + TypeScript strict + Tailwind + shadcn/ui, ESLint, Prettier, `.env.example` (`NEXT_PUBLIC_API_BASE_URL`)
+- [x] Design system web : tokens Figma dans `tailwind.config.ts` / `globals.css` (mêmes primitives + sémantiques que le mobile, styles de texte **`Desktop/*`** Outfit), thème clair uniquement
+- [x] Composants alignés sur les component sets Figma de la page `screens` : `Dashboard_SideBar`, `Dashboard_NavBar`, `Dashboard_Menu`, `Stats cards`, `Orders_dashboard`, `Validation_dashboard`, `Product_dashboard`, `Product_row`, `orderStatus` (12 variantes), `ProductStatus`, `Call_confirmation_dashboard`, `Switch`, `checkbox`, `next_previous` (pagination), `Input fields`, `Button`, `Notification card` — relever chaque set avec `get_design_context` avant de coder — génériques faits d'après les captures (`Sidebar`, `Header`, `KpiCard`, `StatusBadge`, `Switch`, `Checkbox`, `Pagination`, `Input`/`FormField`, `Button`, `NotificationCard`) ; les lignes métier (`Orders_dashboard`, `Validation_dashboard`, `Product_row`, `Call_confirmation_dashboard`, variantes `orderStatus` / `ProductStatus`) sont à composer dans leurs modules (3, 7, 8) sur `DataTable` + `StatusBadge`
+- [ ] ⏸ Relever les component sets admin avec `get_design_context` (quota MCP Figma Starter épuisé le 2026-09-28 : composants faits d'après `admin-app-images/`) et corriger les écarts — ne bloque pas le module
+- [x] Proxy BFF `app/api/proxy/[...path]` (Bearer depuis cookie httpOnly, refresh transparent dédupliqué, limité à `/api/admin/*`) + route handlers `/api/auth/login|logout` ; `middleware.ts` protège tout sauf `/login`
+- [x] Page « Journal d'activité » `/activity` (menu avatar) : DataTable sur `GET /api/admin/audit-logs` avec recherche, tri, filtre par action et export CSV — sert de liste de référence pour les modules suivants
+- [x] Cloche de notifications (popover : non lues, « Tout marquer comme lu », rafraîchissement 60 s) et menu avatar (profil, journal, langue FR/EN, déconnexion)
+- [x] Pages provisoires « Bientôt disponible » pour Dashboard, Catalogue, Orders, Confirmations, Validations, Help et les onglets Settings Delivery / Payment / Workflow / Integrations (liens de la sidebar non cassés)
+- [x] Layout global : sidebar fixe (Logo ; Dashboard, Catalogue, Orders, Confirmations, Validations ; Help, Settings en bas), header (titre + fil d'Ariane, cloche notifications, avatar + menu Profil / Déconnexion)
+- [x] Auth admin : page `/login`, stockage des tokens (cookie httpOnly via route handler ou mémoire + refresh), `middleware.ts` qui redirige vers `/login` si non authentifié, refresh automatique sur 401
+- [x] Client API `lib/api.ts` (fetch typé, gestion `{ error: { code, message, details } }`) + TanStack Query (`QueryClientProvider`)
+- [x] Composants partagés : `DataTable` (colonnes typées, case à cocher multi-sélection, tri, pagination `1 2 3 … 13`, état vide / chargement), `SearchInput`, `SortMenu`, `FilterSheet`, `ExportButton`, `StatusBadge` (tokens alert), `KpiCard` (valeur, unité DZD, delta % vs période précédente), `Tabs` avec compteurs `(34)`, `ConfirmDialog`, `Toast`
+- [x] Formulaires : `react-hook-form` + `zod`, mapping des `details` d'erreur API vers les champs
+- [x] Page Settings › General (informations boutique, **logo de la boutique** (upload, to-do Figma), langue de l'interface FR/EN, bloc « About »)
+- [x] Page Mon profil : informations personnelles (avatar, nom, email, téléphone), changement de mot de passe, préférences de notification admin (New orders, Pending receipts, Stock alerts, Weekly reports), sécurité (2FA — **toggle UI seulement, backend reporté**, sessions actives avec « Revoke »), bloc Account (rôle, création, dernière connexion, « Delete this account »)
+- [x] i18n FR / EN de l'interface admin (`next-intl` ou équivalent, FR par défaut)
+- [x] Setup tests : `vitest` + `@testing-library/react` (composants, hooks) ; `playwright` pour 2–3 parcours critiques (login, création produit, confirmation commande) — config + msw + `renderWithProviders` + parcours **login** (3 scénarios ✔) ; parcours « création produit » et « confirmation commande » à écrire aux Modules 3 et 8
+
+### Notes / contraintes du cdc
+- Maquettes : `admin-app-images/` (Dashboard home, Orders 4/15, Validations 7, Catalogue 8–12, Confirmations 13–14, Settings 16–20, Notifications 21/23, Profile 22). Le Figma contient aussi ces écrans (quota MCP Starter atteint le 2026-09-28 : recharger `get_metadata` sur la page admin quand le quota est rétabli et confronter).
+- L'admin est **desktop only** : pas de responsive mobile requis, mais pas de casse en dessous de 1280 px (scroll horizontal des tables acceptable).
+- Interface en **anglais** sur les maquettes avec des libellés FR mélangés (« Informations client », « Commande reçue ») : l'admin est bilingue FR/EN, FR par défaut.
+- Un seul rôle `admin` pour l'instant (« Super Admin » sur la maquette) ; rôles fins `À COMPLÉTER`.
+
+---
+
+## Module 3 — Catalogue (catégories, produits, recherche)
+**Statut :** ✅ Terminé (tests `test-writer` : back 242 ✔ dont 98 catalogue, mobile 326 ✔ dont 120 catalogue, admin vitest 214 ✔ dont 81 catalogue, e2e Playwright 4 ✔ dont « création produit ») — recherche par image reportée (phase 2), voir ci-dessous
+
+### Back-end
+- [x] Modèles `Category` (parent, name, slug, image, position, is_active ; 2 niveaux minimum : « Men's Clothing » → « Jeans, T-shirts, Pants… »), `Product` (category, brand, name, slug, description, price, compare_at_price, sku, stock, status `draft|published|archived`, allow_backorder, backorder_lead_time, planned_launch_at, video_url, rating_avg, rating_count, **sold_count**, fit, season), `ProductImage` (product, image, position), `ProductAttribute` (product, name, value — ex. Écran, Processeur, RAM, Stockage, Batterie, Charge), `ProductVariant` (product, options jsonb `{size, color}`, sku, price, stock, sold_count), `Brand` (name, logo), `Color` (name, hex — référentiel éditable, to-do Figma)
+- [x] Statut de stock dérivé : `in_stock | out_of_stock | backorder` (stock = 0 et `allow_backorder`) ; `is_low_stock` selon `critical_stock_threshold` des paramètres (champ ajouté à `StoreSettings`, défaut 5 ; édition au Module 8) ; stock produit = somme des variantes (`services.sync_stock`, point d'entrée des mouvements de stock)
+- [x] `GET /api/categories` (arbre 2 niveaux avec images), `GET /api/categories/<slug>/products` ; entrées virtuelles « Brands » et « New in » de la sidebar Catégories (`GET /api/brands`, `?sort=newest`)
+- [x] `GET /api/products` (uniquement `published` ; pagination ; filtres `category`, `brand`, `min_price`, `max_price`, `size`, `color`, `fit`, `season`, `min_rating`, `in_stock` ; tri `newest|price_asc|price_desc|popular|rating` ; réponse avec `total` pour « 3403 results found » et `sold_count`, `rating_avg`, `rating_count`, `discount_percent`, `is_favorite`)
+- [x] `GET /api/products/filters?category=` → facettes disponibles (marques, tailles, couleurs, fit, saison, bornes de prix) pour le tiroir Filtres
+- [ ] ⏸ Recherche par image (« Search by image », icône caméra dans la barre de recherche) : `POST /api/search/image` — **phase 2**, prestataire `À COMPLÉTER` ; en attendant l'endpoint répond 501 `NOT_IMPLEMENTED` et le bouton affiche « bientôt disponible ». Ne bloque pas le module.
+- [x] `GET /api/products/<slug>` (détail + images + attributs + variantes + produits similaires)
+- [x] `GET /api/search?q=` (suggestions produits + catégories) ; recherche full-text Postgres (config `simple`, index GIN) aussi disponible sur `GET /api/products?q=` (tri `relevance`)
+- [x] `GET /api/home?tab=all|women|men|electronics|jewelry` (bannières, catégories mises en avant (10 icônes), « New products », « Daily deals », « Best sellers », « Discover » paginé) + modèle `Banner` (image, titre, sous-titre, lien) et `PromoStrip` (bandeau texte « Back to school discount, up to 50% off »)
+- [x] Stockage médias : `MEDIA_ROOT` en dev, S3-compatible en prod (`django-storages[s3]` activé si `AWS_STORAGE_BUCKET_NAME`) ; validation PNG / JPG / WebP ≤ 5 Mo (`MAX_PRODUCT_IMAGE_SIZE`) ; miniatures WebP 400 px
+- [x] Index Postgres sur `products(category_id, price, status)` et index GIN full-text
+- [x] Étendre `manage.py seed_dev` avec marques, catégories, produits (dont un `out_of_stock`, un `draft`, un `backorder`), images et bannières
+- [x] **Admin API** : `GET /api/admin/products` (tous statuts ; onglets `all|published|out_of_stock|drafts` avec compteurs ; recherche, tri, filtre, export CSV), `POST /api/admin/products`, `GET/PATCH/DELETE /api/admin/products/<id>`, `POST /api/admin/products/<id>/publish` (vérifie la complétion : titre, catégorie, description, image principale, variantes, stock), `POST /api/admin/products/<id>/images` (multipart, ordre), `DELETE …/images/<id>`, CRUD `/api/admin/products/<id>/attributes` et `/variants`, CRUD `/api/admin/categories`, `/api/admin/brands`, `/api/admin/colors`, `/api/admin/banners`, `/api/admin/promo-strips` ; `POST /api/admin/products/bulk` (publish / archive / draft / delete), `POST …/unpublish`, `…/archive`, `POST …/images/reorder`
+- [x] Champ `completion` (% + liste des éléments manquants) calculé côté serveur et renvoyé dans le détail admin
+- [x] Publication planifiée : `planned_launch_at` + tâche périodique qui publie à l'échéance (`POST …/publish` avec date future → `is_scheduled` ; commande `publish_scheduled_products` lancée chaque minute par le service `scheduler` de docker-compose)
+- [x] Alerte admin « X products out of stock » (cloche + dashboard) déclenchée quand un produit passe à stock 0
+
+### Front-end (mobile)
+- [x] Feature `catalog` : entités `Category`, `Product`, `ProductVariant`, `ProductAttribute`, `Banner`, repository + cache mémoire
+- [x] Écran Accueil (Figma 20) : header (cœur → Favoris, Logo, cloche → Notifications), barre de recherche avec icône caméra, onglets All / Women's / Men's / Electronics / Jewelry & Accessories, carrousel bannières avec indicateurs, grille « Categories » (10 icônes rondes + View All), sections « New products », « Daily deals », « Best sellers » (2 colonnes, View All) et « Discover » (flux infini), pull-to-refresh
+- [x] Écran Catégories (Figma 21) : bandeau promo texte, sidebar gauche (Men's Clothing, Brands, New in, Jewelry, Accessories, Shoes…), grille droite des sous-catégories avec image + libellé
+- [x] Écran Liste / Résultats (Figma 24) : barre de recherche éditable, « N results found », boutons « Filter (n) » (compteur de filtres actifs) et « Sort by » (pop-up de tri, to-do Figma « redo sorting pop up »), grille 2 colonnes, scroll infini, skeleton loading
+- [x] `ProductCard` (component set `Product Card`) : image, badge « -10% », cœur favori, bouton « + » (ajout rapide au panier, Module 5), catégorie, nom, « +620 solds | 4.5 ★ (234) », prix DZD (bleu si promo) + prix barré
+- [x] Tiroir latéral Filtres (Figma 25, component set `Filters`) : « Clear All » ; Basics (Category, Price range = slider double + champs min/max, Availability, Brand) ; Specifications (Sizes XS–XXL, Colors swatches, Fit, Season) ; Rating and Reviews (étoiles) ; bouton « Apply filters » ; sections dépliables
+- [x] Écran Recherche (Figma 23) : champ avec retour + caméra, liste « Discover more » (miniature, nom, catégorie), suggestions clavier, bouton « Search by image », historique local, état vide
+- [x] Écran Détail produit (Figma 22) : image principale + bande de miniatures, retour / partage / cœur, fil « Men clothing / Polos », badge « Available », nom, note « 4.5/5 (435 reviews) », prix + « -10% off » + prix barré, sélecteur Size (chips XS–XXL), Color (pastilles), encart livraison « Livraison Yalidine — Domicile 600 DA · Bureau 400 DA · 2-4 jours ouvrés / Paiement à la livraison disponible » (depuis `GET /api/shipping/info`, Module 6), Description, tableau « Details » (attributs), accordéons « Return and refund policy » / « Safety and privacy » (pages de contenu, Module 9), « Avis clients (93) » (Module 11), « Related products », « You may also like », barre sticky : stepper quantité + « Add to cart » ; état « Précommande, délai X j » si backorder
+- [x] États : chargement, vide, erreur avec retry, hors-ligne
+
+### Admin (Next.js)
+- [x] Page Catalogue (liste) : recherche, Sort, Filter, Export, bouton « Create a product » ; onglets All / Published (n) / Out of stock (n) / Drafts (n) ; `DataTable` colonnes Product (miniature, nom, SKU), Category, QTY, Date, Price, Status, Action (éditer, supprimer avec confirmation) ; sélection multiple + actions groupées (publier, archiver, supprimer)
+- [x] Page Création / Édition produit : fil d'Ariane `Catalogue > Create a product`, onglets **Information** (titre*, marque, catégorie*, description, toggle « Allow backorder / preorder » + délai), **Media** (drag & drop multi-images PNG/JPG/WebP ≤ 5 Mo, réordonnancement, image principale, URL vidéo optionnelle), **Attributes** (caractéristiques par catégorie, ex. Electronics : Power, Dimensions, Weight, Capacity ; « Add other attributes »), **Variants & Stock** (table variantes : options, SKU, prix, stock, vendus ; ajout / suppression)
+- [x] Panneau latéral **Publication** : date de lancement planifiée, « Register as Draft », « Publish » (désactivé tant que la complétion < 100 %) ; panneau **Completion** (checklist Title, Category, Description, Main image, Variants, Stock + %)
+- [x] Sauvegarde brouillon automatique entre onglets (état local + `PATCH` à la sortie d'onglet)
+- [x] Pages Catégories / sous-catégories (arbre, image, ordre — to-do Figma « add new category/sub-category »), Marques (nom + logo), Couleurs (référentiel nom + hex, to-do Figma « edit colors »), Bannières et bandeaux promo (CRUD en `DataTable` + dialog)
+- [x] Liste catalogue : filtres et types de tri à détailler (to-do Figma « filter, sort type ») : par catégorie, statut, stock, marque ; tri nom / prix / date / quantité
+- [x] Écran Marques (`/category/brands`, entrée « Marques » de la sidebar Catégories) et écrans provisoires Favoris / Notifications (Modules 4 et 10) pour les icônes du header
+
+### Notes / contraintes du cdc
+- Devise **DZD** : mobile `3500.00 DZD` (suffixe petit, bleu si prix promo), admin `4500.00 DZD`, encart livraison `600 DA` → formatter unique `formatPrice()` ; garder `DZD` comme forme par défaut.
+- Contenu du Figma : catégories mode (Clothing, Jeans, T-shirts…), électronique, skincare, jewelry, home, bags, shoes, toys, furniture → catalogue **multi-catégories**, attributs libres par produit.
+- Statuts produit : `draft` (Register as Draft), `published`, `archived` ; « Out of stock » est un état dérivé du stock, pas un statut.
+- Précommande (backorder) : le produit reste commandable sans stock, délai « TBD » sur la maquette → champ `backorder_lead_time` optionnel.
+- Arbre de catégories : 2 niveaux visibles sur l'écran Catégories (parent → sous-catégories avec image) ; profondeur > 2 `À COMPLÉTER`. Attributs : libres (clé / valeur) par produit, gabarits par catégorie `À COMPLÉTER`.
+- Choix faits (2026-09-29) : onglets de l'accueil = catégories racines actives (`tab` = slug) ; flux « Discover » = `GET /api/products?category=<tab>&sort=popular` ; « Daily deals » = produits remisés ; `is_favorite` toujours `false` jusqu'au Module 4 ; « Publish » avec `planned_launch_at` futur → brouillon `is_scheduled`, publié par le `scheduler` ; complétion = titre, catégorie, description, image principale, ≥ 1 variante, stock > 0 ou précommande ; suppression d'un produit = suppression définitive (à revoir au Module 7 : archiver si le produit a des commandes).
+- Placeholders mobile en attente d'autres modules : encart livraison statique (Module 6), politiques retour / confidentialité (Module 9), avis (Module 11), cœur (Module 4), « + » / « Ajouter au panier » (Module 5) ; bannière avec URL externe non ouverte (pas de `url_launcher`) ; partage = copie du lien (`SHARE_BASE_URL`).
+- Admin : onglet « Archived » ajouté à la liste ; prix, prix barré, SKU, coupe, saison et délai de précommande regroupés dans l'onglet Information ; relevé Figma HD non fait (quota MCP épuisé), écrans faits d'après `admin-app-images/`.
+
+---
+
+## Module 4 — Favoris
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèle `Favorite` (user, product, created_at ; unique user+product)
+- [ ] `GET /api/favorites` (produits paginés), `POST /api/favorites/<product_id>`, `DELETE /api/favorites/<product_id>` (idempotents)
+- [ ] `GET /api/products` : champ `is_favorite` quand l'utilisateur est connecté
+
+### Front-end (mobile)
+- [ ] Feature `favorites` : repository, `FavoritesNotifier` (set d'ids en mémoire + sync serveur, mise à jour optimiste + rollback)
+- [ ] Écran Favoris (grille, swipe/suppression, état vide « Aucun favori »)
+- [ ] Bouton cœur réutilisable sur `ProductCard` et détail produit (animation)
+- [ ] Invité : favoris en local (`shared_preferences`) puis fusion avec le compte à la connexion
+
+### Admin (Next.js)
+- Aucun écran. (Optionnel : compteur « favoris » par produit dans la liste catalogue.)
+
+### Notes / contraintes du cdc
+- `À COMPLÉTER`.
+
+---
+
+## Module 5 — Panier
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèles `Cart` (user unique, updated_at), `CartItem` (cart, product, variant, quantity, unit_price snapshot)
+- [ ] `GET /api/cart` (items + sous-total + remises + total), `POST /api/cart/items` (product + variant `{size, color}` + quantité ; ajout rapide depuis le « + » des cartes avec variante par défaut), `PATCH /api/cart/items/<id>` (quantité, `selected`), `DELETE /api/cart/items/<id>`, `DELETE /api/cart`
+- [ ] Sélection partielle : champ `selected` par item ; le total et le checkout ne portent que sur les items cochés (« Checkout(1) » sur la maquette) ; `POST /api/orders` reçoit `item_ids`
+- [ ] `GET /api/cart/recommendations` (« You might also like » sous le panier)
+- [ ] Règles : quantité ≥ 1, ≤ stock disponible (sauf `allow_backorder`), ≤ `max_qty_per_order` ; prix recalculés côté serveur à chaque lecture ; produit non publié → item marqué `unavailable`
+- [ ] Fusion du panier invité (`POST /api/cart/merge` avec la liste locale) à la connexion
+
+### Front-end (mobile)
+- [ ] Feature `cart` : entités `Cart`, `CartItem`, repository local (invité) + distant
+- [ ] `CartNotifier` : ajout / retrait / quantité avec mise à jour optimiste, badge compteur sur la bottom nav
+- [ ] Écran Panier (Figma 27, component set `cart cards`) : titre « Cart (n) », bandeau invité « Login to synchronize your shopping cart · Login », items avec **case à cocher**, image, nom, Size / Color, prix, stepper quantité, icône corbeille ; section « You might also like » ; barre sticky : total des items cochés + bouton « Checkout (n) » ; état vide
+- [ ] Le code promo se saisit à l'étape Récap commande (Module 7), pas dans le panier
+- [ ] Bottom-sheet « Ajouté au panier » (confirmation + « Voir le panier »)
+- [ ] Articles indisponibles / stock insuffisant : mise en évidence et blocage du checkout
+
+### Admin (Next.js)
+- Aucun écran.
+
+### Notes / contraintes du cdc
+- Quantité max par article `À COMPLÉTER`.
+- Panier persistant côté serveur pour les connectés, local pour les invités.
+
+---
+
+## Module 6 — Adresses & Livraison
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèle `Address` (user, first_name, last_name, phone, country `DZ` fixe, wilaya, postcode, district (commune), street, is_default) — champs exacts du formulaire Figma 28
+- [ ] CRUD `GET/POST /api/addresses`, `PATCH/DELETE /api/addresses/<id>`, `POST /api/addresses/<id>/default`
+- [ ] Référentiel des 58 wilayas + communes (fixture) : `GET /api/geo/wilayas`, `GET /api/geo/communes?wilaya=`
+- [ ] Paramètres de livraison (`DeliverySettings`, singleton) : `home_delivery_fee`, `stopdesk_fee`, `free_delivery_from` (seuil, nullable), `home_delivery_days`, `stopdesk_delivery_days`, `excluded_wilayas` (liste) ; possibilité de surcharge tarifaire par wilaya (`WilayaDeliveryRate`)
+- [ ] `GET /api/shipping/quote?wilaya=&mode=home|stopdesk&subtotal=` → tarif, délai, ou 422 `WILAYA_NOT_DELIVERED` ; `GET /api/shipping/info` (public, sans wilaya : tarifs de base et délais pour l'encart du détail produit)
+- [ ] Modèle `DeliveryService` (nom, logo, actif, mode d'intégration `api|manual`) — Yalidine par défaut, autres transporteurs possibles (to-do Figma « delivery services »)
+- [ ] Intégration **Yalidine** (`apps/shipping/yalidine.py`) : stockage sécurisé de la clé API (`IntegrationSettings`), test de connexion, liste des stop-desks par wilaya, création de colis, récupération du numéro de suivi et du statut (webhook ou polling), statistiques du mois (envoyés / livrés / retournés)
+- [ ] `GET/PATCH /api/admin/settings/delivery`, `GET/PATCH /api/admin/settings/integrations/yalidine`, `POST …/yalidine/test`, `DELETE …/yalidine` (déconnexion)
+
+### Front-end (mobile)
+- [ ] Feature `addresses` : entités, repository, `AddressesNotifier`
+- [ ] Écran Mes adresses (liste, badge « Par défaut », modifier / supprimer)
+- [ ] Écran Adresse de livraison (Figma 28) : Country/Region (Algeria, verrouillé), Contact information (First name*, Last name*, Phone +213), Address (Wilaya* select, Postcode*, District* select dépendant, Street*), toggle « Set as default address », bouton « Continue » ; wilaya exclue → message
+- [ ] Étape « Delivery & Payement » (Figma 29) : cartes radio « Livraison à domicile — 2-4 jours ouvrés · Livraison Yalidine — 600 DA » / « Retrait en bureau Yalidine — 2-3 jours ouvrés · Récupérez en stopdesk — 400 DA », note « Livraison estimée basée sur la wilaya de destination. Suivi en temps réel via l'application Yalidine. » ; choix du stop-desk si retrait
+
+### Admin (Next.js)
+- [ ] Page Settings › **Delivery** : Delivery rates (Home delivery DA, Pickup at Stopdesk DA, Free delivery from DA), délais (Home / Stopdesk, en jours), « Wilayas excluded from delivery » (chips ajout / suppression), bloc « Return of the tariffs » (dernière mise à jour, par qui), bouton Save
+- [ ] Page Settings › **Integrations** › section **Delivery** séparée des autres intégrations (to-do Figma) : carte par transporteur (Yalidine Express : API key masquée, Connect / Disconnect, statut, stats du mois Shipments / Delivered / Returned ; autres transporteurs à venir)
+
+### Notes / contraintes du cdc
+- Livraison **Yalidine** (domicile ou stop-desk) confirmée par les maquettes mobile et admin.
+- Tarifs par défaut, franco de port et délais `À COMPLÉTER` (saisis dans l'admin, pas en dur).
+- Tarif unique national vs tarif par wilaya `À COMPLÉTER` (le modèle prévoit les deux).
+
+---
+
+## Module 7 — Commande & Paiement (checkout, validation des reçus)
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèles `Order` (number `CMD-YYYY-NNNNNN`, user, status, subtotal, discount, shipping_fee, total, currency, payment_method `cod|bank_transfer`, payment_status `pending|receipt_submitted|approved|rejected|paid`, shipping snapshot jsonb (adresse, wilaya, commune, mode `home|stopdesk`, stop-desk), delivery_service `yalidine`, tracking_number, notes, created_at), `OrderItem` (product snapshot, variant, quantity, unit_price), `OrderStatusHistory` (status, note, changed_by, created_at), `PaymentReceipt` (order, file, submitted_at, validated_by, validated_at, rejection_reason)
+- [ ] Machine à états : `received → confirmed → preparing → shipped → out_for_delivery → delivered` ; `cancelled` possible depuis `received|confirmed|preparing` ; transitions validées dans `services.py`, chaque changement journalisé dans `OrderStatusHistory`
+- [ ] `POST /api/orders/preview`, `POST /api/orders` (transaction : vérif stock / backorder, décrément stock, vidage panier, snapshot prix + adresse + tarif livraison, code promo)
+- [ ] Paiement à la livraison (COD) : `payment_status=pending` jusqu'à `delivered` → `paid`
+- [ ] Paiement par reçu (BaridiMob · CCP · Virement bancaire) : `POST /api/orders/<id>/receipt` (upload image / PDF ≤ 5 Mo, une soumission active à la fois) → `payment_status=receipt_submitted` ; blocage de la préparation tant que non `approved` ; délai affiché « validation manuelle sous 24h ouvrées » = `receipt_validation_hours`
+- [ ] Champs `tax` (ligne « Tax » du récap, 0 par défaut) et `discount_label` (« Discount (Back to school) ») sur `Order`
+- [ ] Paramètres de paiement (`PaymentSettings`, singleton) : `cod_enabled`, `bank_transfer_enabled`, coordonnées affichées au client (banque, **compte CCP**, RIB, titulaire), `receipt_validation_hours` ; `GET/PATCH /api/admin/settings/payment` ; `GET /api/payment-methods` (public, pour le checkout)
+- [ ] `POST /api/orders/<id>/cancel` (client, autorisé uniquement en `received|confirmed`, **motif obligatoire** parmi une liste + texte libre — to-do Figma « cancel order + pop up of why »)
+- [ ] **Admin API commandes** : `GET /api/admin/orders` (onglets `all|to_confirm|confirmed|delivered|cancelled` avec compteurs, recherche n° / client / téléphone, filtres wilaya / paiement / dates, tri, export CSV), `GET /api/admin/orders/<id>` (client, historique, timeline), `POST /api/admin/orders/<id>/confirm`, `/cancel` (motif), `/status` (transition explicite), `/ship` (crée le colis Yalidine, enregistre le tracking), `GET /api/admin/orders/<id>/receipt.pdf` (export reçu / bon de commande)
+- [ ] **Admin API validations** : `GET /api/admin/receipts` (onglets `all|to_confirm|confirmed|rejected` + compteurs), `POST /api/admin/receipts/<id>/approve`, `POST /api/admin/receipts/<id>/reject` (motif obligatoire, notifie le client)
+- [ ] Alertes admin : « X receipts pending » (dashboard + cloche), délai de validation dépassé (`receipt_validation_hours`)
+- [ ] Email / notification de confirmation de commande et de résultat de validation du reçu
+
+### Front-end (mobile)
+- [ ] Feature `checkout` : `CheckoutNotifier` (items sélectionnés, adresse, mode de livraison, paiement, code promo, récap) ; parcours en 4 écrans : Adresse (28) → Livraison & paiement (29) → Récap (30) → Commande passée (31)
+- [ ] Écran Delivery & Payement (Figma 29) : modes de livraison (Module 6) + « Payment methods » : carte « Paiement à la livraison — Payez cash en espèces à la réception » / carte « Paiement par reçu — BaridiMob · CCP · Virement bancaire » avec bloc « Informations de virement » (Compte CCP, RIB, « Votre commande sera validée manuellement après vérification du reçu de paiement », « Téléchargez votre reçu à l'étape suivante ») ; « Continue »
+- [ ] Écran Order confirmation / récap (Figma 30) : Shipping address (sélection + « Add new shipping address »), Items list (éditable), Coupons (champ + « Apply »), Order summary (Total amount, Shipping fee, Tax, Discount (nom), Grand Total), Livraison & paiement (Mode, Paiement), accordéons Return and refund policy / Safety and privacy, bouton « Confirm order »
+- [ ] Écran « Commande passée ! » (Figma 31) : numéro `CMD-…`, encart « Validation du paiement — Téléchargez votre reçu de paiement pour que votre commande soit traitée. Validation manuelle sous 24h ouvrées » + bouton d'upload du reçu (si paiement par reçu), « What happens next ? » (1. Notre équipe confirme par appel, 2. Préparation et emballage (1-2 j), 3. Expédition Yalidine, 4. Livraison), boutons « Track my order » / « Continue the purchases »
+- [ ] Écran Envoi du reçu : prise de photo / import (image ou PDF), aperçu, envoi, états `en attente de validation / approuvé / rejeté (motif) + renvoyer` (to-do Figma « receipt »)
+- [ ] Pop-up Annuler la commande : motif (liste + texte), confirmation, retour visuel (to-do Figma)
+- [ ] Gestion des erreurs métier (stock épuisé pendant le checkout, wilaya non livrée, méthode de paiement désactivée)
+
+### Admin (Next.js)
+- [ ] Page **Orders** (liste) : recherche, Sort, Filter, Export ; onglets All / To be confirmed / Confirmed / Delivered / Canceled ; `DataTable` colonnes Order ID (lien), Client (nom + téléphone), Wilaya, Date, Payment, Status, Total, chevron ; sélection multiple
+- [ ] Page **Order detail** `#CR000123` : fil d'Ariane, bouton « Export receipt » ; carte Informations client (nom, téléphone, wilaya, paiement) ; carte Détails commande (n°, date, adresse, delivery service, mode livraison, total) ; table produits (produit, prix unitaire, qté, total) ; panneau **Status** (« Confirm the order », « Cancel the order » avec motif) ; panneau **Progression** (timeline Commande reçue → Confirmée par téléphone → En préparation → Expédiée via Yalidine → En cours de livraison → Livrée, horodatée, étapes futures grisées « En attente »)
+- [ ] Page **Validations** : onglets All / To be confirmed / Confirmed / Rejected ; `DataTable` colonnes Order ID, Client, Wilaya, Date, Total, Receipt (« See receipt » → visionneuse image / PDF), Action (Reject / Approve) ; rejet inline avec champ « Reason of rejection » + Cancel / Confirm ; approbation en un clic avec toast
+- [ ] Page Settings › **Payment** : toggles « Cash on delivery (COD) » et « Payment by bank receipt / transfer » (descriptions), bloc « Bank details (displayed to the customer) » (banque, RIB, titulaire), « Receipt validation time (hours) », bloc « About client – payment » (aperçu de ce que voit le client), Save
+
+### Notes / contraintes du cdc
+- Paiements confirmés par les maquettes : **COD** et **reçu de virement / CCP** validé manuellement par l'admin. Pas de paiement en ligne (CIB / Edahabia) pour l'instant → `À COMPLÉTER` si prévu.
+- Banque affichée sur la maquette : « CPA – Crédit Populaire d'Algérie » (exemple, saisi dans l'admin).
+- Numéro de commande : mobile `CMD-2024-001856`, admin liste `#CR000123`, admin détail `CMD-2024-001851` → un seul format `CMD-YYYY-NNNNNN` partout.
+- Le récap mobile affiche une ligne « Tax » (0.00) : conserver le champ, TVA `À COMPLÉTER`.
+- Montant minimum de commande, délai d'annulation client `À COMPLÉTER`.
+
+---
+
+## Module 8 — Confirmation téléphonique, Stock & Suivi des commandes
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèle `ConfirmationAttempt` (order, admin, result `confirmed|cancelled_by_client|unreachable|wrong_number|callback_requested|address_change_requested`, notes, callback_at, created_at) ; compteur `confirmation_attempts` et `next_callback_at` sur `Order`
+- [ ] Paramètres workflow (`WorkflowSettings`, singleton) : `auto_confirmation` (bypass de l'appel), `callback_attempts_before_alert`, `max_attempts_before_cancellation`, `critical_stock_threshold`, `auto_cancel_hours_without_restock`, `auto_replenishment_alert` ; `GET/PATCH /api/admin/settings/workflow`
+- [ ] **File d'appels** : `GET /api/admin/confirmations` (onglets / compteurs Waiting, Confirmed, Cancelled, Reminders (callbacks dus) ; « treated this session »), `GET /api/admin/confirmations/next` (prochaine commande à traiter, verrouillage optimiste pour éviter deux admins sur la même), `POST /api/admin/confirmations/<order_id>/result` (enregistre le résultat, applique la transition : confirmé → `confirmed`, annulé → `cancelled`, injoignable → incrément + rappel, adresse → mise à jour du snapshot), `GET /api/admin/confirmations/<order_id>` (fiche + historique client : nb commandes, livrées, annulées)
+- [ ] Tâche périodique : dépassement du délai de confirmation → alerte « X orders to confirm – deadline exceeded » ; `max_attempts` atteint → annulation automatique ; `auto_cancel_hours_without_restock` → annulation des commandes bloquées par rupture
+- [ ] Suivi client : `GET /api/orders` (paginé, filtre statut), `GET /api/orders/<id>` (détail + timeline + tracking Yalidine), `POST /api/orders/<id>/reorder`
+- [ ] Synchronisation statut Yalidine → `shipped / out_for_delivery / delivered` (webhook ou polling) + historique
+
+### Front-end (mobile)
+- [ ] Feature `orders` : entités `Order`, `OrderItem`, `OrderStatus`, `StatusHistory`, repository
+- [ ] Écran « My purchases » (entrée du profil) : onglets En cours / Terminées / Annulées, cartes avec statut coloré via tokens alert (component set `orderStatus`)
+- [ ] Écran Order tracking (Figma 32) : en-tête (Numéro de commande `CMD-…`, badge statut « Expédiée »), ligne Yalidine « YAL-2024-88412 · Ouvrir Yalidine → » (deep-link / URL de suivi), « Progression » (timeline 6 étapes horodatées, futures grisées « En attente »), Items list (image, nom, size / color, quantité, prix), Shipping address ; boutons « Annuler » (si autorisé, avec motif), « Commander à nouveau », « Laisser un avis » (Module 11)
+- [ ] Bannière « Nous allons vous appeler pour confirmer » tant que `received` ; « Rappel demandé le … » si callback
+- [ ] Rafraîchissement du statut (pull-to-refresh + push Module 10)
+
+### Admin (Next.js)
+- [ ] Page **Confirmations** : 4 `KpiCard` (Waiting, Confirmed, Cancelled, Reminders), recherche / Sort / Filter, bouton « Launch the call queue », onglets avec compteurs, indicateur « Treated this session (n) », `DataTable` colonnes Order ID, Client, Phone number (cliquable `tel:`), Wilaya, Total, Status, Action « Call »
+- [ ] Page **Order to be confirmed** (mode file d'appels) : en-tête client (nom, montant, date), bloc adresse (wilaya, commune, adresse, date), carte « Client history » (Orders / Delivered / Canceled), panneau **Call result** (radios : Confirmed by the client, Cancelled by the client, Unreachable, Wrong number, Callback requested + date/heure, Address change requested + formulaire), Notes (optional), bouton « Save and move to next » (charge la commande suivante de la file)
+- [ ] Page Settings › **Workflow** : bloc Telephone confirmation (toggle « Automatic confirmation », « Calls before callback alert », « Max attempts before cancellation »), bloc Stock management (« Critical stock alert threshold », « Auto-cancellation if no restock (h) », toggle « Automatic replenishment alert »), Save
+- [ ] Alertes stock dans la cloche + dashboard (« 2 products out of stock : Nespresso Vertuo, Dior Sauvage »)
+
+### Notes / contraintes du cdc
+- Le flux métier central est la **confirmation téléphonique** avant préparation (statut « Confirmée par téléphone » sur la timeline). L'auto-confirmation est un simple toggle admin.
+- Résultats d'appel : les 6 valeurs de la maquette, pas d'autres.
+- Nombre de tentatives, délais d'alerte et d'annulation : valeurs par défaut `À COMPLÉTER` (saisies dans Settings › Workflow).
+
+---
+
+## Module 9 — Profil & Paramètres (mobile) et Paramètres boutique (admin)
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] `PATCH /api/users/me` (nom, prénom, téléphone, date de naissance, genre), `POST /api/users/me/avatar`, `POST /api/users/me/change-password`, `DELETE /api/users/me` (anonymisation)
+- [ ] `GET/PATCH /api/users/me/preferences` (langue, notifications push / email / SMS)
+- [ ] Modèle `Page` (slug, title, body FR/EN) + `GET /api/content/<slug>` (CGU, confidentialité, FAQ, à propos) ; CRUD `/api/admin/pages`
+- [ ] `POST /api/support/contact` + modèle `SupportTicket` ; `GET /api/admin/support` (liste, statut)
+- [ ] Admin : `PATCH /api/admin/me` (profil admin, avatar), `POST /api/admin/me/change-password`, `GET/PATCH /api/admin/me/notification-preferences` (new_orders, pending_receipts, stock_alerts, weekly_reports)
+- [ ] `DELETE /api/admin/me` refusé s'il s'agit du dernier admin (422 `LAST_ADMIN`)
+
+### Front-end (mobile)
+- [ ] Feature `profile` : écran Profil (Figma 34) : avatar + nom + téléphone, 3 compteurs (Orders / Cart / Favourites), menu : Edit profile, Favourites, My purchases, Notifications, Settings ; Déconnexion et Mes adresses dans Settings
+- [ ] Onboarding (première ouverture, écrans à venir — to-do Figma) : 2–3 slides + « Skip », flag local `onboarding_done`
+- [ ] Écran Modifier le profil (formulaire + photo)
+- [ ] Écran Changer le mot de passe
+- [ ] Écran Paramètres (langue, notifications, version de l'app)
+- [ ] Écrans Aide / FAQ / Nous contacter / Mentions légales (contenu depuis l'API) ; pages `return-refund-policy`, `safety-privacy`, `privacy-policy`, `terms` référencées par le détail produit, le récap commande et le login
+- [ ] Suppression de compte avec confirmation
+- [ ] Déconnexion (révocation refresh token + purge stockage local)
+
+### Admin (Next.js)
+- [ ] Page **My profile** : brancher les sections du Module 2 sur l'API (informations personnelles, mot de passe, préférences de notification, sessions actives, suppression du compte avec confirmation)
+- [ ] Page **Help** (lien vers la documentation / contact support) et pages de contenu (CRUD `Page` pour CGU, FAQ, etc.)
+- [ ] Page Support : liste des messages de contact clients (statut ouvert / traité)
+
+### Notes / contraintes du cdc
+- Langues et RTL `À COMPLÉTER` (l'admin est FR/EN ; le mobile FR pour l'instant).
+- Thème sombre : le Figma ne définit **que le thème clair** ; ne pas implémenter le dark mode sans tokens dédiés.
+- 2FA admin : présent sur la maquette Profile (toggle), implémentation TOTP `À COMPLÉTER` (reportée, hors périmètre tant que non confirmé).
+
+---
+
+## Module 10 — Notifications (push, transactionnelles, campagnes)
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèles `DeviceToken` (user, token, platform, updated_at), `Notification` (user, title, body, type, data jsonb, read_at, created_at)
+- [ ] `POST /api/devices`, `DELETE /api/devices/<token>`
+- [ ] `GET /api/notifications`, `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count`
+- [ ] Intégration **Firebase Cloud Messaging** (clé serveur stockée dans `IntegrationSettings`, test de connexion) ; fournisseur **SMS** optionnel (abstraction + adaptateur choisi parmi les options de la maquette, `À COMPLÉTER`)
+- [ ] Modèle `NotificationTemplate` (trigger = statut de commande ou événement : `received, confirmed, preparing, shipped, out_for_delivery, delivered, cancelled, receipt_approved, receipt_rejected`, canal `push|sms|email`, message FR/EN avec variables `{order_id}`, `{client_name}`, `{tracking_number}`, is_active) ; envoi automatique sur transition de statut (Module 8) en respectant les préférences utilisateur
+- [ ] Modèle `PushCampaign` (title ≤ 50, body ≤ 120, audience `all|by_wilaya|by_category_interest|active_30d|inactive_30d` + paramètres, language, scheduled_at, sent_at, recipients_count, status `draft|scheduled|sent`) ; `GET/POST /api/admin/campaigns`, `POST /api/admin/campaigns/<id>/send`, `GET /api/admin/campaigns/<id>/preview-count` ; tâche périodique pour les envois planifiés
+- [ ] CRUD `/api/admin/notification-templates` (+ toggle actif)
+
+### Front-end (mobile)
+- [ ] Intégration `firebase_messaging` (permissions iOS, canal Android, foreground / background / terminated)
+- [ ] Deep-links depuis une notification (commande, produit, promo) via go_router
+- [ ] Écran Notifications (component set `Notification card` ; accès par la cloche de l'accueil et le menu Profil — écran à venir, to-do Figma) : liste, non lues en surbrillance, marquer tout comme lu, état vide
+- [ ] Badge non lues sur l'icône
+
+### Admin (Next.js)
+- [ ] Page **Notifications › Push notifications** : Target audience (radios All users / By region / By category interest / Active users (30 d) / Inactive (30 d) + sélecteur secondaire), Message content (Title 0/50, Body 0/120 avec compteurs), Interface language, Send now / Schedule send + date-heure ; panneau **Preview** (rendu de la notification) et **Send summary** (Recipients, Segment, Sent) ; bouton « Send notification » avec confirmation
+- [ ] Page **Notifications › Transactional templates** : `DataTable` colonnes Status (badge), Message (aperçu tronqué), Active (toggle), Action (éditer) ; dialog d'édition (message FR/EN, variables disponibles, canal)
+- [ ] Page Settings › **Integrations** : cartes Firebase Cloud Messaging (server key, Connect / Disconnect, statut) et SMS provider (optional) (choix du fournisseur, identifiants)
+- [ ] Cloche admin : liste des alertes (commandes à confirmer, reçus en attente, ruptures), marquer comme lu
+
+### Notes / contraintes du cdc
+- Canaux confirmés par les maquettes : push (FCM) et SMS optionnel ; email transactionnel `À COMPLÉTER`.
+- Fournisseur SMS `À COMPLÉTER` (la maquette liste plusieurs options).
+
+---
+
+## Module 11 — Avis & Notes produits
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèle `Review` (product, user, order, rating 1–5, title, comment, images jsonb, status `pending|approved|rejected`, created_at ; unique user+product)
+- [ ] `GET /api/products/<id>/reviews` (paginé, tri, répartition des notes), `POST /api/products/<id>/reviews` (seulement si commande livrée contenant le produit), `PATCH/DELETE /api/reviews/<id>` (propriétaire)
+- [ ] Recalcul de `rating_avg` / `rating_count` sur `Product`
+- [ ] Admin : `GET /api/admin/reviews` (filtre statut), `POST /api/admin/reviews/<id>/approve|reject`
+
+### Front-end (mobile)
+- [ ] Section « Avis clients (n) » sur le détail produit (Figma 22) : étoiles + moyenne « 4.5/5 », cartes avis (nom abrégé « Amira K. », date, étoiles, commentaire), « View All » ; « Feedback section » complète à venir (to-do Figma)
+- [ ] Écran Tous les avis (filtre par note, pagination)
+- [ ] Écran Rédiger un avis (étoiles, titre, commentaire, photos) depuis le détail de commande livrée
+- [ ] Composant `RatingStars` (lecture / saisie)
+
+### Admin (Next.js)
+- [ ] Page Avis (modération) : `DataTable` produit, client, note, extrait, statut, actions Approve / Reject — **pas de maquette**, à dessiner dans le style des Validations
+
+### Notes / contraintes du cdc
+- Avis soumis à modération ? `À COMPLÉTER` (par défaut : oui).
+
+---
+
+## Module 12 — Promotions & Codes promo
+**Statut :** ⬜ Non commencé
+
+### Back-end
+- [ ] Modèles `Coupon` (code unique, **name** affiché « Discount (Back to school) », type `percent|fixed|free_shipping`, value, min_order_amount, max_uses, max_uses_per_user, starts_at, ends_at, is_active), `CouponRedemption` (coupon, user, order)
+- [ ] `POST /api/cart/coupon`, `DELETE /api/cart/coupon` ; prise en compte dans `POST /api/orders/preview` et `POST /api/orders` (revalidation)
+- [ ] Promotions produit (`compare_at_price`, dates) et `GET /api/promotions`
+- [ ] Admin : CRUD `/api/admin/coupons` (+ statistiques d'utilisation), `/api/admin/promotions`
+
+### Front-end (mobile)
+- [ ] Champ « Coupons » + bouton « Apply » sur l'écran Récap commande (Figma 30) (états : appliqué, invalide, expiré, seuil non atteint)
+- [ ] Affichage de la remise dans les récapitulatifs
+- [ ] Sections « Daily deals » de l'accueil, bannières (« Summer sale 30% OFF on selected items ») et bandeau texte (« Back to school discount, up to 50% off ») pilotés par l'admin + badge « -X % » sur `ProductCard` et « -10% off » sur le détail
+- [ ] Écran Offres / Promotions
+
+### Admin (Next.js)
+- [ ] Page Codes promo : `DataTable` (code, type, valeur, période, utilisations / max, actif), dialog création / édition — **pas de maquette**
+- [ ] Page Promotions produit (sélection de produits, prix barré, période)
+
+### Notes / contraintes du cdc
+- Cumul des codes promo ? `À COMPLÉTER`.
+
+---
+
+## Module 13 — Dashboard admin & Reporting
+**Statut :** ⬜ Non commencé
+
+> Dernier module car il agrège les données des modules 3, 7, 8 et 10.
+
+### Back-end
+- [ ] `GET /api/admin/dashboard` : KPIs `revenue` (période + delta % vs semaine précédente), `orders_today` (+ delta vs hier), `confirmation_rate` (confirmées / reçues, delta), `total_transactions` (montant, delta) ; `recent_orders` (6 dernières : n°, client + téléphone, wilaya, statut, total, mode de livraison) ; `pending_alerts` (orders_to_confirm avec deadline dépassée, receipts_pending, products_out_of_stock avec noms)
+- [ ] `GET /api/admin/stats?from=&to=` (CA par jour, commandes par statut, meilleures ventes, nouveaux clients, taux d'annulation, ventes par wilaya)
+- [ ] Rapport hebdomadaire (« Weekly reports » des préférences admin) : tâche périodique qui envoie un email récapitulatif aux admins abonnés
+- [ ] `GET /api/admin/audit-log` (paginé, filtres admin / action / période)
+- [ ] `GET /api/admin/users` (clients : liste, recherche, historique de commandes), `POST /api/admin/users/<id>/deactivate`
+
+### Front-end (mobile)
+- Aucun écran.
+
+### Admin (Next.js)
+- [ ] Page **Dashboard (Overview)** : salutation « Hello User ! check out what's happening », 4 `KpiCard` (Revenue en surbrillance bleue avec icône, Orders today, Confirmation rate, Total Transactions ; delta vert « ↗ 3.6 % From last week / yesterday »), carte **Recent orders** (table Order ID, Client, Wilaya, Status, Total, Delivery + lien « View all » → Orders), carte **Pending alerts** (lignes cliquables : « 8 orders to confirm – Deadline exceeded · Action required » → Confirmations, « 3 receipts pending – Manual validation required » → Validations, « 2 products out of stock – noms » → Catalogue filtré)
+- [ ] Sélecteur de période (semaine / mois / personnalisé) pour les KPIs ; graphique CA par jour (optionnel, hors maquette)
+- [ ] Page Clients (liste, fiche client avec historique de commandes, désactivation) — **pas de maquette**
+- [ ] Page Journal d'audit — **pas de maquette**
+
+### Notes / contraintes du cdc
+- Toutes les valeurs de la maquette sont des placeholders (`12.000`, `12345.00 DZD`) : les périodes de comparaison sont « from last week » (revenue, confirmation rate, transactions) et « from yesterday » (orders today).
+- Contenu du rapport hebdomadaire `À COMPLÉTER`.

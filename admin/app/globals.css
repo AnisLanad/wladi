@@ -1,0 +1,270 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design system Lajouzi — page Figma « Colors + Typography ».
+ * Mêmes primitives et tokens sémantiques que le mobile
+ * (ecomm/lib/core/theme/app_colors.dart). Thème clair uniquement.
+ *
+ * Règle : les composants consomment les tokens sémantiques (utilitaires
+ * ci-dessous), jamais les primitives `--lj-*` ni des couleurs en dur.
+ *
+ *   text/primary          -> text-primary        bg/primary   -> bg-page
+ *   text/secondary        -> text-secondary      bg/secondary -> bg-secondary
+ *   border/primary        -> border-primary      bg/surface   -> bg-surface
+ *   alert/success/bg      -> bg-alert-success-bg
+ *   button/primary/bg     -> bg-button-primary-bg
+ *
+ * `bg/primary` s'expose en `bg-page` : `bg-primary` reste la couleur
+ * d'action de shadcn/ui (= button/primary/bg).
+ */
+
+:root {
+  /* Primitives (collection Colors-layer-01, mode 1) */
+  --lj-blue-50: #f5feff;
+  --lj-blue-100: #dbfaff;
+  --lj-blue-500: #2aa4e7;
+  --lj-blue-600: #2080d6;
+  --lj-blue-700: #0a60ad;
+  --lj-yellow-50: #fffde6;
+  --lj-yellow-300: #ffe033;
+  --lj-yellow-500: #ffd600;
+  --lj-yellow-600: #d4b200;
+  --lj-green-50: #eafff2;
+  --lj-green-400: #56ff9a;
+  --lj-green-500: #30fa82;
+  --lj-green-600: #14d161;
+  --lj-green-700: #00a844;
+  --lj-red-50: #ffecec;
+  --lj-red-400: #ff4d4d;
+  --lj-red-500: #e53935;
+  --lj-red-600: #c62828;
+  --lj-grey-0: #ffffff;
+  --lj-grey-50: #fdfdfd;
+  --lj-grey-100: #f5f5f5;
+  --lj-grey-200: #e5e5e5;
+  --lj-grey-300: #d4d4d4;
+  --lj-grey-400: #a3a3a3;
+  --lj-grey-500: #737373;
+  --lj-grey-700: #4b4b4b;
+  --lj-grey-800: #2e2e2e;
+  --lj-grey-900: #121212;
+
+  /* Variables shadcn/ui, adossées aux tokens sémantiques */
+  --background: var(--lj-grey-50);
+  --foreground: var(--lj-grey-900);
+  --card: var(--lj-grey-0);
+  --card-foreground: var(--lj-grey-900);
+  --popover: var(--lj-grey-0);
+  --popover-foreground: var(--lj-grey-900);
+  --primary: var(--lj-grey-900);
+  --primary-foreground: var(--lj-grey-50);
+  --secondary: var(--lj-grey-100);
+  --secondary-foreground: var(--lj-grey-900);
+  --muted: var(--lj-grey-100);
+  --muted-foreground: var(--lj-grey-500);
+  --accent: var(--lj-blue-50);
+  --accent-foreground: var(--lj-blue-500);
+  --destructive: var(--lj-red-500);
+  --border: var(--lj-grey-200);
+  --input: var(--lj-grey-200);
+  --ring: var(--lj-blue-500);
+  --radius: 0.5rem;
+  --chart-1: var(--lj-blue-500);
+  --chart-2: var(--lj-green-600);
+  --chart-3: var(--lj-yellow-500);
+  --chart-4: var(--lj-red-500);
+  --chart-5: var(--lj-grey-500);
+  --sidebar: var(--lj-grey-0);
+  --sidebar-foreground: var(--lj-grey-900);
+  --sidebar-primary: var(--lj-blue-500);
+  --sidebar-primary-foreground: var(--lj-grey-50);
+  --sidebar-accent: var(--lj-blue-50);
+  --sidebar-accent-foreground: var(--lj-blue-500);
+  --sidebar-border: var(--lj-grey-200);
+  --sidebar-ring: var(--lj-blue-500);
+}
+
+@theme inline {
+  /* --- shadcn/ui --- */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* --- text/* -> text-<token> --- */
+  --text-color-primary: var(--lj-grey-900);
+  --text-color-secondary: var(--lj-grey-500);
+  --text-color-tertiary: var(--lj-grey-400);
+  --text-color-light: var(--lj-grey-200);
+  --text-color-disabled: var(--lj-grey-300);
+  --text-color-inverse: var(--lj-grey-50);
+  --text-color-main: var(--lj-blue-500);
+  --text-color-success: var(--lj-green-700);
+  --text-color-warning: var(--lj-yellow-500);
+  --text-color-error: var(--lj-red-500);
+
+  /* --- bg/* -> bg-<token> --- */
+  --background-color-page: var(--lj-grey-50);
+  --background-color-secondary: var(--lj-grey-100);
+  --background-color-tertiary: var(--lj-grey-200);
+  --background-color-inverse: var(--lj-grey-900);
+  --background-color-surface: var(--lj-grey-0);
+  --background-color-main: var(--lj-blue-500);
+  --background-color-main-subtle: var(--lj-blue-50);
+  --background-color-success: var(--lj-green-50);
+  --background-color-warning: var(--lj-yellow-50);
+  --background-color-error: var(--lj-red-50);
+  --background-color-overlay: rgb(23 23 23 / 0.5);
+
+  /* --- border/* -> border-<token> --- */
+  --border-color-primary: var(--lj-grey-200);
+  --border-color-secondary: var(--lj-grey-300);
+  --border-color-strong: var(--lj-grey-400);
+  --border-color-main: var(--lj-blue-500);
+  --border-color-focus: var(--lj-blue-500);
+  --border-color-success: var(--lj-green-400);
+  --border-color-warning: var(--lj-yellow-300);
+  --border-color-error: var(--lj-red-400);
+
+  /* --- icon/*, button/*, input/*, alert/*, nav/* (toutes propriétés) --- */
+  --color-icon-primary: var(--lj-grey-900);
+  --color-icon-secondary: var(--lj-grey-500);
+  --color-icon-tertiary: var(--lj-grey-300);
+  --color-icon-main: var(--lj-blue-500);
+  --color-icon-success: var(--lj-green-600);
+  --color-icon-warning: var(--lj-yellow-600);
+  --color-icon-error: var(--lj-red-500);
+
+  --color-button-primary-bg: var(--lj-grey-900);
+  --color-button-primary-bg-hover: var(--lj-grey-800);
+  --color-button-primary-bg-pressed: var(--lj-grey-700);
+  --color-button-primary-bg-disabled: var(--lj-grey-200);
+  --color-button-primary-text: var(--lj-grey-50);
+  --color-button-primary-text-disabled: var(--lj-grey-400);
+  --color-button-secondary-bg: var(--lj-grey-0);
+  --color-button-secondary-bg-hover: var(--lj-grey-100);
+  --color-button-secondary-bg-pressed: var(--lj-grey-200);
+  --color-button-secondary-border: var(--lj-grey-300);
+  --color-button-secondary-text: var(--lj-grey-900);
+  --color-button-tertiary-text: var(--lj-blue-500);
+  --color-button-tertiary-text-hover: var(--lj-blue-600);
+  --color-button-tertiary-bg-hover: var(--lj-blue-50);
+  --color-button-danger-border: var(--lj-red-400);
+  --color-button-danger-text: var(--lj-red-500);
+
+  --color-input-bg: var(--lj-grey-0);
+  --color-input-bg-disabled: var(--lj-grey-100);
+  --color-input-border: var(--lj-grey-200);
+  --color-input-border-hover: var(--lj-grey-300);
+  --color-input-border-focus: var(--lj-blue-500);
+  --color-input-border-error: var(--lj-red-500);
+  --color-input-text: var(--lj-grey-900);
+  --color-input-placeholder: var(--lj-grey-400);
+  --color-input-helper: var(--lj-grey-500);
+
+  --color-alert-success-bg: var(--lj-green-50);
+  --color-alert-success-border: var(--lj-green-600);
+  --color-alert-success-text: var(--lj-green-600);
+  --color-alert-warning-bg: var(--lj-yellow-50);
+  --color-alert-warning-border: var(--lj-yellow-600);
+  --color-alert-warning-text: var(--lj-yellow-600);
+  --color-alert-error-bg: var(--lj-red-50);
+  --color-alert-error-border: var(--lj-red-600);
+  --color-alert-error-text: var(--lj-red-600);
+  --color-alert-info-bg: var(--lj-blue-50);
+  --color-alert-info-border: var(--lj-blue-500);
+  --color-alert-info-text: var(--lj-blue-600);
+
+  --color-nav-item-active: var(--lj-blue-500);
+  --color-nav-item-active-bg: var(--lj-blue-50);
+  --color-nav-item-inactive: var(--lj-grey-700);
+
+  --color-kpi-highlight-from: var(--lj-blue-500);
+  --color-kpi-highlight-to: var(--lj-blue-600);
+
+  /* --- Typographie : famille Outfit, letter-spacing -2 %, échelle Desktop/* --- */
+  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --tracking-lj: -0.02em;
+
+  --text-display-1: 8rem; /* 128 */
+  --text-display-1--line-height: 1.1;
+  --text-display-2: 6rem; /* 96 */
+  --text-display-2--line-height: 1.1;
+  --text-display-3: 4.5rem; /* 72 */
+  --text-display-3--line-height: 1.1;
+  --text-headline-1: 3rem; /* 48 */
+  --text-headline-1--line-height: 1.2;
+  --text-headline-2: 2.25rem; /* 36 */
+  --text-headline-2--line-height: 1.2;
+  --text-headline-3: 1.5rem; /* 24 : titres de page, valeurs des KPI */
+  --text-headline-3--line-height: 1.25;
+  --text-body-1: 1.125rem; /* 18 : titres de carte */
+  --text-body-1--line-height: 1.4;
+  --text-body-2: 1rem; /* 16 : navigation, libellés */
+  --text-body-2--line-height: 1.45;
+  --text-body-3: 0.875rem; /* 14 : tables, champs (relevé sur les écrans admin) */
+  --text-body-3--line-height: 1.45;
+  --text-label: 0.75rem; /* 12 : légendes, fil d'Ariane, badges */
+  --text-label--line-height: 1.35;
+  --text-caption: 0.625rem; /* 10 : pastilles (compteur de la cloche) */
+  --text-caption--line-height: 1;
+
+  /* --- Mise en page --- */
+  --spacing-sidebar: 15.5rem; /* 248 */
+  --spacing-header: 5.5rem; /* 88 */
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    letter-spacing: var(--tracking-lj);
+  }
+  body {
+    @apply bg-page text-body-3 text-primary antialiased;
+    min-width: 1024px;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}

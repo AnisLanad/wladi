@@ -1,0 +1,252 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/domain/auth_status.dart';
+import '../../features/auth/presentation/providers/auth_provider.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/reset_code_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
+import '../../features/auth/presentation/screens/reset_success_screen.dart';
+import '../../features/auth/presentation/screens/verify_email_screen.dart';
+import '../../features/cart/presentation/screens/cart_screen.dart';
+import '../../features/catalog/domain/product_query.dart';
+import '../../features/catalog/presentation/screens/brands_screen.dart';
+import '../../features/catalog/presentation/screens/category_screen.dart';
+import '../../features/catalog/presentation/screens/home_screen.dart';
+import '../../features/catalog/presentation/screens/product_detail_screen.dart';
+import '../../features/catalog/presentation/screens/results_screen.dart';
+import '../../features/catalog/presentation/screens/search_screen.dart';
+import '../../features/favorites/presentation/screens/favorites_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../presentation/splash_screen.dart';
+import 'app_routes.dart';
+import 'main_shell.dart';
+
+/// Logique de redirection, isolée pour être testable sans widget.
+String? resolveRedirect({required AuthStatus status, required Uri uri}) {
+  final location = uri.path;
+  final splash = AppRoutes.path(AppRoutes.splash);
+  final login = AppRoutes.path(AppRoutes.login);
+
+  if (status == AuthStatus.unknown) {
+    return location == splash
+        ? null
+        : '$splash?from=${Uri.encodeComponent(uri.toString())}';
+  }
+
+  if (location == splash) {
+    final from = uri.queryParameters['from'];
+    if (from != null &&
+        !(status == AuthStatus.unauthenticated &&
+            AppRoutes.isProtected(from))) {
+      return from;
+    }
+    return AppRoutes.path(AppRoutes.home);
+  }
+
+  if (status == AuthStatus.unauthenticated && AppRoutes.isProtected(location)) {
+    return '$login?from=${Uri.encodeComponent(uri.toString())}';
+  }
+
+  if (status == AuthStatus.authenticated && AppRoutes.isAuthRoute(location)) {
+    return uri.queryParameters['from'] ?? AppRoutes.path(AppRoutes.home);
+  }
+
+  return null;
+}
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  // Le routeur est créé une fois ; il réévalue `redirect` à chaque changement
+  // de statut via ce Listenable.
+  final authListenable = ValueNotifier<AuthStatus>(
+    ref.read(authStatusProvider),
+  );
+  ref.listen<AuthStatus>(
+    authStatusProvider,
+    (_, next) => authListenable.value = next,
+  );
+  ref.onDispose(authListenable.dispose);
+
+  final router = GoRouter(
+    initialLocation: AppRoutes.path(AppRoutes.home),
+    refreshListenable: authListenable,
+    debugLogDiagnostics: kDebugMode,
+    redirect: (context, state) =>
+        resolveRedirect(status: authListenable.value, uri: state.uri),
+    routes: [
+      GoRoute(
+        name: AppRoutes.splash,
+        path: AppRoutes.path(AppRoutes.splash),
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.login,
+        path: AppRoutes.path(AppRoutes.login),
+        builder: (context, state) =>
+            LoginScreen(redirectTo: state.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        name: AppRoutes.register,
+        path: AppRoutes.path(AppRoutes.register),
+        builder: (context, state) =>
+            RegisterScreen(redirectTo: state.uri.queryParameters['from']),
+      ),
+      GoRoute(
+        name: AppRoutes.verifyEmail,
+        path: AppRoutes.path(AppRoutes.verifyEmail),
+        redirect: (context, state) => _requireQuery(state, ['email']),
+        builder: (context, state) =>
+            VerifyEmailScreen(email: state.uri.queryParameters['email']!),
+      ),
+      GoRoute(
+        name: AppRoutes.forgotPassword,
+        path: AppRoutes.path(AppRoutes.forgotPassword),
+        builder: (context, state) => ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters['email'],
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.resetCode,
+        path: AppRoutes.path(AppRoutes.resetCode),
+        redirect: (context, state) => _requireQuery(state, ['email']),
+        builder: (context, state) =>
+            ResetCodeScreen(email: state.uri.queryParameters['email']!),
+      ),
+      GoRoute(
+        name: AppRoutes.resetPassword,
+        path: AppRoutes.path(AppRoutes.resetPassword),
+        redirect: (context, state) => _requireQuery(state, ['email', 'code']),
+        builder: (context, state) => ResetPasswordScreen(
+          email: state.uri.queryParameters['email']!,
+          code: state.uri.queryParameters['code']!,
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.resetSuccess,
+        path: AppRoutes.path(AppRoutes.resetSuccess),
+        builder: (context, state) => const ResetSuccessScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.productDetail,
+        path: AppRoutes.path(AppRoutes.productDetail),
+        builder: (context, state) =>
+            ProductDetailScreen(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(
+        name: AppRoutes.favorites,
+        path: AppRoutes.path(AppRoutes.favorites),
+        builder: (context, state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.notifications,
+        path: AppRoutes.path(AppRoutes.notifications),
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            MainShell(navigationShell: navigationShell),
+        branches: [
+          _tab(AppRoutes.home, const HomeScreen()),
+          _tab(
+            AppRoutes.category,
+            const CategoryScreen(),
+            routes: [
+              GoRoute(
+                name: AppRoutes.brands,
+                path: AppRoutes.subPath(AppRoutes.brands),
+                builder: (context, state) => const BrandsScreen(),
+              ),
+            ],
+          ),
+          _tab(
+            AppRoutes.search,
+            const SearchScreen(),
+            routes: [
+              GoRoute(
+                name: AppRoutes.searchResults,
+                path: AppRoutes.subPath(AppRoutes.searchResults),
+                builder: (context, state) {
+                  final params = state.uri.queryParameters;
+                  return ResultsScreen(
+                    // La clé force un nouvel écran quand la requête change.
+                    key: ValueKey(state.uri.query),
+                    query: ProductQuery.fromQueryParameters(params),
+                    title: params['title'],
+                  );
+                },
+              ),
+            ],
+          ),
+          _tab(AppRoutes.cart, const _CartTab()),
+          _tab(AppRoutes.profile, const _ProfileTab()),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+StatefulShellBranch _tab(
+  String name,
+  Widget screen, {
+  List<RouteBase> routes = const [],
+}) => StatefulShellBranch(
+  routes: [
+    GoRoute(
+      name: name,
+      path: AppRoutes.path(name),
+      builder: (context, state) => screen,
+      routes: routes,
+    ),
+  ],
+);
+
+/// Paramètres obligatoires d'un écran du parcours auth : sans eux (lien
+/// cassé, redémarrage), retour au début du parcours.
+String? _requireQuery(GoRouterState state, List<String> keys) {
+  final params = state.uri.queryParameters;
+  if (keys.every((k) => params[k]?.isNotEmpty ?? false)) return null;
+  return keys.contains('code')
+      ? AppRoutes.path(AppRoutes.forgotPassword)
+      : AppRoutes.path(AppRoutes.login);
+}
+
+// Les onglets reçoivent l'état de session du routeur : les features cart /
+// profile n'importent pas la présentation de la feature auth.
+
+class _CartTab extends StatelessWidget {
+  const _CartTab();
+
+  @override
+  Widget build(BuildContext context) => Consumer(
+    builder: (context, ref, _) => CartScreen(
+      isGuest: ref.watch(authStatusProvider) == AuthStatus.unauthenticated,
+      onLogin: () => context.goNamed(
+        AppRoutes.login,
+        queryParameters: {'from': AppRoutes.path(AppRoutes.cart)},
+      ),
+    ),
+  );
+}
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab();
+
+  @override
+  Widget build(BuildContext context) => Consumer(
+    builder: (context, ref, _) {
+      final user = ref.watch(currentUserProvider);
+      return ProfileScreen(
+        displayName: user?.fullName,
+        email: user?.email,
+        onSignOut: () => ref.read(authProvider.notifier).signOut(),
+      );
+    },
+  );
+}

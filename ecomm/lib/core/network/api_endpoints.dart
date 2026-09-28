@@ -1,0 +1,40 @@
+/// Chemins de l'API Django, relatifs à `AppConfig.apiBaseUrl`.
+abstract final class ApiEndpoints {
+  static const health = '/api/health';
+
+  // auth (Module 1)
+  static const authRegister = '/api/auth/register';
+  static const authLogin = '/api/auth/login';
+  static const authRefresh = '/api/auth/refresh';
+  static const authLogout = '/api/auth/logout';
+  static const authVerifyEmail = '/api/auth/verify-email';
+  static const authResendCode = '/api/auth/resend-code';
+  static const authForgotPassword = '/api/auth/forgot-password';
+  static const authCheckResetCode = '/api/auth/check-reset-code';
+  static const authResetPassword = '/api/auth/reset-password';
+  static const authMe = '/api/auth/me';
+
+  // catalogue (Module 3) — routes publiques, accessibles en invité
+  static const home = '/api/home';
+  static const categories = '/api/categories';
+  static const brands = '/api/brands';
+  static const products = '/api/products';
+  static const productFilters = '/api/products/filters';
+  static const search = '/api/search';
+
+  static String product(String slug) =>
+      '/api/products/${Uri.encodeComponent(slug)}';
+
+  /// Routes appelées sans Bearer ni tentative de refresh.
+  static const publicAuthPaths = {
+    authRegister,
+    authLogin,
+    authRefresh,
+    authLogout,
+    authVerifyEmail,
+    authResendCode,
+    authForgotPassword,
+    authCheckResetCode,
+    authResetPassword,
+  };
+}

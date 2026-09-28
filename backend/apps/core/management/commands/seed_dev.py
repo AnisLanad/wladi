@@ -1,0 +1,102 @@
+"""Donnees de developpement : `python manage.py seed_dev`.
+
+Idempotent : relancer la commande ne cree pas de doublons.
+Chaque module metier ajoute ses donnees dans une methode `seed_<module>`
+appelee depuis `handle` (catalogue : Module 3).
+"""
+import os
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+
+DEV_ADMIN = {"email": "admin@lajouzi.dev", "first_name": "Admin", "last_name": "Lajouzi"}
+DEV_CUSTOMER = {
+    "email": "client@lajouzi.dev",
+    "first_name": "Yacine",
+    "last_name": "Belouifa",
+    "phone": "+213555000000",
+}
+
+
+class Command(BaseCommand):
+    help = "Insere des donnees de developpement (utilisateurs, puis donnees des modules)."
+
+    def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError("seed_dev est reserve a l'environnement de developpement (DEBUG=true).")
+
+        password = os.getenv("DEV_SEED_PASSWORD", "motdepasse123")
+        with transaction.atomic():
+            admin = self.seed_users(password)
+            self.seed_backoffice(admin)
+            self.seed_catalog()
+
+        self.stdout.write(self.style.SUCCESS("Donnees de developpement inserees."))
+
+    def seed_users(self, password):
+        User = get_user_model()
+
+        admin, created = User.objects.get_or_create(
+            email=DEV_ADMIN["email"],
+            defaults={
+                **{k: v for k, v in DEV_ADMIN.items() if k != "email"},
+                "is_staff": True,
+                "is_superuser": True,
+                "is_verified": True,
+                "role": User.Role.ADMIN,
+            },
+        )
+        if created:
+            admin.set_password(password)
+            admin.save()
+        self._report("admin", admin.email, created)
+
+        customer, created = User.objects.get_or_create(
+            email=DEV_CUSTOMER["email"],
+            defaults={
+                **{k: v for k, v in DEV_CUSTOMER.items() if k != "email"},
+                "is_verified": True,
+            },
+        )
+        if created:
+            customer.set_password(password)
+            customer.save()
+        self._report("client", customer.email, created)
+        return admin
+
+    def seed_backoffice(self, admin):
+        from apps.backoffice.models import AdminNotification, StoreSettings
+
+        store = StoreSettings.load()
+        if not store.contact_email:
+            store.contact_email = "contact@lajouzi.dev"
+            store.contact_phone = "+213550000000"
+            store.save()
+        self.stdout.write("  - parametres boutique : ok")
+
+        if not AdminNotification.objects.filter(recipient=admin).exists():
+            Kind = AdminNotification.Kind
+            AdminNotification.objects.bulk_create(
+                AdminNotification(recipient=admin, kind=kind, title=title, body=body, link=link)
+                for kind, title, body, link in (
+                    (Kind.NEW_ORDER, "8 commandes à confirmer", "Délai dépassé · action requise",
+                     "/confirmations"),
+                    (Kind.PENDING_RECEIPT, "3 reçus en attente", "Validation manuelle requise",
+                     "/validations"),
+                    (Kind.STOCK_ALERT, "2 produits en rupture", "Stock à réapprovisionner",
+                     "/catalogue"),
+                )
+            )
+            self.stdout.write("  - notifications admin de demo : creees")
+
+    def seed_catalog(self):
+        from apps.catalog.seed import seed_catalog
+
+        for line in seed_catalog():
+            self.stdout.write(f"  - {line}")
+
+    def _report(self, label, email, created):
+        state = "cree" if created else "deja present"
+        self.stdout.write(f"  - {label} {email} : {state}")
