@@ -25,5 +25,26 @@ extension CatalogNavigation on BuildContext {
     },
   );
 
+  /// Lien administrable d'une bannière ou du bandeau promo : `product:<slug>`,
+  /// `category:<slug>`, `offers` ou `promotion:<id>` (écran Offres, Module 12).
+  /// Les URLs externes ne sont pas encore ouvertes.
+  void openPromoLink(String link, {String? title}) {
+    final value = link.trim();
+    if (value.startsWith('product:')) {
+      openProduct(value.substring('product:'.length));
+    } else if (value.startsWith('category:')) {
+      openResults(
+        ProductQuery(category: value.substring('category:'.length)),
+        title: title,
+      );
+    } else if (value.startsWith('promotion:')) {
+      final id = int.tryParse(value.substring('promotion:'.length));
+      if (id == null) return;
+      openResults(ProductQuery(promotion: id), title: title);
+    } else if (value == 'offers') {
+      pushNamed(AppRoutes.offers);
+    }
+  }
+
   void showComingSoon(String message) => showAppSnackBar(this, message);
 }

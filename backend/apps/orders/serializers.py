@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.addresses.serializers import AddressSerializer, normalize_dz_phone
 from apps.cart.serializers import money, serialize_line
+from apps.promotions import services as promotion_services
 from apps.shipping.models import DeliveryMode
 
 from . import services
@@ -193,6 +194,14 @@ def checkout_payload(checkout, request):
             "discount": money(checkout.discount),
             "discount_label": checkout.discount_label,
             "coupon_code": checkout.coupon_code,
+            "coupon": (
+                promotion_services.coupon_payload(
+                    checkout.coupon,
+                    discount=None if checkout.coupon_error else checkout.discount,
+                    error=checkout.coupon_error,
+                )
+                if checkout.coupon is not None else None
+            ),
             "total": money(checkout.total),
             "currency": checkout.currency,
         },

@@ -15,6 +15,7 @@ from rest_framework import status
 from apps.backoffice.models import StoreSettings
 from apps.catalog.models import Product, ProductVariant
 from apps.core.exceptions import ApiError
+from apps.promotions import services as promotion_services
 
 from .models import Cart, CartItem
 
@@ -165,7 +166,7 @@ def evaluate(line, limit):
     return line
 
 
-def summarize(lines, limit):
+def summarize(lines, limit, *, coupon=None, user=None):
     selected = [line for line in lines if line.selected]
     orderable = [line for line in selected if line.is_orderable]
     subtotal = sum((line.line_total for line in orderable), ZERO)
@@ -177,8 +178,12 @@ def summarize(lines, limit):
         ),
         ZERO,
     )
-    # Les codes promo (Module 12) viendront alimenter `discount`.
-    discount = ZERO
+    # Code promo (Module 12) : revalide a chaque lecture ; un code devenu invalide
+    # (seuil, expiration...) reste attache au panier avec son erreur et une remise nulle.
+    discount, coupon_info = ZERO, None
+    if coupon is not None:
+        discount, error = promotion_services.evaluate_coupon(coupon, user, subtotal)
+        coupon_info = promotion_services.coupon_payload(coupon, discount=discount, error=error)
     return {
         "count": len(lines),
         "quantity": sum(line.quantity for line in lines),
@@ -187,6 +192,7 @@ def summarize(lines, limit):
         "savings": savings,
         "discount": discount,
         "total": subtotal - discount,
+        "coupon": coupon_info,
         "currency": StoreSettings.load().currency,
         "max_qty_per_order": limit,
         "has_issues": any(not line.is_orderable for line in lines),
@@ -201,7 +207,7 @@ def _items_queryset(cart):
 
 
 def get_cart(user):
-    cart, _ = Cart.objects.get_or_create(user=user)
+    cart, _ = Cart.objects.select_related("coupon").get_or_create(user=user)
     return cart
 
 
@@ -228,7 +234,7 @@ def read_cart(user):
         lines.append(line)
     if changed:
         CartItem.objects.bulk_update(changed, ["unit_price"])
-    return lines, summarize(lines, limit)
+    return lines, summarize(lines, limit, coupon=cart.coupon, user=user)
 
 
 def preview(entries):
@@ -410,3 +416,19 @@ def recommendations(product_ids, limit=RECOMMENDATION_LIMIT):
         .prefetch_related("images")
     }
     return [products[pk] for pk in picked if pk in products]
+
+
+# --- Code promo (Module 12) -------------------------------------------------------
+
+def apply_coupon(user, code):
+    """Attache un code au panier ; 422 explicite s'il n'est pas utilisable maintenant
+    (sous-total = lignes cochees et disponibles)."""
+    coupon = promotion_services.find_coupon(code)
+    _, summary = read_cart(user)
+    promotion_services.validate_coupon(coupon, user, summary["subtotal"])
+    Cart.objects.filter(pk=get_cart(user).pk).update(coupon=coupon)
+    return coupon
+
+
+def remove_coupon(user):
+    Cart.objects.filter(pk=get_cart(user).pk).update(coupon=None)

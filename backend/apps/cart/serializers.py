@@ -127,3 +127,9 @@ def cart_payload(lines, summary, request):
             **{k: money(summary[k]) for k in ("subtotal", "savings", "discount", "total")},
         },
     }
+
+
+class CouponCodeSerializer(serializers.Serializer):
+    """Corps de `POST /api/cart/coupon` (Module 12)."""
+
+    code = serializers.CharField(max_length=40, trim_whitespace=True)

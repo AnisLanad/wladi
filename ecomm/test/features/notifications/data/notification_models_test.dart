@@ -55,7 +55,7 @@ void main() {
       );
       expect(
         NotificationTarget.fromData({'type': 'promo', 'campaign_id': 4}),
-        const HomeTarget(),
+        const OffersTarget(),
       );
     });
 

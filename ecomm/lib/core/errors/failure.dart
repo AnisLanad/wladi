@@ -73,7 +73,10 @@ final class ConflictFailure extends Failure {
 
 /// 422 : règle métier (stock insuffisant, coupon expiré, ...).
 final class BusinessFailure extends Failure {
-  const BusinessFailure(super.message, {super.code});
+  const BusinessFailure(super.message, {super.code, this.details = const {}});
+
+  /// `error.details` de l'API (ex. `missing` pour un code promo sous le seuil).
+  final Map<String, dynamic> details;
 }
 
 /// 429

@@ -26,6 +26,7 @@ class ProfileScreen extends ConsumerWidget {
     this.onEditProfile,
     this.onOpenFavorites,
     this.onOpenPurchases,
+    this.onOpenOffers,
     this.onOpenNotifications,
     this.onOpenSettings,
   });
@@ -40,6 +41,9 @@ class ProfileScreen extends ConsumerWidget {
   final VoidCallback? onEditProfile;
   final VoidCallback? onOpenFavorites;
   final VoidCallback? onOpenPurchases;
+
+  /// Écran « Offres » (Module 12, entrée hors maquette).
+  final VoidCallback? onOpenOffers;
   final VoidCallback? onOpenNotifications;
   final VoidCallback? onOpenSettings;
 
@@ -88,6 +92,12 @@ class ProfileScreen extends ConsumerWidget {
                   icon: Icons.menu_book_outlined,
                   label: 'Mes achats',
                   onTap: onOpenPurchases,
+                ),
+                ProfileMenuItem(
+                  key: const Key('profile-offers'),
+                  icon: Icons.local_offer_outlined,
+                  label: 'Offres et codes promo',
+                  onTap: onOpenOffers,
                 ),
                 ProfileMenuItem(
                   key: const Key('profile-notifications'),

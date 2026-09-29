@@ -162,7 +162,12 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                     _TotalRow(label: 'Sous-total', amount: order.subtotal),
                     _TotalRow(label: 'Livraison', amount: order.shippingFee),
                     if (order.discount > 0)
-                      _TotalRow(label: 'Remise', amount: -order.discount),
+                      _TotalRow(
+                        label: order.discountLabel.isEmpty
+                            ? 'Remise'
+                            : 'Remise (${order.discountLabel})',
+                        amount: -order.discount,
+                      ),
                     _TotalRow(label: 'Total', amount: order.total, bold: true),
                   ],
                 ),

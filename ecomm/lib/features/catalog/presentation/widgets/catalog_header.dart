@@ -209,19 +209,29 @@ class SectionHeader extends StatelessWidget {
 
 /// Bandeau texte promotionnel (fond de marque).
 class PromoStripBanner extends StatelessWidget {
-  const PromoStripBanner({super.key, required this.text});
+  const PromoStripBanner({super.key, required this.text, this.onTap});
 
   final String text;
 
+  /// Lien administrable du bandeau (`offers`, `category:<slug>`...).
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
+  Widget build(BuildContext context) => Material(
     color: AppColors.bgMain,
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: AppTypography.body2Medium.copyWith(color: AppColors.textInverse),
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: AppTypography.body2Medium.copyWith(
+            color: AppColors.textInverse,
+          ),
+        ),
+      ),
     ),
   );
 }

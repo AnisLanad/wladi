@@ -148,6 +148,41 @@ void main() {
       expect(failure.message, 'Opération impossible.');
     });
 
+    test('422 : details de l\'API exposés sur BusinessFailure', () {
+      final failure = mapToFailure(
+        _dioType(
+          DioExceptionType.badResponse,
+          response: _response(422, {
+            'error': {
+              'code': 'COUPON_MIN_ORDER_NOT_REACHED',
+              'message': 'Seuil',
+              'details': {'min_order_amount': '3000.00', 'missing': '500.00'},
+            },
+          }),
+        ),
+      );
+      expect(failure, isA<BusinessFailure>());
+      expect(failure.code, 'COUPON_MIN_ORDER_NOT_REACHED');
+      expect((failure as BusinessFailure).details, {
+        'min_order_amount': '3000.00',
+        'missing': '500.00',
+      });
+    });
+
+    test('422 sans details (ou details en liste) : map vide', () {
+      for (final details in [null, ['a']]) {
+        final failure = mapToFailure(
+          _dioType(
+            DioExceptionType.badResponse,
+            response: _response(422, {
+              'error': {'code': 'X', 'message': 'm', 'details': details},
+            }),
+          ),
+        );
+        expect((failure as BusinessFailure).details, isEmpty);
+      }
+    });
+
     test('429 -> TooManyRequestsFailure', () {
       final failure = mapToFailure(
         _dioType(DioExceptionType.badResponse, response: _response(429, null)),

@@ -34,6 +34,7 @@ class Command(BaseCommand):
             self.seed_catalog()
             self.seed_support()
             self.seed_reviews()
+            self.seed_promotions(admin)
 
         self.stdout.write(self.style.SUCCESS("Donnees de developpement inserees."))
 
@@ -129,6 +130,56 @@ class Command(BaseCommand):
                 created_count += created
             recompute_rating(product.pk)
         self.stdout.write(f"  - avis de demo : {created_count} cree(s)")
+
+    def seed_promotions(self, admin):
+        """Codes promo et promotion de demo (Module 12). La promotion « Summer sale »
+        (30 %, 30 jours) porte sur 4 produits publies sans prix barre ; elle n'est
+        creee qu'une fois (relancer le seed ne remise pas deux fois)."""
+        from datetime import timedelta
+        from decimal import Decimal
+
+        from django.utils import timezone
+
+        from apps.catalog.models import Product
+        from apps.promotions import services
+        from apps.promotions.models import Coupon, Promotion
+
+        now = timezone.now()
+        coupons = (
+            ("BACK2SCHOOL", "Back to school", Coupon.Type.PERCENT, "10", "3000", True,
+             "10 % dès 3000 DZD d'achat."),
+            ("BIENVENUE500", "Bienvenue", Coupon.Type.FIXED, "500", "5000", True,
+             "500 DZD offerts sur votre première commande."),
+            ("LIVRAISON", "Livraison offerte", Coupon.Type.FREE_SHIPPING, "0", None, False,
+             "Frais de livraison offerts."),
+        )
+        created_count = 0
+        for code, name, kind, value, minimum, public, description in coupons:
+            _, created = Coupon.objects.get_or_create(
+                code=code,
+                defaults={
+                    "name": name, "type": kind, "value": Decimal(value),
+                    "min_order_amount": Decimal(minimum) if minimum else None,
+                    "is_public": public, "description": description,
+                    "ends_at": now + timedelta(days=90), "created_by": admin,
+                },
+            )
+            created_count += created
+        self.stdout.write(f"  - codes promo de demo : {created_count} cree(s)")
+
+        if Promotion.objects.filter(name="Summer sale").exists():
+            return
+        products = list(
+            Product.objects.published().filter(compare_at_price__isnull=True)
+            .order_by("-sold_count")[:4]
+        )
+        if products:
+            services.save_promotion(admin, {
+                "name": "Summer sale", "description": "30% OFF on selected items",
+                "discount_type": "percent", "value": Decimal("30"),
+                "starts_at": now - timedelta(minutes=1), "ends_at": now + timedelta(days=30),
+            }, products)
+            self.stdout.write(f"  - promotion de demo : {len(products)} produit(s)")
 
     def seed_backoffice(self, admin):
         from apps.backoffice.models import AdminNotification, StoreSettings

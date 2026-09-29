@@ -80,6 +80,14 @@ def filter_products(queryset, params):
     elif params.get("in_stock") is False:
         queryset = queryset.with_stock_status(Product.StockStatus.OUT_OF_STOCK)
 
+    if params.get("on_sale"):
+        queryset = queryset.filter(compare_at_price__gt=F("price"))
+    if params.get("promotion"):
+        queryset = queryset.filter(
+            promotion_items__promotion_id=params["promotion"],
+            promotion_items__promotion__is_applied=True,
+        )
+
     q = params.get("q")
     queryset = search(queryset, q)
     sort = params.get("sort") or ("relevance" if q else "newest")

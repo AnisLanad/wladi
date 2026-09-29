@@ -129,6 +129,27 @@ void main() {
       expect(preview.stopdeskName, isNull);
     });
 
+    test('coupon : code lu, free_shipping lu depuis summary.coupon', () {
+      final free = CheckoutPreviewModel.fromJson(
+        previewJson(
+          couponCode: 'SHIP',
+          coupon: {'code': 'SHIP', 'free_shipping': true, 'valid': true},
+        ),
+      ).toEntity();
+      expect(free.summary.couponCode, 'SHIP');
+      expect(free.summary.couponFreeShipping, isTrue);
+      final percent = CheckoutPreviewModel.fromJson(
+        previewJson(
+          couponCode: 'P10',
+          coupon: {'code': 'P10', 'free_shipping': false},
+        ),
+      ).toEntity();
+      expect(percent.summary.couponFreeShipping, isFalse);
+      final none = CheckoutPreviewModel.fromJson(previewJson()).toEntity();
+      expect(none.summary.couponCode, '');
+      expect(none.summary.couponFreeShipping, isFalse);
+    });
+
     test('montant illisible → 0', () {
       final json = previewJson();
       (json['summary'] as Map<String, dynamic>)['tax'] = 'abc';

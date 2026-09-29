@@ -25,6 +25,7 @@ import '../../features/catalog/presentation/screens/category_screen.dart';
 import '../../features/catalog/presentation/screens/home_screen.dart';
 import '../../features/catalog/presentation/screens/product_detail_screen.dart';
 import '../../features/catalog/presentation/screens/results_screen.dart';
+import '../../features/catalog/presentation/catalog_navigation.dart';
 import '../../features/catalog/presentation/widgets/catalog_product_card.dart';
 import '../../features/cart/presentation/providers/cart_provider.dart';
 import '../../features/catalog/presentation/screens/search_screen.dart';
@@ -49,6 +50,7 @@ import '../../features/favorites/presentation/providers/favorites_provider.dart'
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
+import '../../features/promotions/presentation/screens/offers_screen.dart';
 import '../../features/reviews/presentation/screens/product_reviews_screen.dart';
 import '../../features/reviews/presentation/screens/write_review_screen.dart';
 import '../../features/reviews/presentation/widgets/product_reviews_section.dart';
@@ -295,6 +297,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.favorites,
         path: AppRoutes.path(AppRoutes.favorites),
         builder: (context, state) => const FavoritesScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.offers,
+        path: AppRoutes.path(AppRoutes.offers),
+        builder: (context, state) => OffersScreen(
+          productsBuilder: (products) => ProductCarousel(products: products),
+          onViewAll: (promotion) => context.openResults(
+            ProductQuery(promotion: promotion.id),
+            title: promotion.name,
+          ),
+          onShopNow: () => context.goNamed(AppRoutes.home),
+        ),
       ),
       GoRoute(
         name: AppRoutes.notifications,
@@ -613,6 +627,8 @@ void openNotificationTarget(BuildContext context, NotificationTarget target) {
       context.goNamed(AppRoutes.category);
     case HomeTarget():
       context.goNamed(AppRoutes.home);
+    case OffersTarget():
+      context.pushNamed(AppRoutes.offers);
   }
 }
 
@@ -630,6 +646,8 @@ void openNotificationTargetWith(GoRouter router, NotificationTarget target) {
       router.goNamed(AppRoutes.category);
     case HomeTarget():
       router.goNamed(AppRoutes.home);
+    case OffersTarget():
+      router.pushNamed(AppRoutes.offers);
   }
 }
 
@@ -654,6 +672,7 @@ class _ProfileTab extends ConsumerWidget {
       await context.pushNamed(AppRoutes.orders);
       ref.invalidate(profileSummaryProvider);
     },
+    onOpenOffers: () => context.pushNamed(AppRoutes.offers),
     onOpenNotifications: () => context.pushNamed(AppRoutes.notifications),
     onOpenSettings: () => context.pushNamed(AppRoutes.settings),
   );

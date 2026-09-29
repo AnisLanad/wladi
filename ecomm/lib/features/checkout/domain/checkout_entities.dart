@@ -138,6 +138,9 @@ abstract class CheckoutSummary with _$CheckoutSummary {
     @Default(0) double discount,
     @Default('') String discountLabel,
     @Default('') String couponCode,
+
+    /// Code « livraison offerte » : la remise couvre les frais de livraison.
+    @Default(false) bool couponFreeShipping,
     required double total,
     @Default('DZD') String currency,
   }) = _CheckoutSummary;

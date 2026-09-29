@@ -30,6 +30,7 @@ from apps.catalog.models import Product, ProductVariant
 from apps.core.emails import send_email
 from apps.core.exceptions import ApiError
 from apps.notifications import services as notification_services
+from apps.promotions import services as promotion_services
 from apps.shipping import services as shipping_services
 from apps.shipping.models import DeliveryMode
 from apps.shipping.yalidine import YalidineError
@@ -186,6 +187,8 @@ class Checkout:
     discount: Decimal = ZERO
     discount_label: str = ""
     coupon_code: str = ""
+    coupon: object = None
+    coupon_error: object = None
     tax: Decimal = ZERO
     currency: str = "DZD"
     warnings: list = field(default_factory=list)
@@ -257,13 +260,34 @@ def check_payment_method(method, payment=None):
         )
 
 
-def _apply_coupon(checkout, code):
-    """Codes promo : Module 12. En attendant, tout code saisi est refuse."""
-    if code:
-        raise business_error("Ce code promo n'est pas valide.", "INVALID_COUPON", code=code)
+def _apply_coupon(checkout, user, code, *, placing):
+    """Code promo (Module 12) : `coupon_code` saisi, sinon le code attache au panier.
+
+    Un code saisi invalide -> 422. Le code du panier devenu invalide est ignore a
+    l'apercu (remise nulle, `coupon.error`) mais bloque la creation (422).
+    """
+    explicit = bool(code)
+    coupon = promotion_services.find_coupon(code) if explicit else None
+    if coupon is None:
+        coupon = cart_services.get_cart(user).coupon
+    if coupon is None:
+        return
+    checkout.coupon = coupon
+    try:
+        promotion_services.validate_coupon(coupon, user, checkout.subtotal)
+    except ApiError as error:
+        if explicit or placing:
+            raise
+        checkout.coupon_error = error
+        return
+    checkout.discount = promotion_services.coupon_discount(
+        coupon, checkout.subtotal, checkout.shipping_fee
+    )
+    checkout.discount_label = coupon.name
+    checkout.coupon_code = coupon.code
 
 
-def build_checkout(user, data):
+def build_checkout(user, data, *, placing=False):
     """Recalcule entierement un checkout (apercu et creation partagent ce calcul)."""
     lines = _cart_lines(user, data.get("item_ids"))
     address = _address(user, data["address_id"])
@@ -284,7 +308,7 @@ def build_checkout(user, data):
         subtotal=subtotal,
         currency=StoreSettings.load().currency,
     )
-    _apply_coupon(checkout, (data.get("coupon_code") or "").strip())
+    _apply_coupon(checkout, user, (data.get("coupon_code") or "").strip(), placing=placing)
     return checkout
 
 
@@ -402,7 +426,7 @@ def place_order(user, data, *, request=None):
     # Verrou du panier : deux validations simultanees ne commandent pas deux fois.
     cart = cart_services.get_cart(user)
     Cart.objects.select_for_update().get(pk=cart.pk)
-    checkout = build_checkout(user, data)
+    checkout = build_checkout(user, data, placing=True)
 
     now = timezone.now()
     address = checkout.address
@@ -444,13 +468,16 @@ def place_order(user, data, *, request=None):
             is_backorder=backorder,
             stock_deducted=deducted,
         )
+    if checkout.coupon is not None and checkout.coupon_code:
+        promotion_services.redeem(checkout.coupon, user, order, checkout.discount)
     add_history(order, OrderStatus.RECEIVED, actor=user)
     notification_services.on_order_event(order, OrderStatus.RECEIVED)
     if WorkflowSettings.load().auto_confirmation:
         # Settings > Workflow : confirmation sans appel (deconseille).
         order = change_status(order, OrderStatus.CONFIRMED, note="Confirmation automatique")
     CartItem.objects.filter(pk__in=[line.item.pk for line in checkout.lines]).delete()
-    Cart.objects.filter(pk=cart.pk).update(updated_at=now)
+    # Le code promo est consomme par la commande.
+    Cart.objects.filter(pk=cart.pk).update(updated_at=now, coupon=None)
 
     transaction.on_commit(lambda: _after_order_placed(order.pk))
     return order
@@ -1035,10 +1062,16 @@ def _update_address(order, address):
     order.customer_name = f"{ship.get('first_name', '')} {ship.get('last_name', '')}".strip()
     order.customer_phone = ship.get("phone", order.customer_phone)
     order.shipping_fee = quote["fee"]
+    free_shipping = promotion_services.free_shipping_redemption(order)
+    if free_shipping is not None:
+        # Livraison offerte : la remise suit les nouveaux frais.
+        order.discount = quote["fee"]
+        free_shipping.amount = quote["fee"]
+        free_shipping.save(update_fields=["amount", "updated_at"])
     order.total = order.subtotal - order.discount + order.shipping_fee + order.tax
     order.save(update_fields=[
         "shipping", "wilaya_code", "delivery_mode", "customer_name", "customer_phone",
-        "shipping_fee", "total", "updated_at",
+        "shipping_fee", "discount", "total", "updated_at",
     ])
     return {"before": before, "after": {"address": ship, "shipping_fee": str(order.shipping_fee)}}
 

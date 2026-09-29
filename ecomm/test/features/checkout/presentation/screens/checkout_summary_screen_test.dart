@@ -103,7 +103,10 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Votre code'), 'BAD');
     await tester.tap(find.text('Appliquer'));
     await tester.pumpAndSettle();
-    expect(find.text('Ce code promo n\'est pas valide.'), findsOneWidget);
+    expect(
+      find.text('Ce code promo n’existe pas ou n’est plus actif.'),
+      findsOneWidget,
+    );
     expect(container.read(checkoutProvider).couponCode, isNull);
     // L'écran reste utilisable.
     expect(find.text('Confirmer la commande'), findsOneWidget);
@@ -123,7 +126,16 @@ void main() {
 
   testWidgets('code appliqué : bandeau « Retirer » puis champ de saisie',
       (tester) async {
-    previewReturns(previewOf());
+    when(() => repo.preview(any())).thenAnswer((invocation) async {
+      final req = invocation.positionalArguments.first as CheckoutRequest;
+      return req.couponCode == 'OK'
+          ? previewOf(
+              couponCode: 'OK',
+              discountLabel: 'Back to school',
+              discount: 200,
+            )
+          : previewOf();
+    });
     final container = await pump(tester);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Votre code'), 'OK');
@@ -131,6 +143,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(checkoutProvider).couponCode, 'OK');
     expect(find.text('Code « OK » appliqué'), findsOneWidget);
+    expect(
+      find.text('Back to school · - ${Formatters.price(200)}'),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Retirer'));
     await tester.pumpAndSettle();
     expect(container.read(checkoutProvider).couponCode, isNull);
@@ -260,5 +276,97 @@ void main() {
     await tester.tap(find.text('Sécurité et confidentialité'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Aucun paiement en ligne'), findsOneWidget);
+  });
+
+  testWidgets('code livraison offerte : « Livraison offerte » dans la carte',
+      (tester) async {
+    previewReturns(
+      previewOf(
+        couponCode: 'SHIP',
+        discountLabel: 'Livraison offerte',
+        discount: 600,
+        couponFreeShipping: true,
+      ),
+    );
+    final container = await pump(tester);
+    container.read(checkoutProvider.notifier).state = const CheckoutState(
+      couponCode: 'SHIP',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Code « SHIP » appliqué'), findsOneWidget);
+    expect(
+      find.text('Livraison offerte · Livraison offerte'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('messages par code : seuil non atteint avec montants',
+      (tester) async {
+    when(() => repo.preview(any())).thenAnswer((invocation) async {
+      final req = invocation.positionalArguments.first as CheckoutRequest;
+      if (req.couponCode == 'BIG') {
+        throw const BusinessFailure(
+          'x',
+          code: 'COUPON_MIN_ORDER_NOT_REACHED',
+          details: {'min_order_amount': '3000.00', 'missing': '1000.00'},
+        );
+      }
+      return previewOf();
+    });
+    await pump(tester);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Votre code'), 'BIG');
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Encore ${Formatters.price(1000)} d’achat pour utiliser ce code '
+        '(minimum ${Formatters.price(3000)}).',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('placeOrder refusé pour un code : code retiré + message',
+      (tester) async {
+    previewReturns(previewOf());
+    when(() => repo.placeOrder(any())).thenAnswer(
+      (_) async =>
+          throw const BusinessFailure('x', code: 'COUPON_EXPIRED'),
+    );
+    final container = await pump(tester);
+    container.read(checkoutProvider.notifier).state = const CheckoutState(
+      couponCode: 'OLD',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirmer la commande'));
+    await tester.pumpAndSettle();
+    expect(container.read(checkoutProvider).couponCode, isNull);
+    expect(find.text('Ce code promo a expiré.'), findsWidgets);
+    expect(placed, isNull);
+    expect(confirmButton(tester).isLoading, isFalse);
+  });
+
+  testWidgets('aperçu en erreur de code : alerte + « Retirer le code »',
+      (tester) async {
+    when(() => repo.preview(any())).thenAnswer((invocation) async {
+      final req = invocation.positionalArguments.first as CheckoutRequest;
+      if (req.couponCode == 'OLD') {
+        throw const BusinessFailure('x', code: 'COUPON_EXPIRED');
+      }
+      return previewOf();
+    });
+    final container = await pump(tester);
+    container.read(checkoutProvider.notifier).state = const CheckoutState(
+      couponCode: 'OLD',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Code promo non applicable'), findsOneWidget);
+    expect(find.text('Ce code promo a expiré.'), findsOneWidget);
+    expect(find.text('Confirmer la commande'), findsNothing);
+    await tester.tap(find.text('Retirer le code'));
+    await tester.pumpAndSettle();
+    expect(container.read(checkoutProvider).couponCode, isNull);
+    expect(find.text('Confirmer la commande'), findsOneWidget);
   });
 }

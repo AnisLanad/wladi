@@ -1649,7 +1649,8 @@ as String,
 /// @nodoc
 mixin _$CheckoutSummary {
 
- int get itemCount; double get subtotal; double get shippingFee; double get tax; double get discount; String get discountLabel; String get couponCode; double get total; String get currency;
+ int get itemCount; double get subtotal; double get shippingFee; double get tax; double get discount; String get discountLabel; String get couponCode;/// Code « livraison offerte » : la remise couvre les frais de livraison.
+ bool get couponFreeShipping; double get total; String get currency;
 /// Create a copy of CheckoutSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1660,16 +1661,16 @@ $CheckoutSummaryCopyWith<CheckoutSummary> get copyWith => _$CheckoutSummaryCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutSummary&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutSummary&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.couponFreeShipping, couponFreeShipping) || other.couponFreeShipping == couponFreeShipping)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,total,currency);
+int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,couponFreeShipping,total,currency);
 
 @override
 String toString() {
-  return 'CheckoutSummary(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency)';
+  return 'CheckoutSummary(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, couponFreeShipping: $couponFreeShipping, total: $total, currency: $currency)';
 }
 
 
@@ -1680,7 +1681,7 @@ abstract mixin class $CheckoutSummaryCopyWith<$Res>  {
   factory $CheckoutSummaryCopyWith(CheckoutSummary value, $Res Function(CheckoutSummary) _then) = _$CheckoutSummaryCopyWithImpl;
 @useResult
 $Res call({
- int itemCount, double subtotal, double shippingFee, double tax, double discount, String discountLabel, String couponCode, double total, String currency
+ int itemCount, double subtotal, double shippingFee, double tax, double discount, String discountLabel, String couponCode, bool couponFreeShipping, double total, String currency
 });
 
 
@@ -1697,7 +1698,7 @@ class _$CheckoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? couponFreeShipping = null,Object? total = null,Object? currency = null,}) {
   return _then(_self.copyWith(
 itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
@@ -1706,7 +1707,8 @@ as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nul
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
 as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
-as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as String,couponFreeShipping: null == couponFreeShipping ? _self.couponFreeShipping : couponFreeShipping // ignore: cast_nullable_to_non_nullable
+as bool,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -1793,10 +1795,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  double total,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  bool couponFreeShipping,  double total,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckoutSummary() when $default != null:
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.couponFreeShipping,_that.total,_that.currency);case _:
   return orElse();
 
 }
@@ -1814,10 +1816,10 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  double total,  String currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  bool couponFreeShipping,  double total,  String currency)  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutSummary():
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.couponFreeShipping,_that.total,_that.currency);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1834,10 +1836,10 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  double total,  String currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int itemCount,  double subtotal,  double shippingFee,  double tax,  double discount,  String discountLabel,  String couponCode,  bool couponFreeShipping,  double total,  String currency)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutSummary() when $default != null:
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.couponFreeShipping,_that.total,_that.currency);case _:
   return null;
 
 }
@@ -1849,7 +1851,7 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 
 
 class _CheckoutSummary implements CheckoutSummary {
-  const _CheckoutSummary({required this.itemCount, required this.subtotal, required this.shippingFee, this.tax = 0, this.discount = 0, this.discountLabel = '', this.couponCode = '', required this.total, this.currency = 'DZD'});
+  const _CheckoutSummary({required this.itemCount, required this.subtotal, required this.shippingFee, this.tax = 0, this.discount = 0, this.discountLabel = '', this.couponCode = '', this.couponFreeShipping = false, required this.total, this.currency = 'DZD'});
   
 
 @override final  int itemCount;
@@ -1859,6 +1861,8 @@ class _CheckoutSummary implements CheckoutSummary {
 @override@JsonKey() final  double discount;
 @override@JsonKey() final  String discountLabel;
 @override@JsonKey() final  String couponCode;
+/// Code « livraison offerte » : la remise couvre les frais de livraison.
+@override@JsonKey() final  bool couponFreeShipping;
 @override final  double total;
 @override@JsonKey() final  String currency;
 
@@ -1872,16 +1876,16 @@ _$CheckoutSummaryCopyWith<_CheckoutSummary> get copyWith => __$CheckoutSummaryCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutSummary&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutSummary&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.couponFreeShipping, couponFreeShipping) || other.couponFreeShipping == couponFreeShipping)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,total,currency);
+int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,couponFreeShipping,total,currency);
 
 @override
 String toString() {
-  return 'CheckoutSummary(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency)';
+  return 'CheckoutSummary(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, couponFreeShipping: $couponFreeShipping, total: $total, currency: $currency)';
 }
 
 
@@ -1892,7 +1896,7 @@ abstract mixin class _$CheckoutSummaryCopyWith<$Res> implements $CheckoutSummary
   factory _$CheckoutSummaryCopyWith(_CheckoutSummary value, $Res Function(_CheckoutSummary) _then) = __$CheckoutSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int itemCount, double subtotal, double shippingFee, double tax, double discount, String discountLabel, String couponCode, double total, String currency
+ int itemCount, double subtotal, double shippingFee, double tax, double discount, String discountLabel, String couponCode, bool couponFreeShipping, double total, String currency
 });
 
 
@@ -1909,7 +1913,7 @@ class __$CheckoutSummaryCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? couponFreeShipping = null,Object? total = null,Object? currency = null,}) {
   return _then(_CheckoutSummary(
 itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
@@ -1918,7 +1922,8 @@ as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nul
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
 as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
-as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as String,couponFreeShipping: null == couponFreeShipping ? _self.couponFreeShipping : couponFreeShipping // ignore: cast_nullable_to_non_nullable
+as bool,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,
   ));

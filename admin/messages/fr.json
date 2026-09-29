@@ -55,7 +55,11 @@
     "wilayaRequired": "Choisissez au moins une wilaya.",
     "categoryRequired": "Choisissez au moins une catégorie.",
     "templateVariable": "Variable inconnue : utilisez '{order_id}', '{client_name}', '{tracking_number}', '{total}' ou '{reason}'.",
-    "serviceAccount": "JSON de compte de service invalide (clé « private_key » attendue)."
+    "serviceAccount": "JSON de compte de service invalide (clé « private_key » attendue).",
+    "couponCode": "3 à 40 caractères : lettres, chiffres, - ou _.",
+    "percent": "Pourcentage entre 0 et 100.",
+    "endAfterStart": "La fin doit être postérieure au début.",
+    "productsRequired": "Choisissez au moins un produit."
   },
   "nav": {
     "main": "Navigation principale",
@@ -77,7 +81,8 @@
     "languages": {
       "fr": "Français",
       "en": "English"
-    }
+    },
+    "promotions": "Promotions"
   },
   "auth": {
     "title": "Connexion au back-office",
@@ -1302,5 +1307,165 @@
     "photoAlt": "Photo {index} de l'avis",
     "deleteTitle": "Supprimer cet avis ?",
     "deleteDescription": "L'avis et ses photos seront définitivement supprimés ; la note moyenne du produit sera recalculée."
+  },
+  "promotions": {
+    "nav": {
+      "label": "Sections des promotions",
+      "coupons": "Codes promo",
+      "products": "Promotions produit"
+    },
+    "tabsLabel": "Filtrer par statut",
+    "tabs": {
+      "all": "Tous",
+      "active": "Actifs",
+      "scheduled": "Planifiés",
+      "expired": "Terminés",
+      "inactive": "Désactivés"
+    },
+    "status": {
+      "active": "Actif",
+      "scheduled": "Planifié",
+      "expired": "Terminé",
+      "inactive": "Désactivé"
+    },
+    "noLimit": "Sans limite de date",
+    "from": "Dès le {date}",
+    "until": "Jusqu'au {date}",
+    "coupons": {
+      "add": "Nouveau code",
+      "createTitle": "Nouveau code promo",
+      "editTitle": "Modifier le code promo",
+      "dialogDescription": "Saisi par le client au récapitulatif de commande (un seul code par commande).",
+      "searchPlaceholder": "Rechercher un code ou un nom",
+      "typeFilter": "Filtrer par type",
+      "allTypes": "Tous les types",
+      "empty": "Aucun code promo",
+      "public": "Affiché dans l'app",
+      "minOrder": "Dès {amount}",
+      "percentCapped": "{percent} (max. {cap})",
+      "openStats": "Statistiques du code {code}",
+      "saved": "Code promo enregistré.",
+      "deleted": "Code promo supprimé.",
+      "deleteError": "Suppression impossible.",
+      "deleteTitle": "Supprimer le code {code} ?",
+      "deleteDescription": "Un code déjà utilisé ne peut pas être supprimé : désactivez-le plutôt.",
+      "statsTitle": "Statistiques d'utilisation",
+      "loadError": "Impossible de charger les statistiques.",
+      "recentTitle": "Dernières utilisations",
+      "noRedemptions": "Ce code n'a pas encore été utilisé.",
+      "columns": {
+        "code": "Code",
+        "type": "Type",
+        "value": "Avantage",
+        "period": "Période",
+        "uses": "Utilisations",
+        "status": "Statut"
+      },
+      "sort": {
+        "newest": "Plus récents",
+        "endingSoon": "Fin la plus proche",
+        "mostUsed": "Plus utilisés",
+        "code": "Code (A-Z)"
+      },
+      "types": {
+        "percent": "Pourcentage",
+        "fixed": "Montant fixe",
+        "free_shipping": "Livraison offerte"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Nom affiché",
+        "description": "Description",
+        "type": "Type de remise",
+        "percent": "Pourcentage (%)",
+        "amount": "Montant (DZD)",
+        "maxDiscount": "Remise maximale (DZD)",
+        "minOrder": "Montant minimum d'achat (DZD)",
+        "maxUses": "Utilisations max (total)",
+        "maxUsesPerUser": "Utilisations max par client",
+        "startsAt": "Début",
+        "endsAt": "Fin",
+        "active": "Actif",
+        "public": "Afficher dans l'écran « Offres » de l'app"
+      },
+      "hints": {
+        "code": "Insensible à la casse, ex. BACK2SCHOOL.",
+        "name": "Libellé du récapitulatif : « Remise (Back to school) ».",
+        "optional": "Facultatif.",
+        "unlimited": "Vide = illimité.",
+        "freeShipping": "La remise est égale aux frais de livraison de la commande."
+      },
+      "stats": {
+        "uses": "Utilisations",
+        "customers": "Clients",
+        "discountTotal": "Remises accordées",
+        "revenue": "CA des commandes",
+        "cancelled": "{count, plural, one {# commande annulée (non comptée)} other {# commandes annulées (non comptées)}}"
+      },
+      "redemptions": {
+        "order": "Commande",
+        "customer": "Client",
+        "amount": "Remise",
+        "date": "Date"
+      }
+    },
+    "products": {
+      "add": "Nouvelle promotion",
+      "createTitle": "Nouvelle promotion produit",
+      "editTitle": "Modifier la promotion",
+      "dialogDescription": "Pendant la période, le prix des produits est remisé et l'ancien prix devient le prix barré.",
+      "searchPlaceholder": "Rechercher une promotion ou un produit",
+      "empty": "Aucune promotion",
+      "applied": "Prix remisés en ligne",
+      "productCount": "{count, plural, one {# produit} other {# produits}}",
+      "saved": "Promotion enregistrée.",
+      "deleted": "Promotion supprimée : les prix d'origine sont rétablis.",
+      "deleteError": "Suppression impossible.",
+      "deleteTitle": "Supprimer la promotion « {name} » ?",
+      "deleteDescription": "Les prix d'origine des produits seront rétablis immédiatement.",
+      "pricePreview": "Aperçu des prix",
+      "more": "… et {count} autre(s)",
+      "columns": {
+        "name": "Promotion",
+        "discount": "Remise",
+        "products": "Produits",
+        "period": "Période",
+        "status": "Statut"
+      },
+      "sort": {
+        "newest": "Début le plus récent",
+        "endingSoon": "Fin la plus proche",
+        "biggest": "Remise la plus forte",
+        "name": "Nom (A-Z)"
+      },
+      "types": {
+        "percent": "Pourcentage",
+        "fixed": "Montant fixe"
+      },
+      "fields": {
+        "name": "Nom",
+        "description": "Description",
+        "discountType": "Type de remise",
+        "percent": "Pourcentage (%)",
+        "amount": "Montant (DZD)",
+        "startsAt": "Début",
+        "endsAt": "Fin",
+        "active": "Active",
+        "products": "Produits"
+      },
+      "hints": {
+        "description": "Affichée dans l'écran « Offres » de l'app (ex. 30% OFF on selected items).",
+        "products": "Un produit ne peut pas être dans deux promotions sur la même période."
+      },
+      "picker": {
+        "searchPlaceholder": "Rechercher un produit",
+        "results": "Résultats de la recherche",
+        "noResults": "Aucun produit trouvé.",
+        "alreadyDiscounted": "prix barré",
+        "selected": "{count, plural, =0 {Aucun produit sélectionné} one {# produit sélectionné} other {# produits sélectionnés}}",
+        "selectedLabel": "Produits sélectionnés",
+        "remove": "Retirer {name}"
+      }
+    }
   }
 }

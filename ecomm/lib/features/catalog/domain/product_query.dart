@@ -42,6 +42,12 @@ abstract class ProductQuery with _$ProductQuery {
     @Default(<String>[]) List<String> seasons,
     int? minRating,
     @Default(false) bool inStockOnly,
+
+    /// Produits remisés (prix barré) — « Offres du jour », Module 12.
+    @Default(false) bool onSale,
+
+    /// Produits d'une promotion en cours (écran Offres), Module 12.
+    int? promotion,
     ProductSort? sort,
   }) = _ProductQuery;
 
@@ -70,6 +76,8 @@ abstract class ProductQuery with _$ProductQuery {
       seasons: list('season'),
       minRating: int.tryParse(params['min_rating'] ?? ''),
       inStockOnly: params['in_stock'] == 'true',
+      onSale: params['on_sale'] == 'true',
+      promotion: int.tryParse(params['promotion'] ?? ''),
       sort: ProductSort.fromApi(params['sort']),
     );
   }
@@ -86,6 +94,8 @@ abstract class ProductQuery with _$ProductQuery {
     if (seasons.isNotEmpty) 'season': seasons.join(','),
     if (minRating != null && minRating! > 0) 'min_rating': '$minRating',
     if (inStockOnly) 'in_stock': 'true',
+    if (onSale) 'on_sale': 'true',
+    if (promotion != null) 'promotion': '$promotion',
     if (sort != null) 'sort': sort!.apiValue,
   };
 
@@ -101,6 +111,8 @@ abstract class ProductQuery with _$ProductQuery {
     seasons.isNotEmpty,
     minRating != null && minRating! > 0,
     inStockOnly,
+    onSale,
+    promotion != null,
   ].where((active) => active).length;
 
   /// Mêmes recherche et tri, sans aucun filtre (« Tout effacer »).

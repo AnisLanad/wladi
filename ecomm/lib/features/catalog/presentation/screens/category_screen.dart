@@ -45,7 +45,12 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             onImageSearch: () => context.showComingSoon(ComingSoon.imageSearch),
           ),
           if (catalog.valueOrNull?.promoStrip case final strip?)
-            PromoStripBanner(text: strip.text),
+            PromoStripBanner(
+              text: strip.text,
+              onTap: strip.link.isEmpty
+                  ? null
+                  : () => context.openPromoLink(strip.link, title: strip.text),
+            ),
           Expanded(
             child: catalog.when(
               loading: () => const _CategorySkeleton(),

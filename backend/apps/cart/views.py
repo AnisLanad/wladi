@@ -13,6 +13,7 @@ from . import services
 from .models import CartItem
 from .serializers import (
     AddItemSerializer,
+    CouponCodeSerializer,
     GuestCartSerializer,
     RecommendationQuerySerializer,
     SelectAllSerializer,
@@ -122,3 +123,21 @@ class CartRecommendationView(APIView):
         products = services.recommendations(product_ids or [], limit=data["limit"])
         items = ProductListSerializer(products, many=True, context=public_context(request)).data
         return Response({"data": items, "meta": {"total": len(items)}})
+
+
+class CartCouponView(APIView):
+    """POST / DELETE /api/cart/coupon — code promo du panier (Module 12).
+
+    POST : 422 `INVALID_COUPON | COUPON_NOT_STARTED | COUPON_EXPIRED |
+    COUPON_MIN_ORDER_NOT_REACHED | COUPON_USAGE_LIMIT_REACHED | COUPON_ALREADY_USED`.
+    """
+
+    def post(self, request):
+        serializer = CouponCodeSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.apply_coupon(request.user, serializer.validated_data["code"])
+        return cart_response(request)
+
+    def delete(self, request):
+        services.remove_coupon(request.user)
+        return cart_response(request)

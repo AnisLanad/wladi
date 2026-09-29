@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "apps.content",
     "apps.notifications",
     "apps.reviews",
+    "apps.promotions",
 ]
 
 AUTH_USER_MODEL = "accounts.User"

@@ -1136,7 +1136,7 @@ as double,
 /// @nodoc
 mixin _$CheckoutSummaryModel {
 
- int get itemCount;@JsonKey(fromJson: _money) double get subtotal;@JsonKey(fromJson: _money) double get shippingFee;@JsonKey(fromJson: _money) double get tax;@JsonKey(fromJson: _money) double get discount; String get discountLabel; String get couponCode;@JsonKey(fromJson: _money) double get total; String get currency;
+ int get itemCount;@JsonKey(fromJson: _money) double get subtotal;@JsonKey(fromJson: _money) double get shippingFee;@JsonKey(fromJson: _money) double get tax;@JsonKey(fromJson: _money) double get discount; String get discountLabel; String get couponCode; Map<String, dynamic>? get coupon;@JsonKey(fromJson: _money) double get total; String get currency;
 /// Create a copy of CheckoutSummaryModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1149,16 +1149,16 @@ $CheckoutSummaryModelCopyWith<CheckoutSummaryModel> get copyWith => _$CheckoutSu
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutSummaryModel&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CheckoutSummaryModel&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&const DeepCollectionEquality().equals(other.coupon, coupon)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,total,currency);
+int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,const DeepCollectionEquality().hash(coupon),total,currency);
 
 @override
 String toString() {
-  return 'CheckoutSummaryModel(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency)';
+  return 'CheckoutSummaryModel(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, coupon: $coupon, total: $total, currency: $currency)';
 }
 
 
@@ -1169,7 +1169,7 @@ abstract mixin class $CheckoutSummaryModelCopyWith<$Res>  {
   factory $CheckoutSummaryModelCopyWith(CheckoutSummaryModel value, $Res Function(CheckoutSummaryModel) _then) = _$CheckoutSummaryModelCopyWithImpl;
 @useResult
 $Res call({
- int itemCount,@JsonKey(fromJson: _money) double subtotal,@JsonKey(fromJson: _money) double shippingFee,@JsonKey(fromJson: _money) double tax,@JsonKey(fromJson: _money) double discount, String discountLabel, String couponCode,@JsonKey(fromJson: _money) double total, String currency
+ int itemCount,@JsonKey(fromJson: _money) double subtotal,@JsonKey(fromJson: _money) double shippingFee,@JsonKey(fromJson: _money) double tax,@JsonKey(fromJson: _money) double discount, String discountLabel, String couponCode, Map<String, dynamic>? coupon,@JsonKey(fromJson: _money) double total, String currency
 });
 
 
@@ -1186,7 +1186,7 @@ class _$CheckoutSummaryModelCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutSummaryModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? coupon = freezed,Object? total = null,Object? currency = null,}) {
   return _then(_self.copyWith(
 itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
@@ -1195,7 +1195,8 @@ as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nul
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
 as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
-as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as String,coupon: freezed == coupon ? _self.coupon : coupon // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -1282,10 +1283,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode, @JsonKey(fromJson: _money)  double total,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode,  Map<String, dynamic>? coupon, @JsonKey(fromJson: _money)  double total,  String currency)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CheckoutSummaryModel() when $default != null:
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.coupon,_that.total,_that.currency);case _:
   return orElse();
 
 }
@@ -1303,10 +1304,10 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode, @JsonKey(fromJson: _money)  double total,  String currency)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode,  Map<String, dynamic>? coupon, @JsonKey(fromJson: _money)  double total,  String currency)  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutSummaryModel():
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.coupon,_that.total,_that.currency);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1323,10 +1324,10 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode, @JsonKey(fromJson: _money)  double total,  String currency)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int itemCount, @JsonKey(fromJson: _money)  double subtotal, @JsonKey(fromJson: _money)  double shippingFee, @JsonKey(fromJson: _money)  double tax, @JsonKey(fromJson: _money)  double discount,  String discountLabel,  String couponCode,  Map<String, dynamic>? coupon, @JsonKey(fromJson: _money)  double total,  String currency)?  $default,) {final _that = this;
 switch (_that) {
 case _CheckoutSummaryModel() when $default != null:
-return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency);case _:
+return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that.discount,_that.discountLabel,_that.couponCode,_that.coupon,_that.total,_that.currency);case _:
   return null;
 
 }
@@ -1338,7 +1339,7 @@ return $default(_that.itemCount,_that.subtotal,_that.shippingFee,_that.tax,_that
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class _CheckoutSummaryModel extends CheckoutSummaryModel {
-  const _CheckoutSummaryModel({required this.itemCount, @JsonKey(fromJson: _money) required this.subtotal, @JsonKey(fromJson: _money) required this.shippingFee, @JsonKey(fromJson: _money) this.tax = 0, @JsonKey(fromJson: _money) this.discount = 0, this.discountLabel = '', this.couponCode = '', @JsonKey(fromJson: _money) required this.total, this.currency = 'DZD'}): super._();
+  const _CheckoutSummaryModel({required this.itemCount, @JsonKey(fromJson: _money) required this.subtotal, @JsonKey(fromJson: _money) required this.shippingFee, @JsonKey(fromJson: _money) this.tax = 0, @JsonKey(fromJson: _money) this.discount = 0, this.discountLabel = '', this.couponCode = '', final  Map<String, dynamic>? coupon, @JsonKey(fromJson: _money) required this.total, this.currency = 'DZD'}): _coupon = coupon,super._();
   factory _CheckoutSummaryModel.fromJson(Map<String, dynamic> json) => _$CheckoutSummaryModelFromJson(json);
 
 @override final  int itemCount;
@@ -1348,6 +1349,15 @@ class _CheckoutSummaryModel extends CheckoutSummaryModel {
 @override@JsonKey(fromJson: _money) final  double discount;
 @override@JsonKey() final  String discountLabel;
 @override@JsonKey() final  String couponCode;
+ final  Map<String, dynamic>? _coupon;
+@override Map<String, dynamic>? get coupon {
+  final value = _coupon;
+  if (value == null) return null;
+  if (_coupon is EqualUnmodifiableMapView) return _coupon;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
 @override@JsonKey(fromJson: _money) final  double total;
 @override@JsonKey() final  String currency;
 
@@ -1364,16 +1374,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutSummaryModel&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CheckoutSummaryModel&&(identical(other.itemCount, itemCount) || other.itemCount == itemCount)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.tax, tax) || other.tax == tax)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&const DeepCollectionEquality().equals(other._coupon, _coupon)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,total,currency);
+int get hashCode => Object.hash(runtimeType,itemCount,subtotal,shippingFee,tax,discount,discountLabel,couponCode,const DeepCollectionEquality().hash(_coupon),total,currency);
 
 @override
 String toString() {
-  return 'CheckoutSummaryModel(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency)';
+  return 'CheckoutSummaryModel(itemCount: $itemCount, subtotal: $subtotal, shippingFee: $shippingFee, tax: $tax, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, coupon: $coupon, total: $total, currency: $currency)';
 }
 
 
@@ -1384,7 +1394,7 @@ abstract mixin class _$CheckoutSummaryModelCopyWith<$Res> implements $CheckoutSu
   factory _$CheckoutSummaryModelCopyWith(_CheckoutSummaryModel value, $Res Function(_CheckoutSummaryModel) _then) = __$CheckoutSummaryModelCopyWithImpl;
 @override @useResult
 $Res call({
- int itemCount,@JsonKey(fromJson: _money) double subtotal,@JsonKey(fromJson: _money) double shippingFee,@JsonKey(fromJson: _money) double tax,@JsonKey(fromJson: _money) double discount, String discountLabel, String couponCode,@JsonKey(fromJson: _money) double total, String currency
+ int itemCount,@JsonKey(fromJson: _money) double subtotal,@JsonKey(fromJson: _money) double shippingFee,@JsonKey(fromJson: _money) double tax,@JsonKey(fromJson: _money) double discount, String discountLabel, String couponCode, Map<String, dynamic>? coupon,@JsonKey(fromJson: _money) double total, String currency
 });
 
 
@@ -1401,7 +1411,7 @@ class __$CheckoutSummaryModelCopyWithImpl<$Res>
 
 /// Create a copy of CheckoutSummaryModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? itemCount = null,Object? subtotal = null,Object? shippingFee = null,Object? tax = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? coupon = freezed,Object? total = null,Object? currency = null,}) {
   return _then(_CheckoutSummaryModel(
 itemCount: null == itemCount ? _self.itemCount : itemCount // ignore: cast_nullable_to_non_nullable
 as int,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
@@ -1410,7 +1420,8 @@ as double,tax: null == tax ? _self.tax : tax // ignore: cast_nullable_to_non_nul
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
 as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
 as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
-as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as String,coupon: freezed == coupon ? _self._coupon : coupon // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,
   ));

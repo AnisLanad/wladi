@@ -1413,7 +1413,7 @@ as String?,
 /// @nodoc
 mixin _$OrderDetail {
 
- String get id; String get number; OrderStatus get status; String get statusLabel; DateTime get createdAt; String get paymentMethodLabel; String get paymentStatus; double get subtotal; double get shippingFee; double get discount; double get total; String get currency; List<OrderLine> get items; OrderShipping get shipping; List<TimelineStep> get timeline; String get trackingNumber; String? get trackingUrl; String get carrierStatus; bool get awaitingCall; DateTime? get callbackAt; bool get canCancel; bool get canReorder; bool get canReview; bool get canSubmitReceipt; String get cancelReasonLabel;
+ String get id; String get number; OrderStatus get status; String get statusLabel; DateTime get createdAt; String get paymentMethodLabel; String get paymentStatus; double get subtotal; double get shippingFee; double get discount; String get discountLabel; String get couponCode; double get total; String get currency; List<OrderLine> get items; OrderShipping get shipping; List<TimelineStep> get timeline; String get trackingNumber; String? get trackingUrl; String get carrierStatus; bool get awaitingCall; DateTime? get callbackAt; bool get canCancel; bool get canReorder; bool get canReview; bool get canSubmitReceipt; String get cancelReasonLabel;
 /// Create a copy of OrderDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1424,16 +1424,16 @@ $OrderDetailCopyWith<OrderDetail> get copyWith => _$OrderDetailCopyWithImpl<Orde
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.status, status) || other.status == status)&&(identical(other.statusLabel, statusLabel) || other.statusLabel == statusLabel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.paymentMethodLabel, paymentMethodLabel) || other.paymentMethodLabel == paymentMethodLabel)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.shipping, shipping) || other.shipping == shipping)&&const DeepCollectionEquality().equals(other.timeline, timeline)&&(identical(other.trackingNumber, trackingNumber) || other.trackingNumber == trackingNumber)&&(identical(other.trackingUrl, trackingUrl) || other.trackingUrl == trackingUrl)&&(identical(other.carrierStatus, carrierStatus) || other.carrierStatus == carrierStatus)&&(identical(other.awaitingCall, awaitingCall) || other.awaitingCall == awaitingCall)&&(identical(other.callbackAt, callbackAt) || other.callbackAt == callbackAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canReorder, canReorder) || other.canReorder == canReorder)&&(identical(other.canReview, canReview) || other.canReview == canReview)&&(identical(other.canSubmitReceipt, canSubmitReceipt) || other.canSubmitReceipt == canSubmitReceipt)&&(identical(other.cancelReasonLabel, cancelReasonLabel) || other.cancelReasonLabel == cancelReasonLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.status, status) || other.status == status)&&(identical(other.statusLabel, statusLabel) || other.statusLabel == statusLabel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.paymentMethodLabel, paymentMethodLabel) || other.paymentMethodLabel == paymentMethodLabel)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other.items, items)&&(identical(other.shipping, shipping) || other.shipping == shipping)&&const DeepCollectionEquality().equals(other.timeline, timeline)&&(identical(other.trackingNumber, trackingNumber) || other.trackingNumber == trackingNumber)&&(identical(other.trackingUrl, trackingUrl) || other.trackingUrl == trackingUrl)&&(identical(other.carrierStatus, carrierStatus) || other.carrierStatus == carrierStatus)&&(identical(other.awaitingCall, awaitingCall) || other.awaitingCall == awaitingCall)&&(identical(other.callbackAt, callbackAt) || other.callbackAt == callbackAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canReorder, canReorder) || other.canReorder == canReorder)&&(identical(other.canReview, canReview) || other.canReview == canReview)&&(identical(other.canSubmitReceipt, canSubmitReceipt) || other.canSubmitReceipt == canSubmitReceipt)&&(identical(other.cancelReasonLabel, cancelReasonLabel) || other.cancelReasonLabel == cancelReasonLabel));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,number,status,statusLabel,createdAt,paymentMethodLabel,paymentStatus,subtotal,shippingFee,discount,total,currency,const DeepCollectionEquality().hash(items),shipping,const DeepCollectionEquality().hash(timeline),trackingNumber,trackingUrl,carrierStatus,awaitingCall,callbackAt,canCancel,canReorder,canReview,canSubmitReceipt,cancelReasonLabel]);
+int get hashCode => Object.hashAll([runtimeType,id,number,status,statusLabel,createdAt,paymentMethodLabel,paymentStatus,subtotal,shippingFee,discount,discountLabel,couponCode,total,currency,const DeepCollectionEquality().hash(items),shipping,const DeepCollectionEquality().hash(timeline),trackingNumber,trackingUrl,carrierStatus,awaitingCall,callbackAt,canCancel,canReorder,canReview,canSubmitReceipt,cancelReasonLabel]);
 
 @override
 String toString() {
-  return 'OrderDetail(id: $id, number: $number, status: $status, statusLabel: $statusLabel, createdAt: $createdAt, paymentMethodLabel: $paymentMethodLabel, paymentStatus: $paymentStatus, subtotal: $subtotal, shippingFee: $shippingFee, discount: $discount, total: $total, currency: $currency, items: $items, shipping: $shipping, timeline: $timeline, trackingNumber: $trackingNumber, trackingUrl: $trackingUrl, carrierStatus: $carrierStatus, awaitingCall: $awaitingCall, callbackAt: $callbackAt, canCancel: $canCancel, canReorder: $canReorder, canReview: $canReview, canSubmitReceipt: $canSubmitReceipt, cancelReasonLabel: $cancelReasonLabel)';
+  return 'OrderDetail(id: $id, number: $number, status: $status, statusLabel: $statusLabel, createdAt: $createdAt, paymentMethodLabel: $paymentMethodLabel, paymentStatus: $paymentStatus, subtotal: $subtotal, shippingFee: $shippingFee, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency, items: $items, shipping: $shipping, timeline: $timeline, trackingNumber: $trackingNumber, trackingUrl: $trackingUrl, carrierStatus: $carrierStatus, awaitingCall: $awaitingCall, callbackAt: $callbackAt, canCancel: $canCancel, canReorder: $canReorder, canReview: $canReview, canSubmitReceipt: $canSubmitReceipt, cancelReasonLabel: $cancelReasonLabel)';
 }
 
 
@@ -1444,7 +1444,7 @@ abstract mixin class $OrderDetailCopyWith<$Res>  {
   factory $OrderDetailCopyWith(OrderDetail value, $Res Function(OrderDetail) _then) = _$OrderDetailCopyWithImpl;
 @useResult
 $Res call({
- String id, String number, OrderStatus status, String statusLabel, DateTime createdAt, String paymentMethodLabel, String paymentStatus, double subtotal, double shippingFee, double discount, double total, String currency, List<OrderLine> items, OrderShipping shipping, List<TimelineStep> timeline, String trackingNumber, String? trackingUrl, String carrierStatus, bool awaitingCall, DateTime? callbackAt, bool canCancel, bool canReorder, bool canReview, bool canSubmitReceipt, String cancelReasonLabel
+ String id, String number, OrderStatus status, String statusLabel, DateTime createdAt, String paymentMethodLabel, String paymentStatus, double subtotal, double shippingFee, double discount, String discountLabel, String couponCode, double total, String currency, List<OrderLine> items, OrderShipping shipping, List<TimelineStep> timeline, String trackingNumber, String? trackingUrl, String carrierStatus, bool awaitingCall, DateTime? callbackAt, bool canCancel, bool canReorder, bool canReview, bool canSubmitReceipt, String cancelReasonLabel
 });
 
 
@@ -1461,7 +1461,7 @@ class _$OrderDetailCopyWithImpl<$Res>
 
 /// Create a copy of OrderDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = null,Object? status = null,Object? statusLabel = null,Object? createdAt = null,Object? paymentMethodLabel = null,Object? paymentStatus = null,Object? subtotal = null,Object? shippingFee = null,Object? discount = null,Object? total = null,Object? currency = null,Object? items = null,Object? shipping = null,Object? timeline = null,Object? trackingNumber = null,Object? trackingUrl = freezed,Object? carrierStatus = null,Object? awaitingCall = null,Object? callbackAt = freezed,Object? canCancel = null,Object? canReorder = null,Object? canReview = null,Object? canSubmitReceipt = null,Object? cancelReasonLabel = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = null,Object? status = null,Object? statusLabel = null,Object? createdAt = null,Object? paymentMethodLabel = null,Object? paymentStatus = null,Object? subtotal = null,Object? shippingFee = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,Object? items = null,Object? shipping = null,Object? timeline = null,Object? trackingNumber = null,Object? trackingUrl = freezed,Object? carrierStatus = null,Object? awaitingCall = null,Object? callbackAt = freezed,Object? canCancel = null,Object? canReorder = null,Object? canReview = null,Object? canSubmitReceipt = null,Object? cancelReasonLabel = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -1473,7 +1473,9 @@ as String,paymentStatus: null == paymentStatus ? _self.paymentStatus : paymentSt
 as String,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
 as double,shippingFee: null == shippingFee ? _self.shippingFee : shippingFee // ignore: cast_nullable_to_non_nullable
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
-as double,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
+as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
+as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<OrderLine>,shipping: null == shipping ? _self.shipping : shipping // ignore: cast_nullable_to_non_nullable
@@ -1582,10 +1584,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  String discountLabel,  String couponCode,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderDetail() when $default != null:
-return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
+return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
   return orElse();
 
 }
@@ -1603,10 +1605,10 @@ return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.creat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  String discountLabel,  String couponCode,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)  $default,) {final _that = this;
 switch (_that) {
 case _OrderDetail():
-return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
+return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1623,10 +1625,10 @@ return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.creat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String number,  OrderStatus status,  String statusLabel,  DateTime createdAt,  String paymentMethodLabel,  String paymentStatus,  double subtotal,  double shippingFee,  double discount,  String discountLabel,  String couponCode,  double total,  String currency,  List<OrderLine> items,  OrderShipping shipping,  List<TimelineStep> timeline,  String trackingNumber,  String? trackingUrl,  String carrierStatus,  bool awaitingCall,  DateTime? callbackAt,  bool canCancel,  bool canReorder,  bool canReview,  bool canSubmitReceipt,  String cancelReasonLabel)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderDetail() when $default != null:
-return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
+return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.createdAt,_that.paymentMethodLabel,_that.paymentStatus,_that.subtotal,_that.shippingFee,_that.discount,_that.discountLabel,_that.couponCode,_that.total,_that.currency,_that.items,_that.shipping,_that.timeline,_that.trackingNumber,_that.trackingUrl,_that.carrierStatus,_that.awaitingCall,_that.callbackAt,_that.canCancel,_that.canReorder,_that.canReview,_that.canSubmitReceipt,_that.cancelReasonLabel);case _:
   return null;
 
 }
@@ -1638,7 +1640,7 @@ return $default(_that.id,_that.number,_that.status,_that.statusLabel,_that.creat
 
 
 class _OrderDetail extends OrderDetail {
-  const _OrderDetail({required this.id, required this.number, required this.status, this.statusLabel = '', required this.createdAt, this.paymentMethodLabel = '', this.paymentStatus = '', required this.subtotal, required this.shippingFee, this.discount = 0, required this.total, this.currency = 'DZD', final  List<OrderLine> items = const [], this.shipping = const OrderShipping(), final  List<TimelineStep> timeline = const [], this.trackingNumber = '', this.trackingUrl, this.carrierStatus = '', this.awaitingCall = false, this.callbackAt, this.canCancel = false, this.canReorder = false, this.canReview = false, this.canSubmitReceipt = false, this.cancelReasonLabel = ''}): _items = items,_timeline = timeline,super._();
+  const _OrderDetail({required this.id, required this.number, required this.status, this.statusLabel = '', required this.createdAt, this.paymentMethodLabel = '', this.paymentStatus = '', required this.subtotal, required this.shippingFee, this.discount = 0, this.discountLabel = '', this.couponCode = '', required this.total, this.currency = 'DZD', final  List<OrderLine> items = const [], this.shipping = const OrderShipping(), final  List<TimelineStep> timeline = const [], this.trackingNumber = '', this.trackingUrl, this.carrierStatus = '', this.awaitingCall = false, this.callbackAt, this.canCancel = false, this.canReorder = false, this.canReview = false, this.canSubmitReceipt = false, this.cancelReasonLabel = ''}): _items = items,_timeline = timeline,super._();
   
 
 @override final  String id;
@@ -1651,6 +1653,8 @@ class _OrderDetail extends OrderDetail {
 @override final  double subtotal;
 @override final  double shippingFee;
 @override@JsonKey() final  double discount;
+@override@JsonKey() final  String discountLabel;
+@override@JsonKey() final  String couponCode;
 @override final  double total;
 @override@JsonKey() final  String currency;
  final  List<OrderLine> _items;
@@ -1689,16 +1693,16 @@ _$OrderDetailCopyWith<_OrderDetail> get copyWith => __$OrderDetailCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.status, status) || other.status == status)&&(identical(other.statusLabel, statusLabel) || other.statusLabel == statusLabel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.paymentMethodLabel, paymentMethodLabel) || other.paymentMethodLabel == paymentMethodLabel)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.shipping, shipping) || other.shipping == shipping)&&const DeepCollectionEquality().equals(other._timeline, _timeline)&&(identical(other.trackingNumber, trackingNumber) || other.trackingNumber == trackingNumber)&&(identical(other.trackingUrl, trackingUrl) || other.trackingUrl == trackingUrl)&&(identical(other.carrierStatus, carrierStatus) || other.carrierStatus == carrierStatus)&&(identical(other.awaitingCall, awaitingCall) || other.awaitingCall == awaitingCall)&&(identical(other.callbackAt, callbackAt) || other.callbackAt == callbackAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canReorder, canReorder) || other.canReorder == canReorder)&&(identical(other.canReview, canReview) || other.canReview == canReview)&&(identical(other.canSubmitReceipt, canSubmitReceipt) || other.canSubmitReceipt == canSubmitReceipt)&&(identical(other.cancelReasonLabel, cancelReasonLabel) || other.cancelReasonLabel == cancelReasonLabel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderDetail&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.status, status) || other.status == status)&&(identical(other.statusLabel, statusLabel) || other.statusLabel == statusLabel)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.paymentMethodLabel, paymentMethodLabel) || other.paymentMethodLabel == paymentMethodLabel)&&(identical(other.paymentStatus, paymentStatus) || other.paymentStatus == paymentStatus)&&(identical(other.subtotal, subtotal) || other.subtotal == subtotal)&&(identical(other.shippingFee, shippingFee) || other.shippingFee == shippingFee)&&(identical(other.discount, discount) || other.discount == discount)&&(identical(other.discountLabel, discountLabel) || other.discountLabel == discountLabel)&&(identical(other.couponCode, couponCode) || other.couponCode == couponCode)&&(identical(other.total, total) || other.total == total)&&(identical(other.currency, currency) || other.currency == currency)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.shipping, shipping) || other.shipping == shipping)&&const DeepCollectionEquality().equals(other._timeline, _timeline)&&(identical(other.trackingNumber, trackingNumber) || other.trackingNumber == trackingNumber)&&(identical(other.trackingUrl, trackingUrl) || other.trackingUrl == trackingUrl)&&(identical(other.carrierStatus, carrierStatus) || other.carrierStatus == carrierStatus)&&(identical(other.awaitingCall, awaitingCall) || other.awaitingCall == awaitingCall)&&(identical(other.callbackAt, callbackAt) || other.callbackAt == callbackAt)&&(identical(other.canCancel, canCancel) || other.canCancel == canCancel)&&(identical(other.canReorder, canReorder) || other.canReorder == canReorder)&&(identical(other.canReview, canReview) || other.canReview == canReview)&&(identical(other.canSubmitReceipt, canSubmitReceipt) || other.canSubmitReceipt == canSubmitReceipt)&&(identical(other.cancelReasonLabel, cancelReasonLabel) || other.cancelReasonLabel == cancelReasonLabel));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,number,status,statusLabel,createdAt,paymentMethodLabel,paymentStatus,subtotal,shippingFee,discount,total,currency,const DeepCollectionEquality().hash(_items),shipping,const DeepCollectionEquality().hash(_timeline),trackingNumber,trackingUrl,carrierStatus,awaitingCall,callbackAt,canCancel,canReorder,canReview,canSubmitReceipt,cancelReasonLabel]);
+int get hashCode => Object.hashAll([runtimeType,id,number,status,statusLabel,createdAt,paymentMethodLabel,paymentStatus,subtotal,shippingFee,discount,discountLabel,couponCode,total,currency,const DeepCollectionEquality().hash(_items),shipping,const DeepCollectionEquality().hash(_timeline),trackingNumber,trackingUrl,carrierStatus,awaitingCall,callbackAt,canCancel,canReorder,canReview,canSubmitReceipt,cancelReasonLabel]);
 
 @override
 String toString() {
-  return 'OrderDetail(id: $id, number: $number, status: $status, statusLabel: $statusLabel, createdAt: $createdAt, paymentMethodLabel: $paymentMethodLabel, paymentStatus: $paymentStatus, subtotal: $subtotal, shippingFee: $shippingFee, discount: $discount, total: $total, currency: $currency, items: $items, shipping: $shipping, timeline: $timeline, trackingNumber: $trackingNumber, trackingUrl: $trackingUrl, carrierStatus: $carrierStatus, awaitingCall: $awaitingCall, callbackAt: $callbackAt, canCancel: $canCancel, canReorder: $canReorder, canReview: $canReview, canSubmitReceipt: $canSubmitReceipt, cancelReasonLabel: $cancelReasonLabel)';
+  return 'OrderDetail(id: $id, number: $number, status: $status, statusLabel: $statusLabel, createdAt: $createdAt, paymentMethodLabel: $paymentMethodLabel, paymentStatus: $paymentStatus, subtotal: $subtotal, shippingFee: $shippingFee, discount: $discount, discountLabel: $discountLabel, couponCode: $couponCode, total: $total, currency: $currency, items: $items, shipping: $shipping, timeline: $timeline, trackingNumber: $trackingNumber, trackingUrl: $trackingUrl, carrierStatus: $carrierStatus, awaitingCall: $awaitingCall, callbackAt: $callbackAt, canCancel: $canCancel, canReorder: $canReorder, canReview: $canReview, canSubmitReceipt: $canSubmitReceipt, cancelReasonLabel: $cancelReasonLabel)';
 }
 
 
@@ -1709,7 +1713,7 @@ abstract mixin class _$OrderDetailCopyWith<$Res> implements $OrderDetailCopyWith
   factory _$OrderDetailCopyWith(_OrderDetail value, $Res Function(_OrderDetail) _then) = __$OrderDetailCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String number, OrderStatus status, String statusLabel, DateTime createdAt, String paymentMethodLabel, String paymentStatus, double subtotal, double shippingFee, double discount, double total, String currency, List<OrderLine> items, OrderShipping shipping, List<TimelineStep> timeline, String trackingNumber, String? trackingUrl, String carrierStatus, bool awaitingCall, DateTime? callbackAt, bool canCancel, bool canReorder, bool canReview, bool canSubmitReceipt, String cancelReasonLabel
+ String id, String number, OrderStatus status, String statusLabel, DateTime createdAt, String paymentMethodLabel, String paymentStatus, double subtotal, double shippingFee, double discount, String discountLabel, String couponCode, double total, String currency, List<OrderLine> items, OrderShipping shipping, List<TimelineStep> timeline, String trackingNumber, String? trackingUrl, String carrierStatus, bool awaitingCall, DateTime? callbackAt, bool canCancel, bool canReorder, bool canReview, bool canSubmitReceipt, String cancelReasonLabel
 });
 
 
@@ -1726,7 +1730,7 @@ class __$OrderDetailCopyWithImpl<$Res>
 
 /// Create a copy of OrderDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? number = null,Object? status = null,Object? statusLabel = null,Object? createdAt = null,Object? paymentMethodLabel = null,Object? paymentStatus = null,Object? subtotal = null,Object? shippingFee = null,Object? discount = null,Object? total = null,Object? currency = null,Object? items = null,Object? shipping = null,Object? timeline = null,Object? trackingNumber = null,Object? trackingUrl = freezed,Object? carrierStatus = null,Object? awaitingCall = null,Object? callbackAt = freezed,Object? canCancel = null,Object? canReorder = null,Object? canReview = null,Object? canSubmitReceipt = null,Object? cancelReasonLabel = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? number = null,Object? status = null,Object? statusLabel = null,Object? createdAt = null,Object? paymentMethodLabel = null,Object? paymentStatus = null,Object? subtotal = null,Object? shippingFee = null,Object? discount = null,Object? discountLabel = null,Object? couponCode = null,Object? total = null,Object? currency = null,Object? items = null,Object? shipping = null,Object? timeline = null,Object? trackingNumber = null,Object? trackingUrl = freezed,Object? carrierStatus = null,Object? awaitingCall = null,Object? callbackAt = freezed,Object? canCancel = null,Object? canReorder = null,Object? canReview = null,Object? canSubmitReceipt = null,Object? cancelReasonLabel = null,}) {
   return _then(_OrderDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
@@ -1738,7 +1742,9 @@ as String,paymentStatus: null == paymentStatus ? _self.paymentStatus : paymentSt
 as String,subtotal: null == subtotal ? _self.subtotal : subtotal // ignore: cast_nullable_to_non_nullable
 as double,shippingFee: null == shippingFee ? _self.shippingFee : shippingFee // ignore: cast_nullable_to_non_nullable
 as double,discount: null == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
-as double,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as double,discountLabel: null == discountLabel ? _self.discountLabel : discountLabel // ignore: cast_nullable_to_non_nullable
+as String,couponCode: null == couponCode ? _self.couponCode : couponCode // ignore: cast_nullable_to_non_nullable
+as String,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
 as double,currency: null == currency ? _self.currency : currency // ignore: cast_nullable_to_non_nullable
 as String,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<OrderLine>,shipping: null == shipping ? _self.shipping : shipping // ignore: cast_nullable_to_non_nullable

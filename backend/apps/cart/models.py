@@ -15,6 +15,10 @@ class Cart(TimeStampedModel):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cart"
     )
+    # Code promo saisi (Module 12) : revalide a chaque lecture et a la commande.
+    coupon = models.ForeignKey(
+        "promotions.Coupon", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
 
     class Meta:
         verbose_name = "panier"

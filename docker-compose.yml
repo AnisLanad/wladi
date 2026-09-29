@@ -46,7 +46,7 @@ services:
     build: ./backend
     restart: unless-stopped
     entrypoint: ["/bin/sh", "-c"]
-    command: ["while true; do python manage.py publish_scheduled_products; python manage.py check_payment_receipts; python manage.py check_confirmations; python manage.py sync_yalidine; python manage.py send_scheduled_campaigns; sleep 60; done"]
+    command: ["while true; do python manage.py publish_scheduled_products; python manage.py check_payment_receipts; python manage.py check_confirmations; python manage.py sync_yalidine; python manage.py send_scheduled_campaigns; python manage.py apply_promotions; sleep 60; done"]
     environment:
       DJANGO_SECRET_KEY: dev-insecure-change-me
       DJANGO_DEBUG: "true"

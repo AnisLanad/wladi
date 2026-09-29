@@ -264,6 +264,9 @@ class ProductQuerySerializer(serializers.Serializer):
     min_rating = serializers.DecimalField(max_digits=3, decimal_places=2, required=False,
                                           min_value=0, max_value=5)
     in_stock = serializers.BooleanField(required=False, allow_null=True, default=None)
+    # Module 12 : produits remises (prix barre) / d'une promotion en cours.
+    on_sale = serializers.BooleanField(required=False, default=False)
+    promotion = serializers.IntegerField(required=False, min_value=1)
     sort = serializers.ChoiceField(choices=SORTS, required=False)
 
     def validate(self, attrs):

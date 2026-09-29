@@ -33,7 +33,7 @@ sealed class NotificationTarget {
       'order' when text('order_id') != null => OrderTarget(text('order_id')!),
       'product' when text('slug') != null => ProductTarget(text('slug')!),
       'category' => const CategoryTarget(),
-      'promo' => const HomeTarget(),
+      'promo' => const OffersTarget(),
       _ => null,
     };
   }
@@ -87,6 +87,17 @@ final class HomeTarget extends NotificationTarget {
 
   @override
   int get hashCode => 2;
+}
+
+/// Écran « Offres » (campagnes promotionnelles, Module 12).
+final class OffersTarget extends NotificationTarget {
+  const OffersTarget();
+
+  @override
+  bool operator ==(Object other) => other is OffersTarget;
+
+  @override
+  int get hashCode => 3;
 }
 
 /// Notification de la boîte de réception (`GET /api/notifications`).

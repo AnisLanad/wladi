@@ -143,6 +143,8 @@ abstract class OrderDetail with _$OrderDetail {
     required double subtotal,
     required double shippingFee,
     @Default(0) double discount,
+    @Default('') String discountLabel,
+    @Default('') String couponCode,
     required double total,
     @Default('DZD') String currency,
     @Default([]) List<OrderLine> items,

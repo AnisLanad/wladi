@@ -50,4 +50,43 @@ void main() {
     expect(const ProductQuery(q: 'x').effectiveSort, ProductSort.relevance);
     expect(const ProductQuery().effectiveSort, ProductSort.newest);
   });
+
+  group('Module 12 : onSale / promotion', () {
+    test('sérialisés en on_sale / promotion', () {
+      const query = ProductQuery(onSale: true, promotion: 7);
+      expect(query.toQueryParameters(), {'on_sale': 'true', 'promotion': '7'});
+    });
+
+    test('omis par défaut', () {
+      final params = const ProductQuery().toQueryParameters();
+      expect(params.containsKey('on_sale'), isFalse);
+      expect(params.containsKey('promotion'), isFalse);
+    });
+
+    test('aller-retour fromQueryParameters', () {
+      const query = ProductQuery(onSale: true, promotion: 3, q: 'tee');
+      expect(
+        ProductQuery.fromQueryParameters(query.toQueryParameters()),
+        query,
+      );
+    });
+
+    test('valeurs invalides ignorées', () {
+      final query = ProductQuery.fromQueryParameters({
+        'on_sale': 'yes',
+        'promotion': 'abc',
+      });
+      expect(query.onSale, isFalse);
+      expect(query.promotion, isNull);
+    });
+
+    test('comptent comme filtres actifs ; clearFilters les retire', () {
+      const query = ProductQuery(onSale: true, promotion: 2, q: 'x');
+      expect(query.activeFilterCount, 2);
+      final cleared = query.clearFilters();
+      expect(cleared.onSale, isFalse);
+      expect(cleared.promotion, isNull);
+      expect(cleared.q, 'x');
+    });
+  });
 }

@@ -157,28 +157,34 @@ class HomeScreen extends ConsumerWidget {
       ],
       if (feed.newProducts.isNotEmpty)
         carousel('Nouveautés', feed.newProducts, ProductSort.newest),
-      // L'API n'expose pas de filtre « en promotion » : « Voir tout » ouvre
-      // les produits populaires.
       if (feed.dailyDeals.isNotEmpty)
-        carousel('Offres du jour', feed.dailyDeals, ProductSort.popular),
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionHeader(
+                title: 'Offres du jour',
+                // Produits remisés (`on_sale`), Module 12.
+                onViewAll: () => context.openResults(
+                  ProductQuery(
+                    category: category,
+                    onSale: true,
+                    sort: ProductSort.popular,
+                  ),
+                  title: 'Offres du jour',
+                ),
+              ),
+              ProductCarousel(products: feed.dailyDeals),
+            ],
+          ),
+        ),
       if (feed.bestSellers.isNotEmpty)
         carousel('Meilleures ventes', feed.bestSellers, ProductSort.popular),
     ];
   }
 
-  /// Liens de bannière : `product:<slug>`, `category:<slug>` ; les URLs
-  /// externes ne sont pas encore ouvertes.
-  void _openBanner(BuildContext context, HomeBanner banner) {
-    final link = banner.link;
-    if (link.startsWith('product:')) {
-      context.openProduct(link.substring('product:'.length));
-    } else if (link.startsWith('category:')) {
-      context.openResults(
-        ProductQuery(category: link.substring('category:'.length)),
-        title: banner.title,
-      );
-    }
-  }
+  void _openBanner(BuildContext context, HomeBanner banner) =>
+      context.openPromoLink(banner.link, title: banner.title);
 }
 
 class _HomeSkeleton extends StatelessWidget {

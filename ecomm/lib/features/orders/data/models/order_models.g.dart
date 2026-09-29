@@ -98,6 +98,8 @@ _OrderDetailModel _$OrderDetailModelFromJson(Map<String, dynamic> json) =>
       subtotal: _money(json['subtotal']),
       shippingFee: _money(json['shipping_fee']),
       discount: json['discount'] == null ? 0 : _money(json['discount']),
+      discountLabel: json['discount_label'] as String? ?? '',
+      couponCode: json['coupon_code'] as String? ?? '',
       total: _money(json['total']),
       currency: json['currency'] as String? ?? 'DZD',
       items:
@@ -139,6 +141,8 @@ Map<String, dynamic> _$OrderDetailModelToJson(_OrderDetailModel instance) =>
       'subtotal': instance.subtotal,
       'shipping_fee': instance.shippingFee,
       'discount': instance.discount,
+      'discount_label': instance.discountLabel,
+      'coupon_code': instance.couponCode,
       'total': instance.total,
       'currency': instance.currency,
       'items': instance.items,

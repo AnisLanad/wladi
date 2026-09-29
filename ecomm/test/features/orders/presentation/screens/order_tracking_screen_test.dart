@@ -76,6 +76,32 @@ void main() {
     );
   });
 
+  testWidgets('remise : « Remise (libellé) » et montant négatif', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      detailJson()
+        ..['discount'] = '200.00'
+        ..['discount_label'] = 'Back to school'
+        ..['coupon_code'] = 'BACK2SCHOOL',
+    );
+    expect(find.text('Remise (Back to school)'), findsOneWidget);
+    expect(find.text('-200.00 DZD'), findsOneWidget);
+  });
+
+  testWidgets('remise sans libellé : « Remise » ; sans remise : rien', (
+    tester,
+  ) async {
+    await pump(tester, detailJson()..['discount'] = '50.00');
+    expect(find.text('Remise'), findsOneWidget);
+  });
+
+  testWidgets('aucune ligne de remise quand discount = 0', (tester) async {
+    await pump(tester, detailJson());
+    expect(find.textContaining('Remise'), findsNothing);
+  });
+
   testWidgets('timeline : étapes futures « En attente »', (tester) async {
     await pump(tester, detailJson());
     expect(find.text('Commande reçue'), findsWidgets);

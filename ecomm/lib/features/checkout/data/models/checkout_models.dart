@@ -126,6 +126,7 @@ abstract class CheckoutSummaryModel with _$CheckoutSummaryModel {
     @JsonKey(fromJson: _money) @Default(0) double discount,
     @Default('') String discountLabel,
     @Default('') String couponCode,
+    Map<String, dynamic>? coupon,
     @JsonKey(fromJson: _money) required double total,
     @Default('DZD') String currency,
   }) = _CheckoutSummaryModel;
@@ -143,6 +144,7 @@ abstract class CheckoutSummaryModel with _$CheckoutSummaryModel {
     discount: discount,
     discountLabel: discountLabel,
     couponCode: couponCode,
+    couponFreeShipping: coupon?['free_shipping'] == true,
     total: total,
     currency: currency,
   );

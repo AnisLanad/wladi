@@ -62,7 +62,13 @@ Failure _fromResponse(Response<dynamic> response) {
       message ?? 'Cette ressource existe déjà.',
       code: code,
     ),
-    422 => BusinessFailure(message ?? 'Opération impossible.', code: code),
+    422 => BusinessFailure(
+      message ?? 'Opération impossible.',
+      code: code,
+      details: body?['details'] is Map
+          ? Map<String, dynamic>.from(body!['details'] as Map)
+          : const {},
+    ),
     429 =>
       message == null
           ? const TooManyRequestsFailure()

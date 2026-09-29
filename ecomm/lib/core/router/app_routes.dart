@@ -79,6 +79,10 @@ abstract final class AppRoutes {
 
   /// Aide et pages de contenu (CGU, FAQ...) — accessibles en invité ;
   /// paramètre `:slug` (`ContentSlugs`).
+  /// Offres : promotions en cours et codes promo publics (Module 12) —
+  /// accessible en invité.
+  static const offers = 'offers';
+
   static const help = 'help';
   static const contentPage = 'content-page';
 
@@ -100,6 +104,7 @@ abstract final class AppRoutes {
     brands: '/category/brands',
     productDetail: '/product/:slug',
     favorites: '/favorites',
+    offers: '/offers',
     notifications: '/notifications',
     productReviews: '/product-reviews/:id',
     writeReview: '/reviews/write/:productId',

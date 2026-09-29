@@ -55,7 +55,11 @@
     "wilayaRequired": "Select at least one wilaya.",
     "categoryRequired": "Select at least one category.",
     "templateVariable": "Unknown variable: use '{order_id}', '{client_name}', '{tracking_number}', '{total}' or '{reason}'.",
-    "serviceAccount": "Invalid service account JSON (\"private_key\" expected)."
+    "serviceAccount": "Invalid service account JSON (\"private_key\" expected).",
+    "couponCode": "3 to 40 characters: letters, digits, - or _.",
+    "percent": "Percentage between 0 and 100.",
+    "endAfterStart": "The end must be after the start.",
+    "productsRequired": "Select at least one product."
   },
   "nav": {
     "main": "Main navigation",
@@ -77,7 +81,8 @@
     "languages": {
       "fr": "Français",
       "en": "English"
-    }
+    },
+    "promotions": "Promotions"
   },
   "auth": {
     "title": "Back-office sign in",
@@ -1302,5 +1307,165 @@
     "photoAlt": "Review photo {index}",
     "deleteTitle": "Delete this review?",
     "deleteDescription": "The review and its photos will be permanently deleted; the product's average rating will be recalculated."
+  },
+  "promotions": {
+    "nav": {
+      "label": "Promotion sections",
+      "coupons": "Coupons",
+      "products": "Product promotions"
+    },
+    "tabsLabel": "Filter by status",
+    "tabs": {
+      "all": "All",
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Ended",
+      "inactive": "Disabled"
+    },
+    "status": {
+      "active": "Active",
+      "scheduled": "Scheduled",
+      "expired": "Ended",
+      "inactive": "Disabled"
+    },
+    "noLimit": "No date limit",
+    "from": "From {date}",
+    "until": "Until {date}",
+    "coupons": {
+      "add": "New coupon",
+      "createTitle": "New coupon",
+      "editTitle": "Edit coupon",
+      "dialogDescription": "Entered by the customer on the order summary (one coupon per order).",
+      "searchPlaceholder": "Search a code or a name",
+      "typeFilter": "Filter by type",
+      "allTypes": "All types",
+      "empty": "No coupons",
+      "public": "Shown in the app",
+      "minOrder": "From {amount}",
+      "percentCapped": "{percent} (max. {cap})",
+      "openStats": "Statistics for {code}",
+      "saved": "Coupon saved.",
+      "deleted": "Coupon deleted.",
+      "deleteError": "Unable to delete.",
+      "deleteTitle": "Delete coupon {code}?",
+      "deleteDescription": "A coupon that has been used cannot be deleted: disable it instead.",
+      "statsTitle": "Usage statistics",
+      "loadError": "Unable to load statistics.",
+      "recentTitle": "Latest uses",
+      "noRedemptions": "This coupon has not been used yet.",
+      "columns": {
+        "code": "Code",
+        "type": "Type",
+        "value": "Benefit",
+        "period": "Period",
+        "uses": "Uses",
+        "status": "Status"
+      },
+      "sort": {
+        "newest": "Newest",
+        "endingSoon": "Ending soon",
+        "mostUsed": "Most used",
+        "code": "Code (A-Z)"
+      },
+      "types": {
+        "percent": "Percentage",
+        "fixed": "Fixed amount",
+        "free_shipping": "Free shipping"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Display name",
+        "description": "Description",
+        "type": "Discount type",
+        "percent": "Percentage (%)",
+        "amount": "Amount (DZD)",
+        "maxDiscount": "Maximum discount (DZD)",
+        "minOrder": "Minimum order amount (DZD)",
+        "maxUses": "Max uses (total)",
+        "maxUsesPerUser": "Max uses per customer",
+        "startsAt": "Start",
+        "endsAt": "End",
+        "active": "Active",
+        "public": "Show in the app's “Offers” screen"
+      },
+      "hints": {
+        "code": "Case-insensitive, e.g. BACK2SCHOOL.",
+        "name": "Summary label: “Discount (Back to school)”.",
+        "optional": "Optional.",
+        "unlimited": "Empty = unlimited.",
+        "freeShipping": "The discount equals the order's shipping fee."
+      },
+      "stats": {
+        "uses": "Uses",
+        "customers": "Customers",
+        "discountTotal": "Discounts granted",
+        "revenue": "Orders revenue",
+        "cancelled": "{count, plural, one {# cancelled order (not counted)} other {# cancelled orders (not counted)}}"
+      },
+      "redemptions": {
+        "order": "Order",
+        "customer": "Customer",
+        "amount": "Discount",
+        "date": "Date"
+      }
+    },
+    "products": {
+      "add": "New promotion",
+      "createTitle": "New product promotion",
+      "editTitle": "Edit promotion",
+      "dialogDescription": "During the period, product prices are reduced and the former price becomes the compare-at price.",
+      "searchPlaceholder": "Search a promotion or a product",
+      "empty": "No promotions",
+      "applied": "Discounted prices live",
+      "productCount": "{count, plural, one {# product} other {# products}}",
+      "saved": "Promotion saved.",
+      "deleted": "Promotion deleted: original prices restored.",
+      "deleteError": "Unable to delete.",
+      "deleteTitle": "Delete promotion “{name}”?",
+      "deleteDescription": "Original product prices will be restored immediately.",
+      "pricePreview": "Price preview",
+      "more": "… and {count} more",
+      "columns": {
+        "name": "Promotion",
+        "discount": "Discount",
+        "products": "Products",
+        "period": "Period",
+        "status": "Status"
+      },
+      "sort": {
+        "newest": "Latest start",
+        "endingSoon": "Ending soon",
+        "biggest": "Biggest discount",
+        "name": "Name (A-Z)"
+      },
+      "types": {
+        "percent": "Percentage",
+        "fixed": "Fixed amount"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "discountType": "Discount type",
+        "percent": "Percentage (%)",
+        "amount": "Amount (DZD)",
+        "startsAt": "Start",
+        "endsAt": "End",
+        "active": "Active",
+        "products": "Products"
+      },
+      "hints": {
+        "description": "Shown in the app's “Offers” screen (e.g. 30% OFF on selected items).",
+        "products": "A product cannot be in two promotions over the same period."
+      },
+      "picker": {
+        "searchPlaceholder": "Search a product",
+        "results": "Search results",
+        "noResults": "No products found.",
+        "alreadyDiscounted": "compare-at price",
+        "selected": "{count, plural, =0 {No product selected} one {# product selected} other {# products selected}}",
+        "selectedLabel": "Selected products",
+        "remove": "Remove {name}"
+      }
+    }
   }
 }

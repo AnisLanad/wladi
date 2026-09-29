@@ -18,6 +18,7 @@ import '../../../../shared/widgets/loader.dart';
 import '../../../../shared/widgets/price_text.dart';
 import '../../../addresses/domain/shipping_entities.dart';
 import '../../domain/checkout_entities.dart';
+import '../../domain/coupon_issue.dart';
 import '../providers/checkout_providers.dart';
 import '../widgets/checkout_line_tile.dart';
 
@@ -101,10 +102,15 @@ class _CheckoutSummaryScreenState extends ConsumerState<CheckoutSummaryScreen> {
           .read(checkoutProvider.notifier)
           .applyCoupon(widget.request, code);
     } on Failure catch (failure) {
-      if (mounted) setState(() => _couponError = failure.message);
+      if (mounted) setState(() => _couponError = _couponMessage(failure));
     } finally {
       if (mounted) setState(() => _applyingCoupon = false);
     }
+  }
+
+  String _couponMessage(Failure failure) {
+    final issue = CouponIssue.fromCode(failure.code);
+    return issue == null ? failure.message : couponIssueMessage(issue, failure);
   }
 
   void _removeCoupon() {
@@ -122,6 +128,14 @@ class _CheckoutSummaryScreenState extends ConsumerState<CheckoutSummaryScreen> {
       if (mounted) widget.onPlaced(order);
     } on Failure catch (failure) {
       if (!mounted) return;
+      if (CouponIssue.fromCode(failure.code) != null) {
+        // Code devenu inutilisable entre l'aperçu et la validation : retiré,
+        // le client revoit le total sans remise avant de confirmer.
+        ref.read(checkoutProvider.notifier).clearCoupon();
+        setState(() => _couponError = _couponMessage(failure));
+        showAppSnackBar(context, _couponMessage(failure));
+        return;
+      }
       showAppSnackBar(context, failure.message);
       // Stock, prix ou moyens de paiement ont changé : nouvel aperçu.
       ref.invalidate(checkoutPreviewProvider);
@@ -165,6 +179,7 @@ class _CheckoutSummaryScreenState extends ConsumerState<CheckoutSummaryScreen> {
           onEditItems: widget.onEditItems,
           onChangeAddress: widget.onChangeAddress,
           onRetry: () => ref.invalidate(checkoutPreviewProvider),
+          onRemoveCoupon: _removeCoupon,
         ),
         data: (preview) => ListView(
           padding: const EdgeInsets.all(12),
@@ -179,7 +194,9 @@ class _CheckoutSummaryScreenState extends ConsumerState<CheckoutSummaryScreen> {
             const SizedBox(height: 16),
             _CouponCard(
               controller: _couponController,
-              applied: checkout.couponCode,
+              applied: preview.summary.couponCode.isEmpty
+                  ? null
+                  : preview.summary,
               error: _couponError,
               loading: _applyingCoupon,
               onApply: _applyCoupon,
@@ -229,12 +246,14 @@ class _PreviewError extends StatelessWidget {
     required this.onEditItems,
     required this.onChangeAddress,
     required this.onRetry,
+    required this.onRemoveCoupon,
   });
 
   final Object error;
   final VoidCallback onEditItems;
   final VoidCallback onChangeAddress;
   final VoidCallback onRetry;
+  final VoidCallback onRemoveCoupon;
 
   @override
   Widget build(BuildContext context) {
@@ -248,6 +267,17 @@ class _PreviewError extends StatelessWidget {
         ),
         actionLabel: 'Retour au panier',
         onAction: onEditItems,
+      );
+    }
+    final couponIssue = CouponIssue.fromCode(code);
+    if (couponIssue != null) {
+      return _ErrorWithAction(
+        alert: AppAlert.warning(
+          title: 'Code promo non applicable',
+          message: couponIssueMessage(couponIssue, failure!),
+        ),
+        actionLabel: 'Retirer le code',
+        onAction: onRemoveCoupon,
       );
     }
     if (code == 'WILAYA_NOT_DELIVERED') {
@@ -425,7 +455,9 @@ class _CouponCard extends StatelessWidget {
   });
 
   final TextEditingController controller;
-  final String? applied;
+
+  /// Récapitulatif portant le code appliqué (nom, remise), `null` sinon.
+  final CheckoutSummary? applied;
   final String? error;
   final bool loading;
   final VoidCallback onApply;
@@ -440,11 +472,28 @@ class _CouponCard extends StatelessWidget {
               const Icon(Icons.sell_outlined, color: AppColors.iconSuccess),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(
-                  'Code « $applied » appliqué',
-                  style: AppTypography.body1.copyWith(
-                    color: AppColors.textSuccess,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Code « ${applied!.couponCode} » appliqué',
+                      style: AppTypography.body1.copyWith(
+                        color: AppColors.textSuccess,
+                      ),
+                    ),
+                    Text(
+                      [
+                        if (applied!.discountLabel.isNotEmpty)
+                          applied!.discountLabel,
+                        applied!.couponFreeShipping
+                            ? 'Livraison offerte'
+                            : '- ${Formatters.price(applied!.discount)}',
+                      ].join(' · '),
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               AppButton.tertiary(label: 'Retirer', onPressed: onRemove),

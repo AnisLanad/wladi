@@ -102,6 +102,9 @@ abstract final class ApiEndpoints {
 
   static String review(int id) => '/api/reviews/$id';
 
+  // Promotions (Module 12).
+  static const promotions = '/api/promotions';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

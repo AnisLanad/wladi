@@ -91,6 +91,7 @@ _CheckoutSummaryModel _$CheckoutSummaryModelFromJson(
   discount: json['discount'] == null ? 0 : _money(json['discount']),
   discountLabel: json['discount_label'] as String? ?? '',
   couponCode: json['coupon_code'] as String? ?? '',
+  coupon: json['coupon'] as Map<String, dynamic>?,
   total: _money(json['total']),
   currency: json['currency'] as String? ?? 'DZD',
 );
@@ -105,6 +106,7 @@ Map<String, dynamic> _$CheckoutSummaryModelToJson(
   'discount': instance.discount,
   'discount_label': instance.discountLabel,
   'coupon_code': instance.couponCode,
+  'coupon': instance.coupon,
   'total': instance.total,
   'currency': instance.currency,
 };

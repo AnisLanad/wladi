@@ -180,4 +180,19 @@ void main() {
       expect(r.skipped, isEmpty);
     });
   });
+
+  test('détail : discount_label et coupon_code lus (Module 12)', () {
+    final order = OrderDetailModel.fromJson(
+      detailJson()
+        ..['discount'] = '200.00'
+        ..['discount_label'] = 'Back to school'
+        ..['coupon_code'] = 'BACK2SCHOOL',
+    ).toEntity();
+    expect(order.discount, 200);
+    expect(order.discountLabel, 'Back to school');
+    expect(order.couponCode, 'BACK2SCHOOL');
+    final plain = OrderDetailModel.fromJson(detailJson()).toEntity();
+    expect(plain.discountLabel, '');
+    expect(plain.couponCode, '');
+  });
 }

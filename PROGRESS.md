@@ -32,7 +32,7 @@
 | 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ✅ |
 | 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ✅ |
 | 11 | Avis & Notes produits | 3, 8 | ✅ |
-| 12 | Promotions & Codes promo | 5, 7 | ⬜ |
+| 12 | Promotions & Codes promo | 5, 7 | ✅ |
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ⬜ |
 
 ---
@@ -576,26 +576,38 @@
 ---
 
 ## Module 12 — Promotions & Codes promo
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 1053 ✔ dont 67 promotions, mobile 1161 ✔ dont ~66 codes promo / offres, admin vitest 876 ✔ dont 119 promotions) — cumul des codes à confirmer (cdc), écrans hors maquette à faire valider, voir ci-dessous
 
 ### Back-end
-- [ ] Modèles `Coupon` (code unique, **name** affiché « Discount (Back to school) », type `percent|fixed|free_shipping`, value, min_order_amount, max_uses, max_uses_per_user, starts_at, ends_at, is_active), `CouponRedemption` (coupon, user, order)
-- [ ] `POST /api/cart/coupon`, `DELETE /api/cart/coupon` ; prise en compte dans `POST /api/orders/preview` et `POST /api/orders` (revalidation)
-- [ ] Promotions produit (`compare_at_price`, dates) et `GET /api/promotions`
-- [ ] Admin : CRUD `/api/admin/coupons` (+ statistiques d'utilisation), `/api/admin/promotions`
+- [x] Modèles `Coupon` (code unique, **name** affiché « Discount (Back to school) », type `percent|fixed|free_shipping`, value, min_order_amount, max_uses, max_uses_per_user, starts_at, ends_at, is_active), `CouponRedemption` (coupon, user, order)
+- [x] `POST /api/cart/coupon`, `DELETE /api/cart/coupon` ; prise en compte dans `POST /api/orders/preview` et `POST /api/orders` (revalidation)
+- [x] Promotions produit (`compare_at_price`, dates) et `GET /api/promotions`
+- [x] Admin : CRUD `/api/admin/coupons` (+ statistiques d'utilisation), `/api/admin/promotions`
 
 ### Front-end (mobile)
-- [ ] Champ « Coupons » + bouton « Apply » sur l'écran Récap commande (Figma 30) (états : appliqué, invalide, expiré, seuil non atteint)
-- [ ] Affichage de la remise dans les récapitulatifs
-- [ ] Sections « Daily deals » de l'accueil, bannières (« Summer sale 30% OFF on selected items ») et bandeau texte (« Back to school discount, up to 50% off ») pilotés par l'admin + badge « -X % » sur `ProductCard` et « -10% off » sur le détail
-- [ ] Écran Offres / Promotions
+- [x] Champ « Coupons » + bouton « Apply » sur l'écran Récap commande (Figma 30) (états : appliqué, invalide, expiré, seuil non atteint)
+- [x] Affichage de la remise dans les récapitulatifs
+- [x] Sections « Daily deals » de l'accueil, bannières (« Summer sale 30% OFF on selected items ») et bandeau texte (« Back to school discount, up to 50% off ») pilotés par l'admin + badge « -X % » sur `ProductCard` et « -10% off » sur le détail
+- [x] Écran Offres / Promotions
 
 ### Admin (Next.js)
-- [ ] Page Codes promo : `DataTable` (code, type, valeur, période, utilisations / max, actif), dialog création / édition — **pas de maquette**
-- [ ] Page Promotions produit (sélection de produits, prix barré, période)
+- [x] Page Codes promo : `DataTable` (code, type, valeur, période, utilisations / max, actif), dialog création / édition — **pas de maquette**
+- [x] Page Promotions produit (sélection de produits, prix barré, période)
 
 ### Notes / contraintes du cdc
-- Cumul des codes promo ? `À COMPLÉTER`.
+- Cumul des codes promo ? `À COMPLÉTER` (par défaut : **un seul code par commande**, cumulable avec les prix barrés / promotions produit).
+- Choix faits (2026-09-29, session autonome) :
+  - Figma : **non consulté** (quota préservé) — le champ « Coupons » du Récap (Figma 30) existait depuis le Module 7 ; **aucune maquette** pour l'écran « Offres », les états du code promo, ni les pages admin Codes promo / Promotions produit : composés avec les widgets existants, **à faire valider par le designer**. Contrôle visuel de l'admin non fait (navigateur Playwright occupé) : à vérifier à l'œil.
+  - Nouvelle app `apps/promotions` : `Coupon` (code unique stocké en majuscules, saisie insensible à la casse ; `name` = libellé « Remise (Back to school) » ; `percent|fixed|free_shipping` ; `max_discount` (plafond des %), `min_order_amount`, `max_uses`, `max_uses_per_user` (1 par défaut), période facultative, `is_active`, `is_public` = affiché dans l'écran Offres), `CouponRedemption` (coupon, client, commande 1-1, montant), `Promotion` + `PromotionProduct` (instantané des prix). Migrations `promotions.0001` et `cart.0002` (`Cart.coupon`).
+  - Validité d'un code : 422 `INVALID_COUPON` (inconnu / désactivé), `COUPON_NOT_STARTED`, `COUPON_EXPIRED`, `COUPON_MIN_ORDER_NOT_REACHED` (`details.min_order_amount`, `details.missing`), `COUPON_USAGE_LIMIT_REACHED`, `COUPON_ALREADY_USED`. Seuil = sous-total des articles (hors livraison). Remise : % du sous-total (plafonnable), montant fixe (≤ sous-total) ou **livraison offerte = remise égale aux frais de livraison** (recalculée si l'adresse change à la confirmation téléphonique). Une commande **annulée libère** son utilisation (non comptée).
+  - Panier : `POST/DELETE /api/cart/coupon` ; `summary.coupon` `{code, name, type, value, free_shipping, discount, valid, error}` revalidé à chaque lecture (un code devenu invalide reste attaché avec son erreur et une remise nulle). Checkout : `coupon_code` saisi (422 si invalide), sinon le code du panier (ignoré à l'aperçu s'il est devenu invalide, 422 à la création). Création : utilisation enregistrée sous verrou (limites revalidées), code retiré du panier. `summary.coupon` ajouté à l'aperçu.
+  - **Le mobile garde le flux du Module 7** (`coupon_code` envoyé à l'aperçu / à la création, état dans `CheckoutNotifier`) et n'utilise pas `/api/cart/coupon` (API disponible pour d'autres clients) ; l'état « appliqué » est lu dans l'aperçu serveur.
+  - Promotions produit : pendant la période, prix produit (et variantes à prix propre) remisé, ancien prix → `compare_at_price` (on garde un prix barré plus haut s'il existait) ; restauration à la fin **sauf si l'admin a modifié le prix entre-temps**. Application immédiate à la création / modification / suppression, puis commande `apply_promotions` (ajoutée au service `scheduler`). Un produit ne peut pas être dans deux promotions actives qui se chevauchent (422 `PROMOTION_OVERLAP`) ; remise fixe ≥ prix → 422 `PROMOTION_EXCEEDS_PRICE`. Les « Offres du jour » de l'accueil, le badge « -X% » et le « -X% off » du détail sont donc alimentés sans autre changement.
+  - Endpoints : `GET /api/promotions` (public : promotions en cours + 10 produits d'aperçu, `coupons` publics) ; `GET /api/products?on_sale=true` et `?promotion=<id>` ; admin `GET/POST /api/admin/coupons` (`?tab=all|active|scheduled|expired|inactive&q=&type=&sort=&export=csv`, `meta.counts`), `GET/PATCH/DELETE /api/admin/coupons/<id>` (GET : `stats` + 10 dernières utilisations ; code utilisé non supprimable ni renommable → 422 `COUPON_USED` ; code existant → 409 `COUPON_CODE_TAKEN`), `GET /api/admin/coupons/<id>/redemptions` (paginé), `GET/POST /api/admin/promotions`, `GET/PATCH/DELETE /api/admin/promotions/<id>`. Actions journalisées `coupon.*`, `promotion.*`.
+  - Seed : codes `BACK2SCHOOL` (10 % dès 3000, public), `BIENVENUE500` (500 DZD dès 5000, public), `LIVRAISON` (livraison offerte, privé) ; promotion « Summer sale » -30 % sur 4 produits pendant 30 jours.
+  - Mobile : états du champ code promo (messages par code d'erreur, seuil avec montant manquant formaté ; `BusinessFailure.details` ajouté au mapping d'erreurs) ; code appliqué = nom + remise ou « Livraison offerte » ; code devenu invalide à la validation → retiré + message ; aperçu en erreur de code → alerte « Retirer le code ». Suivi de commande : « Remise (libellé) ». Nouvelle feature `promotions` : écran **Offres** (`/offers`, public) avec codes publics (« Copier ») et promotions en cours (carrousel injecté par le routeur, « Voir tout » → Résultats `?promotion=<id>`). Accès : menu Profil « Offres et codes promo » (**hors maquette**), liens de bannière / bandeau `offers` et `promotion:<id>` (bandeau des Catégories désormais cliquable), notifications `promo` → Offres (au lieu de l'accueil). « Voir tout » des Offres du jour → `on_sale=true`. `ProductQuery` : `onSale`, `promotion`.
+  - Admin : entrée sidebar **Promotions** (après Avis) avec onglets Codes promo (`/promotions`) / Promotions produit (`/promotions/products`) ; `DataTable` + onglets à compteurs, recherche, tri, filtre de type, export CSV ; dialogues de création / édition (zod + erreurs API mappées), statistiques d'un code, sélecteur de produits avec aperçu des prix remisés. Traductions FR / EN.
+  - Aucune nouvelle dépendance.
 
 ---
 

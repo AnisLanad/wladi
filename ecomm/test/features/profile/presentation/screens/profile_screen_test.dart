@@ -100,6 +100,7 @@ void main() {
         onEditProfile: () => taps.add('edit'),
         onOpenFavorites: () => taps.add('fav'),
         onOpenPurchases: () => taps.add('purchases'),
+        onOpenOffers: () => taps.add('offers'),
         onOpenNotifications: () => taps.add('notifs'),
         onOpenSettings: () => taps.add('settings'),
       ),
@@ -109,13 +110,24 @@ void main() {
       'profile-edit',
       'profile-favorites',
       'profile-purchases',
+      'profile-offers',
       'profile-notifications',
       'profile-settings',
     ]) {
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
     }
-    expect(taps, ['edit', 'fav', 'purchases', 'notifs', 'settings']);
+    expect(taps, ['edit', 'fav', 'purchases', 'offers', 'notifs', 'settings']);
+  });
+
+  testWidgets('« Offres et codes promo » présent dans le menu', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara),
+      repository: repository,
+    );
+    expect(find.byKey(const Key('profile-offers')), findsOneWidget);
+    expect(find.text('Offres et codes promo'), findsOneWidget);
   });
 
   testWidgets('pull-to-refresh appelle onRefresh et recharge les compteurs', (

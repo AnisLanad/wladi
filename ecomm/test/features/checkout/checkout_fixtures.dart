@@ -42,6 +42,8 @@ Map<String, dynamic> previewJson({
   String mode = 'home',
   Map<String, dynamic>? stopdesk,
   Map<String, dynamic>? payment,
+  String couponCode = '',
+  Map<String, dynamic>? coupon,
 }) => {
   'items': [
     {
@@ -81,7 +83,8 @@ Map<String, dynamic> previewJson({
     'tax': '0.00',
     'discount': '0.00',
     'discount_label': '',
-    'coupon_code': '',
+    'coupon_code': couponCode,
+    'coupon': coupon,
     'total': free ? '2000.00' : '2600.00',
     'currency': 'DZD',
   },
@@ -144,6 +147,9 @@ CheckoutPreview previewOf({
   PaymentOptions? payment,
   double discount = 0,
   bool free = false,
+  String couponCode = '',
+  String discountLabel = '',
+  bool couponFreeShipping = false,
 }) => CheckoutPreview(
   lines: const [
     CheckoutLine(
@@ -170,6 +176,9 @@ CheckoutPreview previewOf({
     subtotal: 2000,
     shippingFee: free ? 0 : 600,
     discount: discount,
+    discountLabel: discountLabel,
+    couponCode: couponCode,
+    couponFreeShipping: couponFreeShipping,
     total: 2600,
   ),
   payment: payment ?? paymentOptions(),

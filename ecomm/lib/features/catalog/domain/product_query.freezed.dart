@@ -14,7 +14,9 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ProductQuery {
 
- String? get q; String? get category; List<String> get brands; double? get minPrice; double? get maxPrice; List<String> get sizes; List<String> get colors; List<String> get fits; List<String> get seasons; int? get minRating; bool get inStockOnly; ProductSort? get sort;
+ String? get q; String? get category; List<String> get brands; double? get minPrice; double? get maxPrice; List<String> get sizes; List<String> get colors; List<String> get fits; List<String> get seasons; int? get minRating; bool get inStockOnly;/// Produits remisés (prix barré) — « Offres du jour », Module 12.
+ bool get onSale;/// Produits d'une promotion en cours (écran Offres), Module 12.
+ int? get promotion; ProductSort? get sort;
 /// Create a copy of ProductQuery
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +27,16 @@ $ProductQueryCopyWith<ProductQuery> get copyWith => _$ProductQueryCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductQuery&&(identical(other.q, q) || other.q == q)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.brands, brands)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&const DeepCollectionEquality().equals(other.sizes, sizes)&&const DeepCollectionEquality().equals(other.colors, colors)&&const DeepCollectionEquality().equals(other.fits, fits)&&const DeepCollectionEquality().equals(other.seasons, seasons)&&(identical(other.minRating, minRating) || other.minRating == minRating)&&(identical(other.inStockOnly, inStockOnly) || other.inStockOnly == inStockOnly)&&(identical(other.sort, sort) || other.sort == sort));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductQuery&&(identical(other.q, q) || other.q == q)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other.brands, brands)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&const DeepCollectionEquality().equals(other.sizes, sizes)&&const DeepCollectionEquality().equals(other.colors, colors)&&const DeepCollectionEquality().equals(other.fits, fits)&&const DeepCollectionEquality().equals(other.seasons, seasons)&&(identical(other.minRating, minRating) || other.minRating == minRating)&&(identical(other.inStockOnly, inStockOnly) || other.inStockOnly == inStockOnly)&&(identical(other.onSale, onSale) || other.onSale == onSale)&&(identical(other.promotion, promotion) || other.promotion == promotion)&&(identical(other.sort, sort) || other.sort == sort));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,q,category,const DeepCollectionEquality().hash(brands),minPrice,maxPrice,const DeepCollectionEquality().hash(sizes),const DeepCollectionEquality().hash(colors),const DeepCollectionEquality().hash(fits),const DeepCollectionEquality().hash(seasons),minRating,inStockOnly,sort);
+int get hashCode => Object.hash(runtimeType,q,category,const DeepCollectionEquality().hash(brands),minPrice,maxPrice,const DeepCollectionEquality().hash(sizes),const DeepCollectionEquality().hash(colors),const DeepCollectionEquality().hash(fits),const DeepCollectionEquality().hash(seasons),minRating,inStockOnly,onSale,promotion,sort);
 
 @override
 String toString() {
-  return 'ProductQuery(q: $q, category: $category, brands: $brands, minPrice: $minPrice, maxPrice: $maxPrice, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minRating: $minRating, inStockOnly: $inStockOnly, sort: $sort)';
+  return 'ProductQuery(q: $q, category: $category, brands: $brands, minPrice: $minPrice, maxPrice: $maxPrice, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minRating: $minRating, inStockOnly: $inStockOnly, onSale: $onSale, promotion: $promotion, sort: $sort)';
 }
 
 
@@ -45,7 +47,7 @@ abstract mixin class $ProductQueryCopyWith<$Res>  {
   factory $ProductQueryCopyWith(ProductQuery value, $Res Function(ProductQuery) _then) = _$ProductQueryCopyWithImpl;
 @useResult
 $Res call({
- String? q, String? category, List<String> brands, double? minPrice, double? maxPrice, List<String> sizes, List<String> colors, List<String> fits, List<String> seasons, int? minRating, bool inStockOnly, ProductSort? sort
+ String? q, String? category, List<String> brands, double? minPrice, double? maxPrice, List<String> sizes, List<String> colors, List<String> fits, List<String> seasons, int? minRating, bool inStockOnly, bool onSale, int? promotion, ProductSort? sort
 });
 
 
@@ -62,7 +64,7 @@ class _$ProductQueryCopyWithImpl<$Res>
 
 /// Create a copy of ProductQuery
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? q = freezed,Object? category = freezed,Object? brands = null,Object? minPrice = freezed,Object? maxPrice = freezed,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minRating = freezed,Object? inStockOnly = null,Object? sort = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? q = freezed,Object? category = freezed,Object? brands = null,Object? minPrice = freezed,Object? maxPrice = freezed,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minRating = freezed,Object? inStockOnly = null,Object? onSale = null,Object? promotion = freezed,Object? sort = freezed,}) {
   return _then(_self.copyWith(
 q: freezed == q ? _self.q : q // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
@@ -75,7 +77,9 @@ as List<String>,fits: null == fits ? _self.fits : fits // ignore: cast_nullable_
 as List<String>,seasons: null == seasons ? _self.seasons : seasons // ignore: cast_nullable_to_non_nullable
 as List<String>,minRating: freezed == minRating ? _self.minRating : minRating // ignore: cast_nullable_to_non_nullable
 as int?,inStockOnly: null == inStockOnly ? _self.inStockOnly : inStockOnly // ignore: cast_nullable_to_non_nullable
-as bool,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
+as bool,onSale: null == onSale ? _self.onSale : onSale // ignore: cast_nullable_to_non_nullable
+as bool,promotion: freezed == promotion ? _self.promotion : promotion // ignore: cast_nullable_to_non_nullable
+as int?,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as ProductSort?,
   ));
 }
@@ -161,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  ProductSort? sort)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  bool onSale,  int? promotion,  ProductSort? sort)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductQuery() when $default != null:
-return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.sort);case _:
+return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.onSale,_that.promotion,_that.sort);case _:
   return orElse();
 
 }
@@ -182,10 +186,10 @@ return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPric
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  ProductSort? sort)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  bool onSale,  int? promotion,  ProductSort? sort)  $default,) {final _that = this;
 switch (_that) {
 case _ProductQuery():
-return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.sort);case _:
+return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.onSale,_that.promotion,_that.sort);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +206,10 @@ return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPric
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  ProductSort? sort)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? q,  String? category,  List<String> brands,  double? minPrice,  double? maxPrice,  List<String> sizes,  List<String> colors,  List<String> fits,  List<String> seasons,  int? minRating,  bool inStockOnly,  bool onSale,  int? promotion,  ProductSort? sort)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductQuery() when $default != null:
-return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.sort);case _:
+return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPrice,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minRating,_that.inStockOnly,_that.onSale,_that.promotion,_that.sort);case _:
   return null;
 
 }
@@ -217,7 +221,7 @@ return $default(_that.q,_that.category,_that.brands,_that.minPrice,_that.maxPric
 
 
 class _ProductQuery extends ProductQuery {
-  const _ProductQuery({this.q, this.category, final  List<String> brands = const <String>[], this.minPrice, this.maxPrice, final  List<String> sizes = const <String>[], final  List<String> colors = const <String>[], final  List<String> fits = const <String>[], final  List<String> seasons = const <String>[], this.minRating, this.inStockOnly = false, this.sort}): _brands = brands,_sizes = sizes,_colors = colors,_fits = fits,_seasons = seasons,super._();
+  const _ProductQuery({this.q, this.category, final  List<String> brands = const <String>[], this.minPrice, this.maxPrice, final  List<String> sizes = const <String>[], final  List<String> colors = const <String>[], final  List<String> fits = const <String>[], final  List<String> seasons = const <String>[], this.minRating, this.inStockOnly = false, this.onSale = false, this.promotion, this.sort}): _brands = brands,_sizes = sizes,_colors = colors,_fits = fits,_seasons = seasons,super._();
   
 
 @override final  String? q;
@@ -261,6 +265,10 @@ class _ProductQuery extends ProductQuery {
 
 @override final  int? minRating;
 @override@JsonKey() final  bool inStockOnly;
+/// Produits remisés (prix barré) — « Offres du jour », Module 12.
+@override@JsonKey() final  bool onSale;
+/// Produits d'une promotion en cours (écran Offres), Module 12.
+@override final  int? promotion;
 @override final  ProductSort? sort;
 
 /// Create a copy of ProductQuery
@@ -273,16 +281,16 @@ _$ProductQueryCopyWith<_ProductQuery> get copyWith => __$ProductQueryCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductQuery&&(identical(other.q, q) || other.q == q)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._brands, _brands)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&const DeepCollectionEquality().equals(other._sizes, _sizes)&&const DeepCollectionEquality().equals(other._colors, _colors)&&const DeepCollectionEquality().equals(other._fits, _fits)&&const DeepCollectionEquality().equals(other._seasons, _seasons)&&(identical(other.minRating, minRating) || other.minRating == minRating)&&(identical(other.inStockOnly, inStockOnly) || other.inStockOnly == inStockOnly)&&(identical(other.sort, sort) || other.sort == sort));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductQuery&&(identical(other.q, q) || other.q == q)&&(identical(other.category, category) || other.category == category)&&const DeepCollectionEquality().equals(other._brands, _brands)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice)&&const DeepCollectionEquality().equals(other._sizes, _sizes)&&const DeepCollectionEquality().equals(other._colors, _colors)&&const DeepCollectionEquality().equals(other._fits, _fits)&&const DeepCollectionEquality().equals(other._seasons, _seasons)&&(identical(other.minRating, minRating) || other.minRating == minRating)&&(identical(other.inStockOnly, inStockOnly) || other.inStockOnly == inStockOnly)&&(identical(other.onSale, onSale) || other.onSale == onSale)&&(identical(other.promotion, promotion) || other.promotion == promotion)&&(identical(other.sort, sort) || other.sort == sort));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,q,category,const DeepCollectionEquality().hash(_brands),minPrice,maxPrice,const DeepCollectionEquality().hash(_sizes),const DeepCollectionEquality().hash(_colors),const DeepCollectionEquality().hash(_fits),const DeepCollectionEquality().hash(_seasons),minRating,inStockOnly,sort);
+int get hashCode => Object.hash(runtimeType,q,category,const DeepCollectionEquality().hash(_brands),minPrice,maxPrice,const DeepCollectionEquality().hash(_sizes),const DeepCollectionEquality().hash(_colors),const DeepCollectionEquality().hash(_fits),const DeepCollectionEquality().hash(_seasons),minRating,inStockOnly,onSale,promotion,sort);
 
 @override
 String toString() {
-  return 'ProductQuery(q: $q, category: $category, brands: $brands, minPrice: $minPrice, maxPrice: $maxPrice, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minRating: $minRating, inStockOnly: $inStockOnly, sort: $sort)';
+  return 'ProductQuery(q: $q, category: $category, brands: $brands, minPrice: $minPrice, maxPrice: $maxPrice, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minRating: $minRating, inStockOnly: $inStockOnly, onSale: $onSale, promotion: $promotion, sort: $sort)';
 }
 
 
@@ -293,7 +301,7 @@ abstract mixin class _$ProductQueryCopyWith<$Res> implements $ProductQueryCopyWi
   factory _$ProductQueryCopyWith(_ProductQuery value, $Res Function(_ProductQuery) _then) = __$ProductQueryCopyWithImpl;
 @override @useResult
 $Res call({
- String? q, String? category, List<String> brands, double? minPrice, double? maxPrice, List<String> sizes, List<String> colors, List<String> fits, List<String> seasons, int? minRating, bool inStockOnly, ProductSort? sort
+ String? q, String? category, List<String> brands, double? minPrice, double? maxPrice, List<String> sizes, List<String> colors, List<String> fits, List<String> seasons, int? minRating, bool inStockOnly, bool onSale, int? promotion, ProductSort? sort
 });
 
 
@@ -310,7 +318,7 @@ class __$ProductQueryCopyWithImpl<$Res>
 
 /// Create a copy of ProductQuery
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? q = freezed,Object? category = freezed,Object? brands = null,Object? minPrice = freezed,Object? maxPrice = freezed,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minRating = freezed,Object? inStockOnly = null,Object? sort = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? q = freezed,Object? category = freezed,Object? brands = null,Object? minPrice = freezed,Object? maxPrice = freezed,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minRating = freezed,Object? inStockOnly = null,Object? onSale = null,Object? promotion = freezed,Object? sort = freezed,}) {
   return _then(_ProductQuery(
 q: freezed == q ? _self.q : q // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
@@ -323,7 +331,9 @@ as List<String>,fits: null == fits ? _self._fits : fits // ignore: cast_nullable
 as List<String>,seasons: null == seasons ? _self._seasons : seasons // ignore: cast_nullable_to_non_nullable
 as List<String>,minRating: freezed == minRating ? _self.minRating : minRating // ignore: cast_nullable_to_non_nullable
 as int?,inStockOnly: null == inStockOnly ? _self.inStockOnly : inStockOnly // ignore: cast_nullable_to_non_nullable
-as bool,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
+as bool,onSale: null == onSale ? _self.onSale : onSale // ignore: cast_nullable_to_non_nullable
+as bool,promotion: freezed == promotion ? _self.promotion : promotion // ignore: cast_nullable_to_non_nullable
+as int?,sort: freezed == sort ? _self.sort : sort // ignore: cast_nullable_to_non_nullable
 as ProductSort?,
   ));
 }
