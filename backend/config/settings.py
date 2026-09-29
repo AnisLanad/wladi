@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.cart",
     "apps.shipping",
     "apps.addresses",
+    "apps.orders",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -132,6 +133,8 @@ INTEGRATIONS_ENCRYPTION_KEY = os.getenv("INTEGRATIONS_ENCRYPTION_KEY", "")
 # API Yalidine (https://yalidine.app/app/dev/docs/api/) ; timeout des appels en secondes.
 YALIDINE_API_URL = os.getenv("YALIDINE_API_URL", "https://api.yalidine.app/v1/")
 YALIDINE_TIMEOUT = float(os.getenv("YALIDINE_TIMEOUT", "10"))
+# Wilaya d'expedition des colis Yalidine (champ `from_wilaya_name`, Module 7).
+YALIDINE_FROM_WILAYA = os.getenv("YALIDINE_FROM_WILAYA", "Alger")
 
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).

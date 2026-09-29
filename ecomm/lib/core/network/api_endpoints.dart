@@ -58,6 +58,17 @@ abstract final class ApiEndpoints {
   static const shippingInfo = '/api/shipping/info';
   static const shippingStopdesks = '/api/shipping/stopdesks';
 
+  // commandes et paiement (Module 7) — session requise sauf moyens de paiement
+  static const paymentMethods = '/api/payment-methods';
+  static const orders = '/api/orders';
+  static const ordersPreview = '/api/orders/preview';
+
+  static String order(String id) => '/api/orders/${Uri.encodeComponent(id)}';
+
+  static String orderCancel(String id) => '${order(id)}/cancel';
+
+  static String orderReceipt(String id) => '${order(id)}/receipt';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

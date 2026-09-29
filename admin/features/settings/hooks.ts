@@ -4,9 +4,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api, toFormData, type Paginated } from "@/lib/api";
 
+import type { PaymentSettings } from "@/features/orders/types";
+
 import type {
   DeliverySettingsValues,
   GeneralSettingsValues,
+  PaymentSettingsValues,
   YalidineCredentialsValues,
 } from "./schemas";
 import type { DeliverySettings, StoreSettings, Wilaya, YalidineIntegration } from "./types";
@@ -15,6 +18,7 @@ export const settingsKeys = {
   all: ["settings"] as const,
   general: () => [...settingsKeys.all, "general"] as const,
   delivery: () => [...settingsKeys.all, "delivery"] as const,
+  payment: () => [...settingsKeys.all, "payment"] as const,
   wilayas: () => [...settingsKeys.all, "wilayas"] as const,
   yalidine: () => [...settingsKeys.all, "integrations", "yalidine"] as const,
 };
@@ -107,5 +111,23 @@ export function useTestYalidine() {
   return useMutation({
     mutationFn: () => api.post<{ ok: boolean; message: string }>(`${YALIDINE_PATH}/test`, {}),
     onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKeys.yalidine() }),
+  });
+}
+
+// --- Paiement (Module 7) ------------------------------------------------------
+
+export function usePaymentSettings() {
+  return useQuery({
+    queryKey: settingsKeys.payment(),
+    queryFn: ({ signal }) => api.get<PaymentSettings>("admin/settings/payment", undefined, signal),
+  });
+}
+
+export function useUpdatePaymentSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: PaymentSettingsValues) =>
+      api.patch<PaymentSettings>("admin/settings/payment", values),
+    onSuccess: (data) => queryClient.setQueryData(settingsKeys.payment(), data),
   });
 }

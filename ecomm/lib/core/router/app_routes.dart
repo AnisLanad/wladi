@@ -46,6 +46,15 @@ abstract final class AppRoutes {
   static const checkoutAddress = 'checkout-address';
   static const checkoutDelivery = 'checkout-delivery';
 
+  /// Récapitulatif (Figma 30), nouvelle adresse depuis le récapitulatif,
+  /// « Commande passée » (Figma 31, paramètre `:id`) — Module 7.
+  static const checkoutSummary = 'checkout-summary';
+  static const checkoutNewAddress = 'checkout-new-address';
+  static const checkoutPlaced = 'checkout-placed';
+
+  /// Envoi du reçu de paiement d'une commande, paramètre `:id`.
+  static const orderReceipt = 'order-receipt';
+
   /// Écran d'attente du Module 10.
   static const notifications = 'notifications';
 
@@ -73,6 +82,10 @@ abstract final class AppRoutes {
     addressEdit: '/addresses/:id/edit',
     checkoutAddress: '/checkout/address',
     checkoutDelivery: '/checkout/delivery',
+    checkoutSummary: '/checkout/summary',
+    checkoutNewAddress: '/checkout/address/new',
+    checkoutPlaced: '/checkout/placed/:id',
+    orderReceipt: '/orders/:id/receipt',
   };
 
   /// Segment relatif d'une sous-route (`/search/results` → `results`).
@@ -86,6 +99,7 @@ abstract final class AppRoutes {
     '/profile',
     '/addresses',
     '/checkout',
+    '/orders',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { ComingSoon } from "@/components/shared/states";
 import { DashboardGreeting } from "@/features/dashboard/dashboard-greeting";
+import { PendingReceiptsAlert } from "@/features/orders/components/pending-receipts-alert";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("dashboard");
@@ -15,6 +16,7 @@ export default async function DashboardPage() {
   return (
     <>
       <DashboardGreeting />
+      <PendingReceiptsAlert />
       <ComingSoon title={t("title")} description={t("dashboard")} />
     </>
   );

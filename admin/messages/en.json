@@ -44,7 +44,9 @@
     "hex": "Expected format: #RRGGBB.",
     "catalogImageTooLarge": "The image must not exceed 5 MB.",
     "imageRequired": "An image is required.",
-    "days": "Expected format: “2-4” or “3” (business days)."
+    "days": "Expected format: “2-4” or “3” (business days).",
+    "hours": "Number of hours between 1 and 720.",
+    "paymentMethodRequired": "At least one payment method must stay enabled."
   },
   "nav": {
     "main": "Main navigation",
@@ -211,6 +213,33 @@
         "connectedSince": "connected on {date} by {user}",
         "lastError": "Last error: {error}"
       }
+    },
+    "payment": {
+      "loadError": "Unable to load payment settings.",
+      "saved": "Payment settings saved.",
+      "methods": "Accepted payment methods",
+      "cod": "Cash on delivery (COD)",
+      "codDescription": "The customer pays in cash upon receiving the package.",
+      "bankTransfer": "Payment by bank receipt (transfer)",
+      "bankTransferDescription": "The customer sends a transfer receipt for manual validation.",
+      "bankDetails": "Bank details (displayed to the customer)",
+      "bankName": "Bank",
+      "bankNamePlaceholder": "CPA — Crédit Populaire d'Algérie",
+      "ccpAccount": "CCP account",
+      "rib": "IBAN / account number",
+      "accountHolder": "Account holder",
+      "validationHours": "Receipt validation time (hours)",
+      "validationHoursHint": "Shown to the customer; past this delay, administrators are alerted.",
+      "preview": "About client – payment",
+      "previewBank": "Bank",
+      "previewCcp": "CCP account",
+      "previewRib": "RIB",
+      "previewHolder": "Holder",
+      "previewValidation": "Validation within {hours} h",
+      "activeModes": "Active modes",
+      "noActiveMode": "No active payment method.",
+      "lastUpdateBy": "Last update: {date} by {user}",
+      "lastUpdate": "Last update: {date}"
     }
   },
   "profile": {
@@ -579,5 +608,185 @@
       "empty": "No promo strips.",
       "searchPlaceholder": "Search a strip"
     }
+  },
+  "orders": {
+    "status": {
+      "received": "To be confirmed",
+      "confirmed": "Confirmed",
+      "preparing": "Preparing",
+      "shipped": "Shipped",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Canceled"
+    },
+    "paymentStatus": {
+      "pending": "Pending",
+      "receipt_submitted": "Receipt to review",
+      "approved": "Receipt approved",
+      "rejected": "Receipt rejected",
+      "paid": "Paid"
+    },
+    "paymentMethod": {
+      "cod": "On delivery",
+      "bank_transfer": "Bank receipt"
+    },
+    "filters": {
+      "title": "Filter orders",
+      "wilaya": "Wilaya",
+      "payment": "Payment",
+      "from": "From",
+      "to": "To"
+    },
+    "list": {
+      "columns": {
+        "number": "Order ID",
+        "client": "Client",
+        "wilaya": "Wilaya",
+        "date": "Date",
+        "payment": "Payment",
+        "status": "Status",
+        "total": "Total",
+        "open": "Open"
+      },
+      "searchPlaceholder": "Order ID, client, phone…",
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "totalDesc": "Total (high to low)",
+        "totalAsc": "Total (low to high)",
+        "client": "Client (A→Z)",
+        "wilaya": "Wilaya"
+      },
+      "tabsLabel": "Order status",
+      "tabs": {
+        "all": "All",
+        "to_confirm": "To be confirmed",
+        "confirmed": "Confirmed",
+        "delivered": "Delivered",
+        "cancelled": "Canceled"
+      },
+      "selected": "{count, plural, one {# order selected} other {# orders selected}}",
+      "empty": "No orders"
+    },
+    "detail": {
+      "title": "Order details",
+      "loadError": "Unable to load the order.",
+      "breadcrumb": "Breadcrumb",
+      "exportReceipt": "Export receipt",
+      "customer": "Client information",
+      "clientName": "Client name",
+      "phone": "Phone number",
+      "wilaya": "Wilaya",
+      "payment": "Payment",
+      "history": "Client history: {orders} order(s), {delivered} delivered, {cancelled} canceled",
+      "details": "Order details",
+      "number": "No.",
+      "date": "Date",
+      "address": "Address",
+      "deliveryService": "Delivery service",
+      "deliveryMode": "Delivery mode",
+      "modeStopdesk": "Stop-desk",
+      "modeHome": "Home",
+      "tracking": "Tracking number",
+      "notes": "Client note",
+      "subtotal": "Subtotal",
+      "shippingFee": "Shipping",
+      "discount": "Discount",
+      "total": "Total",
+      "product": "Product",
+      "unitPrice": "Unit price",
+      "qty": "Qty",
+      "lineTotal": "Total price",
+      "backorder": "Backorder",
+      "actionError": "The action failed. Please retry.",
+      "statusTitle": "Status",
+      "cancelledByCustomer": "Canceled by the client",
+      "cancelledByAdmin": "Canceled by the team",
+      "paymentBlocked": "The payment receipt must be approved before preparation.",
+      "goToValidations": "Go to validations",
+      "noAction": "No action available for this status.",
+      "confirm": "Confirm the order",
+      "confirmed": "Order confirmed.",
+      "statusUpdated": "Status updated.",
+      "toPreparing": "Start preparation",
+      "toOutForDelivery": "Mark as out for delivery",
+      "toDelivered": "Mark as delivered",
+      "ship": "Ship via Yalidine",
+      "cancel": "Cancel the order",
+      "cancelTitle": "Cancel order {number}?",
+      "cancelDescription": "Item stock is restored. The reason is kept in the history.",
+      "cancelReason": "Cancellation reason",
+      "cancelConfirm": "Cancel the order",
+      "cancelled": "Order canceled.",
+      "shipped": "Order shipped.",
+      "shipTitle": "Ship the order",
+      "shipDescription": "Leave empty to create the parcel through the Yalidine API, or enter the tracking number of an existing parcel.",
+      "trackingLabel": "Tracking number (optional)",
+      "trackingHint": "e.g. YAL-2024-88412",
+      "shipConfirm": "Ship",
+      "paymentTitle": "Payment by receipt",
+      "receiptSubmitted": "Receipt sent on {date}",
+      "rejectionReason": "Rejection reason: {reason}",
+      "seeReceipt": "See receipt",
+      "noReceipt": "The client has not sent a receipt yet.",
+      "progress": "Progress"
+    },
+    "timeline": {
+      "received": "Order received",
+      "confirmed": "Confirmed by phone",
+      "preparing": "Preparing",
+      "shipped": "Shipped via Yalidine",
+      "out_for_delivery": "Out for delivery",
+      "delivered": "Delivered",
+      "cancelled": "Canceled",
+      "pending": "Pending"
+    }
+  },
+  "validations": {
+    "status": {
+      "pending": "To be confirmed",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "viewer": {
+      "title": "Receipt for order #{number}",
+      "description": "Check the amount, date and beneficiary of the transfer.",
+      "alt": "Payment receipt for order {number}",
+      "open": "Open in a new tab"
+    },
+    "columns": {
+      "number": "Order ID",
+      "client": "Client",
+      "wilaya": "Wilaya",
+      "date": "Date",
+      "total": "Total",
+      "receipt": "Receipt",
+      "action": "Action"
+    },
+    "seeReceipt": "See receipt",
+    "searchPlaceholder": "Order ID, client, phone…",
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "totalDesc": "Total (high to low)",
+      "totalAsc": "Total (low to high)"
+    },
+    "tabsLabel": "Receipt status",
+    "tabs": {
+      "all": "All",
+      "to_confirm": "To be confirmed",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "empty": "No receipts",
+    "approved": "Receipt for order {number} approved.",
+    "rejected": "Receipt for order {number} rejected.",
+    "actionError": "The action failed. Please retry.",
+    "reasonRequired": "The rejection reason is required.",
+    "reasonPlaceholder": "Reason of rejection",
+    "confirmReject": "Confirm",
+    "reject": "Reject",
+    "approve": "Approve",
+    "pendingAlert": "{count, plural, one {# receipt pending validation} other {# receipts pending validation}}"
   }
 }

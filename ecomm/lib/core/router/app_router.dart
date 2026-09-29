@@ -28,6 +28,12 @@ import '../../features/catalog/presentation/screens/results_screen.dart';
 import '../../features/catalog/presentation/widgets/catalog_product_card.dart';
 import '../../features/cart/presentation/providers/cart_provider.dart';
 import '../../features/catalog/presentation/screens/search_screen.dart';
+import '../../features/checkout/domain/checkout_entities.dart';
+import '../../features/checkout/presentation/providers/checkout_providers.dart';
+import '../../features/checkout/presentation/screens/checkout_summary_screen.dart';
+import '../../features/checkout/presentation/screens/order_placed_screen.dart';
+import '../../features/checkout/presentation/screens/receipt_upload_screen.dart';
+import '../../features/checkout/presentation/widgets/payment_methods_section.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
@@ -189,9 +195,51 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           subtotal: double.tryParse(
             state.uri.queryParameters['subtotal'] ?? '',
           ),
-          // Récapitulatif et paiement : Module 7.
-          onContinue: () => showAppSnackBar(context, comingSoonSummary),
+          paymentSection: const PaymentMethodsSection(),
+          onContinue: () => context.pushNamed(AppRoutes.checkoutSummary),
         ),
+      ),
+      GoRoute(
+        name: AppRoutes.checkoutSummary,
+        path: AppRoutes.path(AppRoutes.checkoutSummary),
+        builder: (context, state) => const _CheckoutSummaryStep(),
+      ),
+      GoRoute(
+        name: AppRoutes.checkoutNewAddress,
+        path: AppRoutes.path(AppRoutes.checkoutNewAddress),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => AddressFormScreen(
+            onSaved: (address) {
+              ref
+                  .read(deliverySelectionProvider.notifier)
+                  .selectAddress(address.id);
+              context.pop();
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.checkoutPlaced,
+        path: AppRoutes.path(AppRoutes.checkoutPlaced),
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return OrderPlacedScreen(
+            orderId: id,
+            onUploadReceipt: () => context.pushNamed(
+              AppRoutes.orderReceipt,
+              pathParameters: {'id': id},
+            ),
+            // Écran de suivi : Module 8.
+            onTrackOrder: () => showAppSnackBar(context, comingSoonTracking),
+            onContinueShopping: () => context.goNamed(AppRoutes.home),
+          );
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.orderReceipt,
+        path: AppRoutes.path(AppRoutes.orderReceipt),
+        builder: (context, state) =>
+            ReceiptUploadScreen(orderId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => Consumer(
@@ -288,10 +336,11 @@ class _CartTab extends StatelessWidget {
   );
 }
 
-/// Message affiché à la fin de l'étape livraison tant que le Module 7
-/// (récapitulatif, paiement) n'est pas livré.
-const comingSoonSummary =
-    'Le récapitulatif et le paiement de la commande arrivent bientôt.';
+/// Message du bouton « Suivre ma commande » tant que le suivi (Module 8)
+/// n'est pas livré.
+const comingSoonTracking =
+    'Le suivi détaillé de la commande arrive bientôt. Nous vous appellerons '
+    'pour la confirmer.';
 
 /// « Commander » : étape livraison si le client a déjà une adresse, sinon
 /// saisie de l'adresse (Figma 28).
@@ -309,6 +358,7 @@ Future<void> _startCheckout(
   }
   if (!context.mounted) return;
   ref.read(deliverySelectionProvider.notifier).reset();
+  ref.read(checkoutProvider.notifier).reset();
   context.pushNamed(
     addresses.isEmpty ? AppRoutes.checkoutAddress : AppRoutes.checkoutDelivery,
     queryParameters: query,
@@ -332,6 +382,64 @@ class _CheckoutAddressStep extends ConsumerWidget {
       );
     },
   );
+}
+
+/// Étape 3 : récapitulatif. La livraison choisie (feature `addresses`) est
+/// transmise à la feature `checkout` sous forme de [CheckoutRequest].
+class _CheckoutSummaryStep extends ConsumerWidget {
+  const _CheckoutSummaryStep();
+
+  Future<void> _changeAddress(
+    BuildContext context,
+    WidgetRef ref,
+    String? current,
+  ) async {
+    final picked = await context.pushNamed<Address>(
+      AppRoutes.addresses,
+      queryParameters: AppRoutes.query({'select': '1', 'selected': current}),
+    );
+    if (picked != null) {
+      ref.read(deliverySelectionProvider.notifier).selectAddress(picked.id);
+    }
+  }
+
+  void _placed(BuildContext context, WidgetRef ref, PlacedOrder order) {
+    // Les lignes commandées ont quitté le panier côté serveur.
+    ref.read(cartProvider.notifier).refresh();
+    ref.read(deliverySelectionProvider.notifier).reset();
+    ref.read(checkoutProvider.notifier).reset();
+    context.goNamed(AppRoutes.checkoutPlaced, pathParameters: {'id': order.id});
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selection = ref.watch(deliverySelectionProvider);
+    final addressId =
+        selection.addressId ?? ref.watch(defaultAddressProvider)?.id;
+    if (addressId == null) {
+      return AddressFormScreen(
+        forCheckout: true,
+        onSaved: (address) => ref
+            .read(deliverySelectionProvider.notifier)
+            .selectAddress(address.id),
+      );
+    }
+    return CheckoutSummaryScreen(
+      request: CheckoutRequest(
+        addressId: addressId,
+        mode: selection.mode,
+        stopdeskId: selection.stopdeskId,
+        stopdeskName: selection.stopdeskName,
+      ),
+      onChangeAddress: () => _changeAddress(context, ref, addressId),
+      onAddAddress: () => context.pushNamed(AppRoutes.checkoutNewAddress),
+      onEditItems: () => context.goNamed(AppRoutes.cart),
+      onChangePayment: () => context.canPop()
+          ? context.pop()
+          : context.pushNamed(AppRoutes.checkoutDelivery),
+      onPlaced: (order) => _placed(context, ref, order),
+    );
+  }
 }
 
 class _ProfileTab extends StatelessWidget {

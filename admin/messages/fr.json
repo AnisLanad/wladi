@@ -44,7 +44,9 @@
     "hex": "Format attendu : #RRGGBB.",
     "catalogImageTooLarge": "L'image ne doit pas dépasser 5 Mo.",
     "imageRequired": "Une image est obligatoire.",
-    "days": "Format attendu : « 2-4 » ou « 3 » (jours ouvrés)."
+    "days": "Format attendu : « 2-4 » ou « 3 » (jours ouvrés).",
+    "hours": "Nombre d'heures entre 1 et 720.",
+    "paymentMethodRequired": "Au moins un moyen de paiement doit rester actif."
   },
   "nav": {
     "main": "Navigation principale",
@@ -211,6 +213,33 @@
         "connectedSince": "connecté le {date} par {user}",
         "lastError": "Dernière erreur : {error}"
       }
+    },
+    "payment": {
+      "loadError": "Impossible de charger les paramètres de paiement.",
+      "saved": "Paramètres de paiement enregistrés.",
+      "methods": "Moyens de paiement acceptés",
+      "cod": "Paiement à la livraison",
+      "codDescription": "Le client paie en espèces à la réception du colis.",
+      "bankTransfer": "Paiement par reçu (virement / CCP)",
+      "bankTransferDescription": "Le client envoie un reçu de virement validé manuellement.",
+      "bankDetails": "Coordonnées bancaires (affichées au client)",
+      "bankName": "Banque",
+      "bankNamePlaceholder": "CPA — Crédit Populaire d'Algérie",
+      "ccpAccount": "Compte CCP",
+      "rib": "RIB / numéro de compte",
+      "accountHolder": "Titulaire",
+      "validationHours": "Délai de validation des reçus (heures)",
+      "validationHoursHint": "Affiché au client ; au-delà, une alerte est envoyée aux administrateurs.",
+      "preview": "Aperçu client — paiement",
+      "previewBank": "Banque",
+      "previewCcp": "Compte CCP",
+      "previewRib": "RIB",
+      "previewHolder": "Titulaire",
+      "previewValidation": "Validation sous {hours} h",
+      "activeModes": "Modes actifs",
+      "noActiveMode": "Aucun moyen de paiement actif.",
+      "lastUpdateBy": "Dernière mise à jour : {date} par {user}",
+      "lastUpdate": "Dernière mise à jour : {date}"
     }
   },
   "profile": {
@@ -579,5 +608,185 @@
       "empty": "Aucun bandeau promo.",
       "searchPlaceholder": "Rechercher un bandeau"
     }
+  },
+  "orders": {
+    "status": {
+      "received": "Reçue",
+      "confirmed": "Confirmée",
+      "preparing": "En préparation",
+      "shipped": "Expédiée",
+      "out_for_delivery": "En cours de livraison",
+      "delivered": "Livrée",
+      "cancelled": "Annulée"
+    },
+    "paymentStatus": {
+      "pending": "En attente",
+      "receipt_submitted": "Reçu à valider",
+      "approved": "Reçu approuvé",
+      "rejected": "Reçu rejeté",
+      "paid": "Payée"
+    },
+    "paymentMethod": {
+      "cod": "À la livraison",
+      "bank_transfer": "Reçu bancaire"
+    },
+    "filters": {
+      "title": "Filtrer les commandes",
+      "wilaya": "Wilaya",
+      "payment": "Paiement",
+      "from": "Du",
+      "to": "Au"
+    },
+    "list": {
+      "columns": {
+        "number": "N° commande",
+        "client": "Client",
+        "wilaya": "Wilaya",
+        "date": "Date",
+        "payment": "Paiement",
+        "status": "Statut",
+        "total": "Total",
+        "open": "Ouvrir"
+      },
+      "searchPlaceholder": "N° de commande, client, téléphone…",
+      "sort": {
+        "newest": "Plus récentes",
+        "oldest": "Plus anciennes",
+        "totalDesc": "Total décroissant",
+        "totalAsc": "Total croissant",
+        "client": "Client (A→Z)",
+        "wilaya": "Wilaya"
+      },
+      "tabsLabel": "Statut des commandes",
+      "tabs": {
+        "all": "Toutes",
+        "to_confirm": "À confirmer",
+        "confirmed": "Confirmées",
+        "delivered": "Livrées",
+        "cancelled": "Annulées"
+      },
+      "selected": "{count, plural, one {# commande sélectionnée} other {# commandes sélectionnées}}",
+      "empty": "Aucune commande"
+    },
+    "detail": {
+      "title": "Détail de la commande",
+      "loadError": "Impossible de charger la commande.",
+      "breadcrumb": "Fil d'Ariane",
+      "exportReceipt": "Exporter le bon",
+      "customer": "Informations client",
+      "clientName": "Nom du client",
+      "phone": "Téléphone",
+      "wilaya": "Wilaya",
+      "payment": "Paiement",
+      "history": "Historique client : {orders} commande(s), {delivered} livrée(s), {cancelled} annulée(s)",
+      "details": "Détails commande",
+      "number": "N°",
+      "date": "Date",
+      "address": "Adresse",
+      "deliveryService": "Transporteur",
+      "deliveryMode": "Mode de livraison",
+      "modeStopdesk": "Stop-desk",
+      "modeHome": "Domicile",
+      "tracking": "N° de suivi",
+      "notes": "Note du client",
+      "subtotal": "Sous-total",
+      "shippingFee": "Livraison",
+      "discount": "Remise",
+      "total": "Total",
+      "product": "Produit",
+      "unitPrice": "Prix unitaire",
+      "qty": "Qté",
+      "lineTotal": "Total",
+      "backorder": "Précommande",
+      "actionError": "L'action a échoué. Réessayez.",
+      "statusTitle": "Statut",
+      "cancelledByCustomer": "Annulée par le client",
+      "cancelledByAdmin": "Annulée par l'équipe",
+      "paymentBlocked": "Le reçu de paiement doit être approuvé avant la préparation.",
+      "goToValidations": "Voir les validations",
+      "noAction": "Aucune action disponible pour ce statut.",
+      "confirm": "Confirmer la commande",
+      "confirmed": "Commande confirmée.",
+      "statusUpdated": "Statut mis à jour.",
+      "toPreparing": "Passer en préparation",
+      "toOutForDelivery": "Marquer en cours de livraison",
+      "toDelivered": "Marquer comme livrée",
+      "ship": "Expédier via Yalidine",
+      "cancel": "Annuler la commande",
+      "cancelTitle": "Annuler la commande {number} ?",
+      "cancelDescription": "Le stock des articles est restitué. Le motif est conservé dans l'historique.",
+      "cancelReason": "Motif de l'annulation",
+      "cancelConfirm": "Annuler la commande",
+      "cancelled": "Commande annulée.",
+      "shipped": "Commande expédiée.",
+      "shipTitle": "Expédier la commande",
+      "shipDescription": "Laissez le champ vide pour créer le colis via l'API Yalidine, ou saisissez le numéro de suivi d'un colis déjà créé.",
+      "trackingLabel": "Numéro de suivi (facultatif)",
+      "trackingHint": "Ex. YAL-2024-88412",
+      "shipConfirm": "Expédier",
+      "paymentTitle": "Paiement par reçu",
+      "receiptSubmitted": "Reçu envoyé le {date}",
+      "rejectionReason": "Motif du rejet : {reason}",
+      "seeReceipt": "Voir le reçu",
+      "noReceipt": "Le client n'a pas encore envoyé de reçu.",
+      "progress": "Progression"
+    },
+    "timeline": {
+      "received": "Commande reçue",
+      "confirmed": "Confirmée par téléphone",
+      "preparing": "En préparation",
+      "shipped": "Expédiée via Yalidine",
+      "out_for_delivery": "En cours de livraison",
+      "delivered": "Livrée",
+      "cancelled": "Annulée",
+      "pending": "En attente"
+    }
+  },
+  "validations": {
+    "status": {
+      "pending": "À valider",
+      "approved": "Approuvé",
+      "rejected": "Rejeté"
+    },
+    "viewer": {
+      "title": "Reçu de la commande #{number}",
+      "description": "Vérifiez le montant, la date et le bénéficiaire du virement.",
+      "alt": "Reçu de paiement de la commande {number}",
+      "open": "Ouvrir dans un onglet"
+    },
+    "columns": {
+      "number": "N° commande",
+      "client": "Client",
+      "wilaya": "Wilaya",
+      "date": "Date",
+      "total": "Total",
+      "receipt": "Reçu",
+      "action": "Action"
+    },
+    "seeReceipt": "Voir le reçu",
+    "searchPlaceholder": "N° de commande, client, téléphone…",
+    "sort": {
+      "newest": "Plus récents",
+      "oldest": "Plus anciens",
+      "totalDesc": "Total décroissant",
+      "totalAsc": "Total croissant"
+    },
+    "tabsLabel": "Statut des reçus",
+    "tabs": {
+      "all": "Tous",
+      "to_confirm": "À valider",
+      "confirmed": "Approuvés",
+      "rejected": "Rejetés"
+    },
+    "empty": "Aucun reçu",
+    "approved": "Reçu de la commande {number} approuvé.",
+    "rejected": "Reçu de la commande {number} rejeté.",
+    "actionError": "L'action a échoué. Réessayez.",
+    "reasonRequired": "Le motif du rejet est obligatoire.",
+    "reasonPlaceholder": "Motif du rejet",
+    "confirmReject": "Confirmer",
+    "reject": "Rejeter",
+    "approve": "Approuver",
+    "pendingAlert": "{count, plural, one {# reçu en attente de validation} other {# reçus en attente de validation}}"
   }
 }

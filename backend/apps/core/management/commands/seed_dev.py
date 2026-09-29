@@ -76,6 +76,18 @@ class Command(BaseCommand):
             store.save()
         self.stdout.write("  - parametres boutique : ok")
 
+        from apps.orders.models import PaymentSettings
+
+        payment = PaymentSettings.load()
+        if not payment.bank_name:
+            # Exemple des maquettes (Figma 29 / Settings > Payment), modifiable dans l'admin.
+            payment.bank_name = "CPA — Crédit Populaire d'Algérie"
+            payment.ccp_account = "0012345678 — Clé 67"
+            payment.rib = "002 00012 345678901 23"
+            payment.account_holder = "SARL Lajouzi"
+            payment.save()
+        self.stdout.write("  - parametres de paiement : ok")
+
         if not AdminNotification.objects.filter(recipient=admin).exists():
             Kind = AdminNotification.Kind
             AdminNotification.objects.bulk_create(

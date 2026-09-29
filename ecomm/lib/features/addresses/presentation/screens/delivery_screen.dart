@@ -24,13 +24,20 @@ import '../widgets/search_select_sheet.dart';
 
 /// Étape « Delivery & Payement » (Figma 29), partie livraison : adresse,
 /// mode (domicile / stop-desk Yalidine) avec tarif et délai de la wilaya,
-/// choix du bureau. Les moyens de paiement sont ajoutés au Module 7.
+/// choix du bureau. La section « Payment methods » (Module 7, feature
+/// `checkout`) est injectée par le routeur via [paymentSection].
 class DeliveryScreen extends ConsumerWidget {
-  const DeliveryScreen({super.key, this.subtotal, this.onContinue});
+  const DeliveryScreen({
+    super.key,
+    this.subtotal,
+    this.onContinue,
+    this.paymentSection,
+  });
 
   /// Sous-total des articles cochés (livraison offerte au-delà du seuil).
   final double? subtotal;
   final VoidCallback? onContinue;
+  final Widget? paymentSection;
 
   static const trackingNote =
       'Livraison estimée basée sur la wilaya de destination. '
@@ -86,6 +93,7 @@ class DeliveryScreen extends ConsumerWidget {
             address: address,
             subtotal: subtotal,
             onContinue: onContinue,
+            paymentSection: paymentSection,
           );
         },
       ),
@@ -98,11 +106,13 @@ class _DeliveryContent extends ConsumerWidget {
     required this.address,
     required this.subtotal,
     required this.onContinue,
+    this.paymentSection,
   });
 
   final Address address;
   final double? subtotal;
   final VoidCallback? onContinue;
+  final Widget? paymentSection;
 
   Future<void> _changeAddress(BuildContext context, WidgetRef ref) async {
     final picked = await context.pushNamed<Address>(
@@ -194,6 +204,10 @@ class _DeliveryContent extends ConsumerWidget {
               ],
               const SizedBox(height: 12),
               const _InfoBox(DeliveryScreen.trackingNote),
+              if (paymentSection != null) ...[
+                const Divider(height: 24),
+                paymentSection!,
+              ],
             ],
           ),
         ),

@@ -69,3 +69,29 @@ export const yalidineCredentialsSchema = z.object({
 });
 
 export type YalidineCredentialsValues = z.infer<typeof yalidineCredentialsSchema>;
+
+export const paymentSettingsSchema = z
+  .object({
+    cod_enabled: z.boolean(),
+    bank_transfer_enabled: z.boolean(),
+    bank_name: z.string().trim().max(120, "tooLong"),
+    ccp_account: z.string().trim().max(60, "tooLong"),
+    rib: z.string().trim().max(60, "tooLong"),
+    account_holder: z.string().trim().max(120, "tooLong"),
+    // Saisi comme texte (champ de formulaire), envoyé comme entier (1 à 720 h).
+    receipt_validation_hours: z
+      .string()
+      .trim()
+      .refine(
+        (value) => /^\d{1,3}$/.test(value) && Number(value) >= 1 && Number(value) <= 720,
+        "hours",
+      )
+      .transform(Number),
+  })
+  .refine((values) => values.cod_enabled || values.bank_transfer_enabled, {
+    message: "paymentMethodRequired",
+    path: ["cod_enabled"],
+  });
+
+export type PaymentSettingsInput = z.input<typeof paymentSettingsSchema>;
+export type PaymentSettingsValues = z.output<typeof paymentSettingsSchema>;

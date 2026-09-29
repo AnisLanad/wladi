@@ -187,6 +187,10 @@
   --color-button-tertiary-bg-hover: var(--lj-blue-50);
   --color-button-danger-border: var(--lj-red-400);
   --color-button-danger-text: var(--lj-red-500);
+  /* Bouton « Approve » des validations (Figma Validations). */
+  --color-button-success-bg: var(--lj-green-600);
+  --color-button-success-bg-hover: var(--lj-green-700);
+  --color-button-success-text: var(--lj-grey-0);
 
   --color-input-bg: var(--lj-grey-0);
   --color-input-bg-disabled: var(--lj-grey-100);

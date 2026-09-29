@@ -24,6 +24,21 @@ class ApiClient {
   Future<T> post<T>(String path, {Object? data, Map<String, dynamic>? query}) =>
       _send(() => dio.post<T>(path, data: data, queryParameters: query));
 
+  /// Envoi multipart d'un fichier (reçu de paiement...) sous le champ [field].
+  Future<T> upload<T>(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) => _send(
+    () => dio.post<T>(
+      path,
+      data: FormData.fromMap({
+        field: MultipartFile.fromBytes(bytes, filename: filename),
+      }),
+    ),
+  );
+
   Future<T> put<T>(String path, {Object? data}) =>
       _send(() => dio.put<T>(path, data: data));
 
