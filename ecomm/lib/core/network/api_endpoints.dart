@@ -25,6 +25,14 @@ abstract final class ApiEndpoints {
   static String product(String slug) =>
       '/api/products/${Uri.encodeComponent(slug)}';
 
+  // favoris (Module 4) — nécessitent une session
+  static const favorites = '/api/favorites';
+  static const favoriteIds = '/api/favorites/ids';
+  static const favoritesMerge = '/api/favorites/merge';
+
+  static String favorite(String productId) =>
+      '/api/favorites/${Uri.encodeComponent(productId)}';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

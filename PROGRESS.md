@@ -24,7 +24,7 @@
 | 1 | Authentification & Compte | 0 | ✅ |
 | 2 | Socle Admin (Next.js, desktop) | 1 | ✅ |
 | 3 | Catalogue (catégories, produits, recherche) + admin catalogue | 2 | ✅ |
-| 4 | Favoris | 1, 3 | ⬜ |
+| 4 | Favoris | 1, 3 | ✅ |
 | 5 | Panier | 1, 3 | ⬜ |
 | 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ⬜ |
 | 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ⬜ |
@@ -220,24 +220,35 @@
 ---
 
 ## Module 4 — Favoris
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 278 ✔ dont 36 favoris, mobile 379 ✔ dont 53 favoris, admin vitest 214 ✔ — aucun écran admin dans ce module)
 
 ### Back-end
-- [ ] Modèle `Favorite` (user, product, created_at ; unique user+product)
-- [ ] `GET /api/favorites` (produits paginés), `POST /api/favorites/<product_id>`, `DELETE /api/favorites/<product_id>` (idempotents)
-- [ ] `GET /api/products` : champ `is_favorite` quand l'utilisateur est connecté
+- [x] Modèle `Favorite` (user, product, created_at ; unique user+product)
+- [x] `GET /api/favorites` (produits paginés), `POST /api/favorites/<product_id>`, `DELETE /api/favorites/<product_id>` (idempotents)
+- [x] `GET /api/products` : champ `is_favorite` quand l'utilisateur est connecté (aussi sur `/api/home`, `/api/search`, `/api/products/<slug>` et les produits similaires)
+- [x] `POST /api/favorites/merge` (`{product_ids: [...]}`) : fusion des favoris accumulés en mode invité à la connexion
+- [x] Filtre `GET /api/products?ids=<uuid,uuid>` : affichage des favoris locaux d'un invité
 
 ### Front-end (mobile)
-- [ ] Feature `favorites` : repository, `FavoritesNotifier` (set d'ids en mémoire + sync serveur, mise à jour optimiste + rollback)
-- [ ] Écran Favoris (grille, swipe/suppression, état vide « Aucun favori »)
-- [ ] Bouton cœur réutilisable sur `ProductCard` et détail produit (animation)
-- [ ] Invité : favoris en local (`shared_preferences`) puis fusion avec le compte à la connexion
+- [x] Feature `favorites` : repository (compte / invité), `FavoritesNotifier` (set d'ids en mémoire + sync serveur, mise à jour optimiste + rollback)
+- [x] Écran Favoris (Figma 26 `15:23762`) : retour + titre centré, grille 2 colonnes, scroll infini, pull-to-refresh, squelettes, erreur avec retry, état vide « Aucun favori »
+- [x] Bouton cœur sur `ProductCard` (catalogue, accueil, recherche, favoris) et sur le détail produit
+- [x] Invité : favoris en local (`shared_preferences`) puis fusion avec le compte à la connexion (`POST /api/favorites/merge`) + bandeau d'incitation à la connexion
 
 ### Admin (Next.js)
-- Aucun écran. (Optionnel : compteur « favoris » par produit dans la liste catalogue.)
+- Aucun écran. (Optionnel : compteur « favoris » par produit dans la liste catalogue — **non fait**, reporté au Module 13 si besoin.)
 
 ### Notes / contraintes du cdc
-- `À COMPLÉTER`.
+- Choix faits (2026-09-29, session autonome) :
+  - Favoris limités aux produits **publiés** : un produit dépublié / archivé disparaît de la liste sans erreur, et `POST /api/favorites/<id>` sur un produit non publié répond 404.
+  - `POST` / `DELETE` idempotents : 201 à la création, 200 si déjà en favori, 204 systématique au retrait (le mobile met à jour de façon optimiste et peut rejouer un appel).
+  - Deux endpoints ajoutés au plan initial : `GET /api/favorites/ids` (état local du mobile, sans pagination) et `POST /api/favorites/merge` (fusion des favoris invité, max 200 ids, ids inconnus ignorés).
+  - Filtre `GET /api/products?ids=` ajouté au catalogue pour afficher les favoris locaux d'un invité ; les identifiants invalides sont ignorés (liste vide plutôt que 400).
+  - Le cœur suit `favoriteIdsProvider` dès qu'il est chargé, sinon le champ `is_favorite` renvoyé par l'API (évite un cœur vide au premier rendu).
+  - **Exception d'architecture assumée** : `catalog/presentation` importe `favorites/presentation/{providers,favorite_actions}` et `favorites/data` importe `auth/presentation/providers` (statut de session). Aucun widget n'est partagé entre features ; seul l'état applicatif l'est. À revoir si un jour les providers de session sont remontés dans `core/`.
+  - L'écran Favoris reste **hors** de la bottom nav (route plein écran `/favorites` ouverte depuis le cœur de l'en-tête), alors que la maquette Figma 26 affiche la barre de navigation. Choix hérité du Module 3 ; à trancher avec le designer.
+- Relevé Figma HD fait sur l'écran 26 (`15:23762`) : cartes 205 px, grille 2 colonnes, gap 6 px, titre « Favourites » centré (Headline H2 regular 24), chevron retour à gauche. Pas de swipe-to-delete dans la maquette : le retrait se fait par le cœur (la tâche « swipe/suppression » du plan a donc été implémentée via le cœur uniquement).
+- Corrections de la session de clôture (2026-09-29) : `FavoritesLocalStorage.read()` renvoyait une liste `const` → plantage au premier ajout d'un invité (corrigé, test de régression) ; la grille Favoris est rechargée après la fusion invité → compte ; `?ids=` vide accepté (`allow_blank`) et renvoie une liste vide.
 
 ---
 

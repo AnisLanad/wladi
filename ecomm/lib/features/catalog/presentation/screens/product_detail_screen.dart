@@ -18,6 +18,8 @@ import '../../../../shared/widgets/quantity_stepper.dart';
 import '../../../../shared/widgets/rating_stars.dart';
 import '../../../../shared/widgets/selectable_chip.dart';
 import '../../../../shared/widgets/skeleton.dart';
+import '../../../favorites/presentation/favorite_actions.dart';
+import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../domain/catalog_entities.dart';
 import '../../domain/product_query.dart';
 import '../catalog_navigation.dart';
@@ -80,6 +82,10 @@ class _ProductDetailView extends ConsumerWidget {
     final selection = ref.watch(productSelectionProvider(_product.slug));
     final notifier = ref.read(productSelectionProvider(_product.slug).notifier);
     final price = detail.priceFor(size: selection.size, color: selection.color);
+    // Tant que les favoris ne sont pas chargés, on suit la réponse de l'API.
+    final isFavorite =
+        ref.watch(favoriteIdsProvider)?.contains(_product.id) ??
+        _product.isFavorite;
 
     return Scaffold(
       body: CustomScrollView(
@@ -111,16 +117,14 @@ class _ProductDetailView extends ConsumerWidget {
                   bottom: 12,
                   right: 12,
                   child: OverlayIconButton(
-                    icon: _product.isFavorite
-                        ? Icons.favorite
-                        : Icons.favorite_border,
-                    color: _product.isFavorite
+                    icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite
                         ? AppColors.iconError
                         : AppColors.iconPrimary,
-                    tooltip: 'Ajouter aux favoris',
-                    // TODO(Module 4): basculer le favori.
-                    onPressed: () =>
-                        context.showComingSoon(ComingSoon.favorites),
+                    tooltip: isFavorite
+                        ? 'Retirer des favoris'
+                        : 'Ajouter aux favoris',
+                    onPressed: () => toggleFavorite(context, ref, _product.id),
                   ),
                 ),
               ],

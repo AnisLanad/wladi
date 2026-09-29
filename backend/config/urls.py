@@ -17,6 +17,7 @@ urlpatterns = [
     path("api/", include("apps.core.urls")),
     path("api/", include("apps.accounts.urls")),
     path("api/", include("apps.catalog.urls")),
+    path("api/", include("apps.favorites.urls")),
 ]
 
 if settings.DEBUG:

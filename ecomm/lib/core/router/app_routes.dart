@@ -30,9 +30,11 @@ abstract final class AppRoutes {
   /// Plein écran (hors bottom nav), paramètre `:slug`.
   static const productDetail = 'product';
 
-  // Écrans d'attente des modules suivants.
-  static const favorites = 'favorites'; // Module 4
-  static const notifications = 'notifications'; // Module 10
+  /// Favoris (Module 4) — plein écran, accessible depuis l'en-tête.
+  static const favorites = 'favorites';
+
+  /// Écran d'attente du Module 10.
+  static const notifications = 'notifications';
 
   static const paths = <String, String>{
     splash: '/splash',

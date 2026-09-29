@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/product_card.dart';
+import '../../../favorites/presentation/favorite_actions.dart';
+import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../domain/catalog_entities.dart';
 import '../catalog_navigation.dart';
 
-/// [ProductCard] branchée sur un [Product] du catalogue : ouvre le détail.
-/// Favoris (Module 4) et ajout rapide (Module 5) : message « bientôt ».
-class CatalogProductCard extends StatelessWidget {
+/// [ProductCard] branchée sur un [Product] du catalogue : ouvre le détail,
+/// bascule le favori (Module 4). Ajout rapide au panier : message « bientôt »
+/// jusqu'au Module 5.
+class CatalogProductCard extends ConsumerWidget {
   const CatalogProductCard({super.key, required this.product});
 
   final Product product;
 
   @override
-  Widget build(BuildContext context) => ProductCard(
+  Widget build(BuildContext context, WidgetRef ref) => ProductCard(
     name: product.name,
     price: product.price,
     imageUrl: product.thumbnailUrl ?? product.imageUrl,
@@ -22,11 +26,13 @@ class CatalogProductCard extends StatelessWidget {
     soldCount: product.soldCount,
     ratingAvg: product.ratingAvg,
     ratingCount: product.ratingCount,
-    isFavorite: product.isFavorite,
+    // Tant que les favoris ne sont pas chargés, on suit la réponse de l'API.
+    isFavorite:
+        ref.watch(favoriteIdsProvider)?.contains(product.id) ??
+        product.isFavorite,
     isOutOfStock: product.isOutOfStock,
     onTap: () => context.openProduct(product.slug),
-    // TODO(Module 4): basculer le favori.
-    onFavoriteTap: () => context.showComingSoon(ComingSoon.favorites),
+    onFavoriteTap: () => toggleFavorite(context, ref, product.id),
     // TODO(Module 5): ajout rapide au panier.
     onAddTap: () => context.showComingSoon(ComingSoon.cart),
   );

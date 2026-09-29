@@ -158,8 +158,8 @@ class ProductListSerializer(serializers.ModelSerializer):
         return file_url(image.thumbnail or image.image, self.context.get("request"))
 
     def get_is_favorite(self, obj):
-        # Renseigne au Module 4 (Favoris) pour un utilisateur connecte.
-        return False
+        # `favorite_ids` est injecte par les vues (cf. apps.catalog.views.public_context).
+        return obj.id in (self.context.get("favorite_ids") or ())
 
 
 class ProductAttributeSerializer(serializers.ModelSerializer):
@@ -249,6 +249,8 @@ class ProductQuerySerializer(serializers.Serializer):
     SORTS = ("relevance", "newest", "price_asc", "price_desc", "popular", "rating")
 
     q = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    # Liste d'identifiants produits separes par des virgules (favoris invite).
+    ids = serializers.CharField(required=False, allow_blank=True)
     category = serializers.SlugField(required=False)
     brand = serializers.CharField(required=False)
     min_price = serializers.DecimalField(max_digits=12, decimal_places=2, required=False,

@@ -1,4 +1,6 @@
 """Filtrage / tri / recherche des listes produits (publiques et admin)."""
+import uuid
+
 from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db.models import F, Q
 
@@ -37,8 +39,21 @@ def category_ids(slug):
     return services.category_and_descendants(category) if category else []
 
 
+def uuid_list(raw):
+    """Identifiants produits `?ids=` : les valeurs invalides sont ignorees."""
+    values = []
+    for value in (raw or "").split(","):
+        try:
+            values.append(uuid.UUID(value.strip()))
+        except ValueError:
+            continue
+    return values
+
+
 def filter_products(queryset, params):
     """`params` : donnees validees par `ProductQuerySerializer`."""
+    if params.get("ids") is not None:
+        queryset = queryset.filter(pk__in=uuid_list(params["ids"]))
     if params.get("category"):
         queryset = queryset.filter(category_id__in=category_ids(params["category"]))
     if params.get("brand"):

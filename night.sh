@@ -17,7 +17,8 @@ SESSION_TIMEOUT="${NIGHT_TIMEOUT:-18000}"        # durée max d'une session, en 
 MAX_ATTEMPTS="${NIGHT_ATTEMPTS:-2}"              # tentatives par module (hors limite d'usage)
 LIMIT_WAIT="${NIGHT_LIMIT_WAIT:-1800}"           # attente si limite d'usage atteinte (30 min)
 MAX_LIMIT_WAITS="${NIGHT_MAX_LIMIT_WAITS:-16}"   # nombre max d'attentes de ce type (~8 h)
-MODEL="${NIGHT_MODEL:-}"                         # vide = modèle par défaut de Claude Code
+MODEL="${NIGHT_MODEL:-claude-opus-5-5}"          # modèle des sessions principales
+EFFORT="${NIGHT_EFFORT:-medium}"                 # low | medium | high | xhigh | max
 
 mkdir -p "$LOGS"
 
@@ -67,6 +68,7 @@ run_session() {
   prompt=$(sed "s/{{MODULE}}/$m/g" "$PROMPT")
   local args=(-p "$prompt" --permission-mode "$PERMISSION_MODE" --output-format stream-json --verbose)
   [ -n "$MODEL" ] && args+=(--model "$MODEL")
+  [ -n "$EFFORT" ] && args+=(--effort "$EFFORT")
 
   (cd "$ROOT" && claude "${args[@]}") > "$logf" 2>&1 &
   local cpid=$!
@@ -84,7 +86,7 @@ runner() {
   echo $$ > "$PIDFILE"
   trap 'log "Arrêt forcé du runner."; rm -f "$PIDFILE" "$N/claude.pid"; exit 130' TERM INT
   caffeinate -ims -w $$ &   # empêche la veille tant que le runner vit
-  log "===== Démarrage (max $max module(s), permission=$PERMISSION_MODE) ====="
+  log "===== Démarrage (max $max module(s), permission=$PERMISSION_MODE, modèle=$MODEL, effort=$EFFORT) ====="
 
   while :; do
     if [ -f "$N/STOP" ]; then log "Fichier STOP détecté : arrêt propre."; rm -f "$N/STOP"; break; fi
@@ -188,7 +190,7 @@ case "${1:-help}" in
     fi
     ;;
   resume)
-    rm -f "$N/PAUSE"
+    rm -f "$N/PAUSE" "$N/STOP"
     if p=$(running_pid); then kill -CONT -- "-$p" 2>/dev/null; echo "▶ Reprise."; else echo "Runner arrêté : utilise ./night.sh start"; fi
     ;;
   stop)

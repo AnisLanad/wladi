@@ -7,6 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.core.exceptions import ApiError
+from apps.favorites.services import favorite_product_ids
 
 from . import services
 from .filters import filter_products
@@ -31,14 +32,22 @@ def published_products():
     ).prefetch_related("images")
 
 
+def public_context(request):
+    """Contexte des serializers publics : URL absolues + favoris de l'utilisateur."""
+    return {"request": request, "favorite_ids": favorite_product_ids(request.user)}
+
+
 def active_promo_strip():
     return PromoStrip.objects.filter(is_active=True).first()
 
 
 class PublicMixin:
-    # Pas d'auth requise ; un Bearer valide identifie l'utilisateur (favoris, Module 4).
+    # Pas d'auth requise ; un Bearer valide identifie l'utilisateur (`is_favorite`).
     permission_classes = (AllowAny,)
     filter_backends = ()
+
+    def get_serializer_context(self):
+        return public_context(self.request)
 
 
 class ProductListView(PublicMixin, generics.ListAPIView):
@@ -86,7 +95,9 @@ class ProductDetailView(PublicMixin, APIView):
         product = get_object_or_404(
             published_products().prefetch_related("attributes", "variants"), slug=slug
         )
-        return Response(ProductDetailSerializer(product, context={"request": request}).data)
+        return Response(
+            ProductDetailSerializer(product, context=public_context(request)).data
+        )
 
 
 class CategoryTreeView(PublicMixin, APIView):
@@ -127,7 +138,7 @@ class SearchSuggestionView(PublicMixin, APIView):
         categories = Category.objects.filter(is_active=True, name__icontains=q).select_related(
             "parent"
         )[:5]
-        context = {"request": request}
+        context = public_context(request)
         return Response({
             "products": ProductListSerializer(products, many=True, context=context).data,
             "categories": CategoryRefSerializer(categories, many=True, context=context).data,
@@ -154,7 +165,7 @@ class HomeView(PublicMixin, APIView):
     def get(self, request):
         tab = request.query_params.get("tab", "all")
         payload = services.home_payload(tab)
-        context = {"request": request}
+        context = public_context(request)
 
         def products(items):
             return ProductListSerializer(items, many=True, context=context).data

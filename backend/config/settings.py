@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.backoffice",
     "apps.catalog",
+    "apps.favorites",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
