@@ -10,6 +10,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/content_page_link.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/widgets/app_divider.dart';
@@ -405,21 +406,33 @@ class _ProductDetailView extends ConsumerWidget {
             initiallyExpanded: true,
             child: DetailsTable(rows: rows),
           ),
-        // TODO(Module 9): pages de contenu administrables.
+        // Résumés ; le texte complet est une page de contenu (Module 9).
         DetailAccordion(
           title: 'Retours et remboursements',
-          child: Text(
-            'Vous disposez de 7 jours après réception pour demander un '
-            'retour. Les conditions détaillées seront bientôt disponibles.',
-            style: placeholder,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Vous disposez de 7 jours après réception pour demander un '
+                'retour.',
+                style: placeholder,
+              ),
+              const ContentPageLink(slug: 'return-refund-policy'),
+            ],
           ),
         ),
         DetailAccordion(
           title: 'Sécurité et confidentialité',
-          child: Text(
-            'Vos données personnelles ne servent qu’au traitement de votre '
-            'commande. La politique complète sera bientôt disponible.',
-            style: placeholder,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Vos données personnelles ne servent qu’au traitement de '
+                'votre commande.',
+                style: placeholder,
+              ),
+              const ContentPageLink(slug: 'safety-privacy'),
+            ],
           ),
         ),
         const AppDivider(),

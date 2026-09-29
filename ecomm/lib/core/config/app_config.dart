@@ -25,6 +25,13 @@ abstract final class AppConfig {
     defaultValue: apiBaseUrl,
   );
 
+  /// Version affichée dans les paramètres (`--dart-define=APP_VERSION=...`),
+  /// alignée sur `version:` de `pubspec.yaml`.
+  static const appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
+
   static const connectTimeout = Duration(seconds: 10);
   static const receiveTimeout = Duration(seconds: 20);
 }

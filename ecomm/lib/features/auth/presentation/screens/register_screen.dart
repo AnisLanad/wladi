@@ -6,6 +6,7 @@ import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../shared/widgets/content_page_link.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
 import '../../data/auth_repository_impl.dart';
@@ -252,6 +253,19 @@ class _TermsField extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Wrap(
+            spacing: 16,
+            children: const [
+              ContentPageLink(slug: 'terms', label: 'Lire les CGU'),
+              ContentPageLink(
+                slug: 'privacy-policy',
+                label: 'Politique de confidentialité',
               ),
             ],
           ),

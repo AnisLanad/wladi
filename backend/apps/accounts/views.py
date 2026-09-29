@@ -5,18 +5,25 @@ from rest_framework.decorators import (
     permission_classes,
     throttle_classes,
 )
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import services
 from .throttles import LoginThrottle, OtpThrottle, RegisterThrottle
 from .serializers import (
+    AvatarSerializer,
     CodeSerializer,
+    DeleteAccountSerializer,
     EmailSerializer,
     LoginSerializer,
+    PasswordChangeSerializer,
+    ProfileUpdateSerializer,
     RefreshSerializer,
     RegisterSerializer,
     ResetPasswordSerializer,
+    UserPreferencesSerializer,
     UserSerializer,
 )
 
@@ -115,3 +122,69 @@ def refresh(request):
 @public_endpoint(LoginThrottle)
 def admin_login(request):
     return Response(services.admin_login(request, **_validated(LoginSerializer, request)))
+
+
+# --- Profil client (Module 9) ----------------------------------------------
+
+def _session_id(request):
+    token = getattr(request, "auth", None)
+    return token.get(services.SESSION_CLAIM) if token is not None else None
+
+
+class UserMeView(APIView):
+    """GET / PATCH / DELETE /api/users/me (suppression = anonymisation)."""
+
+    def get(self, request):
+        return Response(UserSerializer(request.user).data)
+
+    def patch(self, request):
+        data = _validated(ProfileUpdateSerializer, request)
+        return Response(UserSerializer(services.update_customer_profile(request.user, data)).data)
+
+    def delete(self, request):
+        data = _validated(DeleteAccountSerializer, request)
+        services.delete_customer_account(request.user, **data)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class UserAvatarView(APIView):
+    """POST (multipart `avatar`) / DELETE /api/users/me/avatar"""
+
+    parser_classes = (MultiPartParser, FormParser)
+
+    def post(self, request):
+        data = _validated(AvatarSerializer, request)
+        user = services.set_customer_avatar(request.user, data["avatar"], request)
+        return Response(UserSerializer(user).data)
+
+    def delete(self, request):
+        return Response(UserSerializer(services.set_customer_avatar(request.user, None)).data)
+
+
+@api_view(["POST"])
+def change_password(request):
+    serializer = PasswordChangeSerializer(data=request.data, context={"user": request.user})
+    serializer.is_valid(raise_exception=True)
+    services.change_customer_password(
+        request.user, **serializer.validated_data, current_session_id=_session_id(request)
+    )
+    return Response({"message": "Mot de passe modifié."})
+
+
+class UserPreferencesView(APIView):
+    """GET / PATCH /api/users/me/preferences"""
+
+    def get(self, request):
+        return Response(UserPreferencesSerializer(services.preferences_for(request.user)).data)
+
+    def patch(self, request):
+        serializer = UserPreferencesSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        prefs = services.update_preferences(request.user, serializer.validated_data)
+        return Response(UserPreferencesSerializer(prefs).data)
+
+
+@api_view(["GET"])
+def summary(request):
+    """Compteurs de l'ecran Profil (Figma 34) : `{ orders, cart, favorites }`."""
+    return Response(services.profile_summary(request.user))

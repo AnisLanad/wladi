@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "apps.shipping",
     "apps.addresses",
     "apps.orders",
+    "apps.content",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -184,6 +185,7 @@ REST_FRAMEWORK = {
         "auth_login": os.getenv("THROTTLE_AUTH_LOGIN", "10/min"),
         "auth_register": os.getenv("THROTTLE_AUTH_REGISTER", "10/hour"),
         "auth_otp": os.getenv("THROTTLE_AUTH_OTP", "10/min"),
+        "support_contact": os.getenv("THROTTLE_SUPPORT_CONTACT", "10/hour"),
     },
 }
 

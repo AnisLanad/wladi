@@ -13,4 +13,9 @@ urlpatterns = [
     path("auth/check-reset-code", views.check_reset_code, name="auth-check-reset-code"),
     path("auth/reset-password", views.reset_password, name="auth-reset-password"),
     path("auth/me", views.me, name="auth-me"),
+    path("users/me", views.UserMeView.as_view(), name="users-me"),
+    path("users/me/avatar", views.UserAvatarView.as_view(), name="users-me-avatar"),
+    path("users/me/change-password", views.change_password, name="users-me-change-password"),
+    path("users/me/preferences", views.UserPreferencesView.as_view(), name="users-me-preferences"),
+    path("users/me/summary", views.summary, name="users-me-summary"),
 ]

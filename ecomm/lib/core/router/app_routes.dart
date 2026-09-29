@@ -63,6 +63,20 @@ abstract final class AppRoutes {
   /// Écran d'attente du Module 10.
   static const notifications = 'notifications';
 
+  /// Onboarding de première ouverture (Module 9) — `?from=` : destination.
+  static const onboarding = 'onboarding';
+
+  /// Profil et paramètres (Module 9) — session requise.
+  static const editProfile = 'edit-profile';
+  static const changePassword = 'change-password';
+  static const settings = 'settings';
+  static const contact = 'contact';
+
+  /// Aide et pages de contenu (CGU, FAQ...) — accessibles en invité ;
+  /// paramètre `:slug` (`ContentSlugs`).
+  static const help = 'help';
+  static const contentPage = 'content-page';
+
   static const paths = <String, String>{
     splash: '/splash',
     login: '/login',
@@ -93,6 +107,13 @@ abstract final class AppRoutes {
     orderReceipt: '/orders/:id/receipt',
     orders: '/orders',
     orderTracking: '/orders/:id',
+    onboarding: '/onboarding',
+    editProfile: '/profile/edit',
+    changePassword: '/profile/password',
+    settings: '/profile/settings',
+    contact: '/contact',
+    help: '/help',
+    contentPage: '/pages/:slug',
   };
 
   /// Segment relatif d'une sous-route (`/search/results` → `results`).
@@ -107,6 +128,7 @@ abstract final class AppRoutes {
     '/addresses',
     '/checkout',
     '/orders',
+    '/contact',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

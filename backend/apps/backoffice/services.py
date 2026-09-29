@@ -1,7 +1,4 @@
 """Logique metier du socle back-office."""
-import uuid
-from pathlib import Path
-
 from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -138,10 +135,7 @@ def mark_all_notifications_read(user):
 # --- Profil de l'administrateur ---------------------------------------------
 
 def _save_avatar(user, image, request):
-    extension = Path(image.name).suffix.lower() or ".png"
-    name = default_storage.save(f"avatars/{user.pk}-{uuid.uuid4().hex[:8]}{extension}", image)
-    url = default_storage.url(name)
-    return request.build_absolute_uri(url) if request is not None else url
+    return accounts_services.save_avatar(user, image, request)
 
 
 @transaction.atomic

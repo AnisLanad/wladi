@@ -7,7 +7,10 @@ import 'package:ecomm/features/cart/data/cart_repository_impl.dart';
 import 'package:ecomm/features/cart/domain/cart_repository.dart';
 import 'package:ecomm/features/cart/presentation/screens/cart_screen.dart';
 import 'package:ecomm/features/catalog/presentation/screens/product_detail_screen.dart';
-import 'package:ecomm/features/profile/presentation/screens/profile_screen.dart';
+import 'package:ecomm/features/profile/data/profile_repository_impl.dart';
+import 'package:ecomm/features/profile/domain/profile_entities.dart';
+import 'package:ecomm/features/profile/domain/profile_repository.dart';
+import 'package:ecomm/features/profile/presentation/screens/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +22,8 @@ import '../cart/cart_fixtures.dart';
 import 'addresses_fixtures.dart';
 
 class MockCartRepository extends Mock implements CartRepository {}
+
+class MockProfileRepository extends Mock implements ProfileRepository {}
 
 void main() {
   group('routes protégées du Module 6', () {
@@ -44,23 +49,24 @@ void main() {
     });
   });
 
-  group('ProfileScreen.onOpenAddresses', () {
+  // « Mes adresses » est passé du Profil aux Paramètres au Module 9.
+  group('SettingsScreen.onOpenAddresses', () {
     testWidgets('entrée « Mes adresses » appelle le callback', (t) async {
+      final repo = MockProfileRepository();
+      when(repo.preferences).thenAnswer((_) async => const UserPreferences());
       var opened = 0;
-      await t.pumpThemed(
-        ProfileScreen(
-          displayName: 'Sara',
-          email: 's@e.com',
-          onOpenAddresses: () => opened++,
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [profileRepositoryProvider.overrideWithValue(repo)],
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: SettingsScreen(onOpenAddresses: () => opened++),
+          ),
         ),
       );
+      await t.pump();
       await t.tap(find.text('Mes adresses'));
       expect(opened, 1);
-    });
-
-    testWidgets('sans callback : entrée absente', (t) async {
-      await t.pumpThemed(const ProfileScreen(displayName: 'Sara', email: 's@e.com'));
-      expect(find.text('Mes adresses'), findsNothing);
     });
   });
 
@@ -87,7 +93,8 @@ void main() {
               routes: [
                 GoRoute(
                   path: '/',
-                  builder: (_, _) => CartScreen(onCheckout: (s) => subtotal = s),
+                  builder: (_, _) =>
+                      CartScreen(onCheckout: (s) => subtotal = s),
                 ),
               ],
             ),

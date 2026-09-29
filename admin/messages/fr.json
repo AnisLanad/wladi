@@ -50,7 +50,8 @@
     "futureDate": "La date doit être dans le futur.",
     "minutes": "Nombre de minutes entre 1 et 1440.",
     "attempts": "Nombre entier entre 1 et 20.",
-    "hoursOrZero": "Nombre d'heures entre 0 et 720 (0 = désactivé)."
+    "hoursOrZero": "Nombre d'heures entre 0 et 720 (0 = désactivé).",
+    "slug": "Minuscules, chiffres et tirets uniquement."
   },
   "nav": {
     "main": "Navigation principale",
@@ -120,7 +121,6 @@
     "catalogue": "La gestion des catégories et produits arrive avec le module « Catalogue ».",
     "orders": "La liste et le détail des commandes arrivent avec le module « Commande & Paiement ».",
     "validations": "La validation des reçus CCP arrive avec le module « Commande & Paiement ».",
-    "help": "Le centre d'aide sera ajouté ultérieurement.",
     "settings_payment": "Les moyens de paiement arrivent avec le module « Paramètres boutique »."
   },
   "settings": {
@@ -940,5 +940,132 @@
       "wilaya": "Wilaya"
     },
     "callAction": "Appeler"
+  },
+  "help": {
+    "nav": {
+      "label": "Sections de l'aide",
+      "overview": "Accueil",
+      "pages": "Pages de contenu",
+      "support": "Messages clients"
+    },
+    "overview": {
+      "supportTitle": "Messages clients",
+      "supportDescription": "Demandes envoyées depuis « Nous contacter » dans l'application.",
+      "openCount": "{count, plural, =0 {Aucun message en attente} one {# message en attente} other {# messages en attente}}",
+      "openSupport": "Voir les messages",
+      "pagesTitle": "Pages de contenu",
+      "pagesDescription": "CGU, FAQ, confidentialité, retours… affichées dans l'application.",
+      "pagesHint": "Rédigez les textes en français et en anglais.",
+      "openPages": "Gérer les pages",
+      "contactTitle": "Support technique",
+      "contactDescription": "Un problème avec le back-office ?",
+      "contactHint": "Contactez l'équipe technique du projet en précisant la page et l'action concernées.",
+      "guideTitle": "Guide rapide",
+      "guide": {
+        "catalogue": {
+          "title": "Catalogue",
+          "text": "Créez les produits (informations, médias, attributs, variantes) puis publiez-les. Les référentiels (catégories, marques, couleurs, bannières) sont dans les onglets du catalogue."
+        },
+        "orders": {
+          "title": "Commandes",
+          "text": "Suivez chaque commande, changez son statut, imprimez la facture et le bon de livraison, ou exportez la liste en CSV."
+        },
+        "confirmations": {
+          "title": "Confirmations",
+          "text": "Lancez la file d'appels : chaque commande reçue est confirmée par téléphone avant sa préparation."
+        },
+        "validations": {
+          "title": "Validations",
+          "text": "Contrôlez les reçus CCP envoyés par les clients puis approuvez ou rejetez-les avec un motif."
+        },
+        "settings": {
+          "title": "Paramètres",
+          "text": "Informations boutique, tarifs de livraison Yalidine, moyens de paiement et règles de confirmation / stock."
+        }
+      }
+    },
+    "pages": {
+      "searchPlaceholder": "Rechercher une page",
+      "add": "Nouvelle page",
+      "empty": "Aucune page",
+      "hint": "Les pages marquées d'un cadenas sont utilisées par l'application (détail produit, récapitulatif, inscription) : leur adresse est figée et elles ne peuvent pas être supprimées, seulement dépubliées.",
+      "columns": {
+        "title": "Titre",
+        "slug": "Adresse (slug)",
+        "translation": "Traduction",
+        "updated": "Mise à jour",
+        "published": "Publiée"
+      },
+      "translated": "FR + EN",
+      "frenchOnly": "FR uniquement",
+      "system": "Page système",
+      "systemNoDelete": "Page utilisée par l'application : suppression impossible",
+      "createTitle": "Nouvelle page",
+      "editTitle": "Modifier la page",
+      "bodyHint": "Texte brut : séparez les paragraphes par une ligne vide.",
+      "slugHint": "Minuscules, chiffres et tirets (ex. livraison-express).",
+      "systemSlug": "Adresse figée : la page est utilisée par l'application.",
+      "bodyEnHint": "Facultatif : sans traduction, le texte français est affiché.",
+      "fields": {
+        "slug": "Adresse (slug)",
+        "position": "Ordre",
+        "titleFr": "Titre (FR)",
+        "titleEn": "Titre (EN)",
+        "bodyFr": "Contenu (FR)",
+        "bodyEn": "Contenu (EN)",
+        "published": "Publiée dans l'application"
+      },
+      "saved": "Page enregistrée.",
+      "deleted": "Page supprimée.",
+      "deleteError": "La suppression a échoué.",
+      "deleteTitle": "Supprimer « {name} » ?",
+      "deleteDescription": "La page ne sera plus accessible dans l'application."
+    },
+    "support": {
+      "tabsLabel": "Statut des messages",
+      "tabs": {
+        "open": "À traiter",
+        "resolved": "Traités",
+        "all": "Tous"
+      },
+      "searchPlaceholder": "Rechercher (nom, email, commande…)",
+      "empty": "Aucun message",
+      "emptyOpen": "Aucun message en attente 🎉",
+      "columns": {
+        "date": "Date",
+        "client": "Client",
+        "subject": "Sujet",
+        "order": "Commande",
+        "message": "Message",
+        "status": "Statut"
+      },
+      "subjects": {
+        "order": "Commande",
+        "payment": "Paiement",
+        "delivery": "Livraison",
+        "product": "Produit",
+        "account": "Compte",
+        "other": "Autre"
+      },
+      "status": {
+        "open": "À traiter",
+        "resolved": "Traité"
+      },
+      "view": "Voir",
+      "loading": "Chargement…",
+      "notFound": "Message introuvable.",
+      "orderLabel": "Commande {number}",
+      "resolvedBy": "Traité le {date} par {admin}",
+      "note": "Note interne",
+      "noteHint": "Visible uniquement par les administrateurs.",
+      "saveNote": "Enregistrer la note",
+      "markResolved": "Marquer comme traité",
+      "reopen": "Rouvrir",
+      "toast": {
+        "saved": "Note enregistrée.",
+        "resolved": "Message marqué comme traité.",
+        "open": "Message rouvert."
+      }
+    }
   }
 }

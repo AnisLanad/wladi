@@ -32,6 +32,7 @@ class Command(BaseCommand):
             admin = self.seed_users(password)
             self.seed_backoffice(admin)
             self.seed_catalog()
+            self.seed_support()
 
         self.stdout.write(self.style.SUCCESS("Donnees de developpement inserees."))
 
@@ -65,6 +66,22 @@ class Command(BaseCommand):
             customer.save()
         self._report("client", customer.email, created)
         return admin
+
+    def seed_support(self):
+        """Deux messages « Nous contacter » de demo (Module 9) ; les pages sont creees par migration."""
+        from apps.content.models import SupportTicket
+
+        demo = (
+            ("Karim B.", "karim@example.dz", SupportTicket.Subject.DELIVERY,
+             "Bonjour, ma commande n'est toujours pas arrivée à Oran, pouvez-vous vérifier ?"),
+            ("Sara M.", "sara@example.dz", SupportTicket.Subject.PAYMENT,
+             "J'ai envoyé mon reçu CCP hier, combien de temps pour la validation ?"),
+        )
+        for name, email, subject, message in demo:
+            _, created = SupportTicket.objects.get_or_create(
+                email=email, defaults={"name": name, "subject": subject, "message": message}
+            )
+            self._report("message support", email, created)
 
     def seed_backoffice(self, admin):
         from apps.backoffice.models import AdminNotification, StoreSettings

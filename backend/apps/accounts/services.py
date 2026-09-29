@@ -3,11 +3,14 @@ import hashlib
 import hmac
 import math
 import secrets
+import uuid
 from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
+from django.core.files.storage import default_storage
 from django.db import transaction
 from django.utils import timezone
 from rest_framework import status
@@ -19,7 +22,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.core.emails import send_email
 from apps.core.exceptions import ApiError
 
-from .models import DeviceSession, OtpCode, User
+from .models import DeviceSession, OtpCode, User, UserPreferences
 
 OTP_LENGTH = 6
 OTP_TTL = timedelta(minutes=10)
@@ -328,3 +331,159 @@ def reset_password(*, email, code, password):
         user.save(update_fields=["password", "is_verified", "updated_at"])
         revoke_all_sessions(user)
     return user
+
+
+# --- Profil client (Module 9) ----------------------------------------------
+
+# Statuts de commande qui empechent la suppression du compte (commande en cours).
+ACTIVE_ORDER_STATUSES = ("received", "confirmed", "preparing", "shipped", "out_for_delivery")
+DELETED_EMAIL_DOMAIN = "deleted.lajouzi.invalid"
+
+
+def _phone_taken(phone, user):
+    return bool(phone) and User.objects.filter(phone=phone).exclude(pk=user.pk).exists()
+
+
+def phone_taken_error():
+    return ApiError(
+        "Un compte existe déjà avec ce numéro de téléphone.",
+        status_code=status.HTTP_409_CONFLICT,
+        error_code="PHONE_TAKEN",
+    )
+
+
+@transaction.atomic
+def update_customer_profile(user, data):
+    """Nom, prenom, telephone, date de naissance, genre (champs presents seulement)."""
+    if "phone" in data and _phone_taken(data["phone"], user):
+        raise phone_taken_error()
+    fields = [f for f in ("first_name", "last_name", "phone", "birth_date", "gender") if f in data]
+    for field in fields:
+        setattr(user, field, data[field])
+    if fields:
+        user.save(update_fields=[*fields, "updated_at"])
+    return user
+
+
+def save_avatar(user, image, request=None):
+    """Enregistre l'image dans `avatars/` et retourne son URL (absolue si `request`)."""
+    extension = Path(image.name).suffix.lower() or ".png"
+    name = default_storage.save(f"avatars/{user.pk}-{uuid.uuid4().hex[:8]}{extension}", image)
+    url = default_storage.url(name)
+    return request.build_absolute_uri(url) if request is not None else url
+
+
+def _stored_avatar_name(url):
+    """Chemin de stockage d'un avatar servi par l'application (`None` si URL externe)."""
+    marker = "/avatars/"
+    if not url or marker not in url:
+        return None
+    return "avatars/" + url.rsplit(marker, 1)[1]
+
+
+def set_customer_avatar(user, image, request=None):
+    """Remplace (image) ou retire (`None`) l'avatar ; l'ancien fichier est supprime."""
+    old = _stored_avatar_name(user.avatar_url)
+    user.avatar_url = save_avatar(user, image, request) if image else ""
+    user.save(update_fields=["avatar_url", "updated_at"])
+    if old and default_storage.exists(old):
+        default_storage.delete(old)
+    return user
+
+
+def invalid_password_error():
+    return ApiError(
+        "Le mot de passe actuel est incorrect.",
+        status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+        error_code="INVALID_PASSWORD",
+    )
+
+
+@transaction.atomic
+def change_customer_password(user, *, current_password, new_password, current_session_id=None):
+    """Change le mot de passe ; les autres sessions de l'utilisateur sont revoquees."""
+    if not user.check_password(current_password):
+        raise invalid_password_error()
+    user.set_password(new_password)
+    user.save(update_fields=["password", "updated_at"])
+    for session in active_sessions(user).exclude(pk=current_session_id):
+        revoke_session(session)
+
+
+def preferences_for(user):
+    prefs, _ = UserPreferences.objects.get_or_create(user=user)
+    return prefs
+
+
+def update_preferences(user, data):
+    prefs = preferences_for(user)
+    for field, value in data.items():
+        setattr(prefs, field, value)
+    prefs.save()
+    return prefs
+
+
+def profile_summary(user):
+    """Compteurs de l'ecran Profil : commandes, articles du panier, favoris."""
+    from django.apps import apps
+
+    order_model = apps.get_model("orders", "Order")
+    cart_item_model = apps.get_model("cart", "CartItem")
+    favorite_model = apps.get_model("favorites", "Favorite")
+    return {
+        "orders": order_model.objects.filter(user=user).count(),
+        "cart": cart_item_model.objects.filter(cart__user=user).count(),
+        "favorites": favorite_model.objects.filter(user=user).count(),
+    }
+
+
+@transaction.atomic
+def delete_customer_account(user, *, password):
+    """Suppression du compte par le client = anonymisation.
+
+    Les commandes sont conservees (obligations comptables, statistiques) mais
+    detachees de toute donnee personnelle du compte ; adresses, favoris, panier,
+    preferences et sessions sont supprimes. Refusee pour un administrateur
+    (utiliser le back-office) et tant qu'une commande est en cours.
+    """
+    from django.apps import apps
+
+    if is_admin(user):
+        raise ApiError(
+            "Un compte administrateur se supprime depuis le back-office.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            error_code="ADMIN_ACCOUNT",
+        )
+    if not user.check_password(password):
+        raise invalid_password_error()
+    order_model = apps.get_model("orders", "Order")
+    if order_model.objects.filter(user=user, status__in=ACTIVE_ORDER_STATUSES).exists():
+        raise ApiError(
+            "Vous avez une commande en cours. Vous pourrez supprimer votre compte "
+            "une fois celle-ci livrée ou annulée.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            error_code="ACTIVE_ORDERS",
+        )
+
+    avatar = _stored_avatar_name(user.avatar_url)
+    for model_label in ("addresses.Address", "favorites.Favorite"):
+        apps.get_model(model_label).objects.filter(user=user).delete()
+    apps.get_model("cart", "Cart").objects.filter(user=user).delete()
+    UserPreferences.objects.filter(user=user).delete()
+    OtpCode.objects.filter(user=user).delete()
+    revoke_all_sessions(user)
+
+    user.email = f"deleted-{user.pk.hex}@{DELETED_EMAIL_DOMAIN}"
+    user.phone = None
+    user.first_name = ""
+    user.last_name = ""
+    user.avatar_url = ""
+    user.birth_date = None
+    user.gender = ""
+    user.is_active = False
+    user.is_verified = False
+    user.deleted_at = timezone.now()
+    user.set_unusable_password()
+    user.save()
+    if avatar:
+        transaction.on_commit(lambda: default_storage.delete(avatar))

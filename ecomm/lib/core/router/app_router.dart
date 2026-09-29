@@ -42,22 +42,54 @@ import '../../features/orders/domain/order_entities.dart';
 import '../../features/orders/presentation/providers/orders_providers.dart';
 import '../../features/orders/presentation/screens/my_purchases_screen.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import '../../features/catalog/presentation/providers/search_providers.dart';
+import '../../features/favorites/presentation/providers/favorites_provider.dart';
+import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
+import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
+import '../../features/profile/presentation/providers/profile_providers.dart';
+import '../../features/profile/presentation/screens/change_password_screen.dart';
+import '../../features/profile/presentation/screens/contact_screen.dart';
+import '../../features/profile/presentation/screens/content_page_screen.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/help_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/profile/presentation/screens/settings_screen.dart';
 import '../../shared/widgets/app_snackbar.dart';
 import '../presentation/splash_screen.dart';
 import 'app_routes.dart';
 import 'main_shell.dart';
 
 /// Logique de redirection, isolée pour être testable sans widget.
-String? resolveRedirect({required AuthStatus status, required Uri uri}) {
+///
+/// [onboardingDone] : tant que l'onboarding de première ouverture n'a pas été
+/// vu, toute navigation y mène (la destination est conservée dans `from`).
+String? resolveRedirect({
+  required AuthStatus status,
+  required Uri uri,
+  bool onboardingDone = true,
+}) {
   final location = uri.path;
   final splash = AppRoutes.path(AppRoutes.splash);
   final login = AppRoutes.path(AppRoutes.login);
+  final onboarding = AppRoutes.path(AppRoutes.onboarding);
 
   if (status == AuthStatus.unknown) {
     return location == splash
         ? null
         : '$splash?from=${Uri.encodeComponent(uri.toString())}';
+  }
+
+  if (!onboardingDone) {
+    if (location == onboarding) return null;
+    final from = location == splash
+        ? uri.queryParameters['from']
+        : uri.toString();
+    return from == null || from == AppRoutes.path(AppRoutes.home)
+        ? onboarding
+        : '$onboarding?from=${Uri.encodeComponent(from)}';
+  }
+  if (location == onboarding) {
+    return uri.queryParameters['from'] ?? AppRoutes.path(AppRoutes.home);
   }
 
   if (location == splash) {
@@ -93,13 +125,78 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
   ref.onDispose(authListenable.dispose);
 
+  final onboardingListenable = ValueNotifier<bool>(
+    ref.read(onboardingDoneProvider),
+  );
+  ref.listen<bool>(
+    onboardingDoneProvider,
+    (_, next) => onboardingListenable.value = next,
+  );
+  ref.onDispose(onboardingListenable.dispose);
+
   final router = GoRouter(
     initialLocation: AppRoutes.path(AppRoutes.home),
-    refreshListenable: authListenable,
+    refreshListenable: Listenable.merge([authListenable, onboardingListenable]),
     debugLogDiagnostics: kDebugMode,
-    redirect: (context, state) =>
-        resolveRedirect(status: authListenable.value, uri: state.uri),
+    redirect: (context, state) => resolveRedirect(
+      status: authListenable.value,
+      uri: state.uri,
+      onboardingDone: onboardingListenable.value,
+    ),
     routes: [
+      GoRoute(
+        name: AppRoutes.onboarding,
+        path: AppRoutes.path(AppRoutes.onboarding),
+        builder: (context, state) => OnboardingScreen(
+          onDone: () => context.go(
+            state.uri.queryParameters['from'] ?? AppRoutes.path(AppRoutes.home),
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.editProfile,
+        path: AppRoutes.path(AppRoutes.editProfile),
+        builder: (context, state) => const _EditProfileStep(),
+      ),
+      GoRoute(
+        name: AppRoutes.changePassword,
+        path: AppRoutes.path(AppRoutes.changePassword),
+        builder: (context, state) =>
+            ChangePasswordScreen(onChanged: () => context.pop()),
+      ),
+      GoRoute(
+        name: AppRoutes.settings,
+        path: AppRoutes.path(AppRoutes.settings),
+        builder: (context, state) => const _SettingsStep(),
+      ),
+      GoRoute(
+        name: AppRoutes.contact,
+        path: AppRoutes.path(AppRoutes.contact),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) {
+            final user = ref.watch(currentUserProvider);
+            return ContactScreen(
+              email: user?.email,
+              initialPhone: user?.phone,
+              onSent: () => context.pop(),
+            );
+          },
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.help,
+        path: AppRoutes.path(AppRoutes.help),
+        builder: (context, state) => HelpScreen(
+          onOpenPage: (slug) => openContentPage(context, slug),
+          onContact: () => context.pushNamed(AppRoutes.contact),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.contentPage,
+        path: AppRoutes.path(AppRoutes.contentPage),
+        builder: (context, state) =>
+            ContentPageScreen(slug: state.pathParameters['slug']!),
+      ),
       GoRoute(
         name: AppRoutes.splash,
         path: AppRoutes.path(AppRoutes.splash),
@@ -461,22 +558,83 @@ class _CheckoutSummaryStep extends ConsumerWidget {
   }
 }
 
-class _ProfileTab extends StatelessWidget {
+/// Ouvre une page de contenu administrable (CGU, confidentialité...).
+void openContentPage(BuildContext context, String slug) =>
+    context.pushNamed(AppRoutes.contentPage, pathParameters: {'slug': slug});
+
+/// Onglet Profil (Figma 34) : les compteurs panier / favoris viennent de
+/// l'état local des features cart / favorites.
+class _ProfileTab extends ConsumerWidget {
   const _ProfileTab();
 
   @override
-  Widget build(BuildContext context) => Consumer(
-    builder: (context, ref, _) {
-      final user = ref.watch(currentUserProvider);
-      return ProfileScreen(
-        displayName: user?.fullName,
-        email: user?.email,
-        onSignOut: () => ref.read(authProvider.notifier).signOut(),
-        onOpenAddresses: () => context.pushNamed(AppRoutes.addresses),
-        onOpenPurchases: () => context.pushNamed(AppRoutes.orders),
-      );
+  Widget build(BuildContext context, WidgetRef ref) => ProfileScreen(
+    user: ref.watch(currentUserProvider),
+    cartCount: ref.watch(cartCountProvider),
+    favoritesCount: ref.watch(favoriteIdsProvider)?.length,
+    onRefresh: () => ref.read(authProvider.notifier).refreshUser(),
+    onEditProfile: () => context.pushNamed(AppRoutes.editProfile),
+    onOpenFavorites: () => context.pushNamed(AppRoutes.favorites),
+    onOpenPurchases: () async {
+      await context.pushNamed(AppRoutes.orders);
+      ref.invalidate(profileSummaryProvider);
     },
+    onOpenNotifications: () => context.pushNamed(AppRoutes.notifications),
+    onOpenSettings: () => context.pushNamed(AppRoutes.settings),
   );
+}
+
+class _EditProfileStep extends ConsumerWidget {
+  const _EditProfileStep();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SplashScreen();
+    return EditProfileScreen(
+      user: user,
+      onUserChanged: ref.read(authProvider.notifier).updateUser,
+      onSaved: () => context.pop(),
+    );
+  }
+}
+
+/// Paramètres : la déconnexion et la suppression du compte purgent aussi
+/// les données locales liées au compte (historique de recherche).
+class _SettingsStep extends ConsumerWidget {
+  const _SettingsStep();
+
+  Future<void> _leave(
+    BuildContext context,
+    WidgetRef ref,
+    Future<void> Function() endSession, {
+    String? message,
+  }) async {
+    await ref.read(searchHistoryProvider.notifier).clear();
+    await endSession();
+    if (!context.mounted) return;
+    context.goNamed(AppRoutes.home);
+    if (message != null) showAppSnackBar(context, message);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final auth = ref.read(authProvider.notifier);
+    return SettingsScreen(
+      onChangePassword: () => context.pushNamed(AppRoutes.changePassword),
+      onOpenAddresses: () => context.pushNamed(AppRoutes.addresses),
+      onOpenHelp: () => context.pushNamed(AppRoutes.help),
+      onContact: () => context.pushNamed(AppRoutes.contact),
+      onOpenPage: (slug) => openContentPage(context, slug),
+      onSignOut: () => _leave(context, ref, auth.signOut),
+      onAccountDeleted: () => _leave(
+        context,
+        ref,
+        auth.endSession,
+        message: 'Votre compte a été supprimé.',
+      ),
+    );
+  }
 }
 
 /// Suivi d'une commande (Figma 32) : la pop-up d'annulation (feature

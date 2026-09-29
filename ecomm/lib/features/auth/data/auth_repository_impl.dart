@@ -69,6 +69,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<User> fetchCurrentUser() async => (await _remote.me()).toEntity();
 
   @override
+  Future<void> clearLocalSession() => _tokens.clear();
+
+  @override
   Future<void> signOut() async {
     final refresh = await _tokens.readRefresh();
     // La purge locale prime : la révocation serveur est best-effort.

@@ -29,7 +29,7 @@
 | 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ✅ |
 | 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ✅ |
 | 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ✅ |
-| 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ⬜ |
+| 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ✅ |
 | 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ⬜ |
 | 11 | Avis & Notes produits | 3, 8 | ⬜ |
 | 12 | Promotions & Codes promo | 5, 7 | ⬜ |
@@ -446,35 +446,49 @@
 ---
 
 ## Module 9 — Profil & Paramètres (mobile) et Paramètres boutique (admin)
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 808 ✔ dont 109 profil / contenus / support, mobile 916 ✔ dont 104 profil / onboarding, admin vitest 585 ✔ dont 55 aide / pages / support) — 2FA admin et langue EN de l'app reportées, voir ci-dessous
 
 ### Back-end
-- [ ] `PATCH /api/users/me` (nom, prénom, téléphone, date de naissance, genre), `POST /api/users/me/avatar`, `POST /api/users/me/change-password`, `DELETE /api/users/me` (anonymisation)
-- [ ] `GET/PATCH /api/users/me/preferences` (langue, notifications push / email / SMS)
-- [ ] Modèle `Page` (slug, title, body FR/EN) + `GET /api/content/<slug>` (CGU, confidentialité, FAQ, à propos) ; CRUD `/api/admin/pages`
-- [ ] `POST /api/support/contact` + modèle `SupportTicket` ; `GET /api/admin/support` (liste, statut)
-- [ ] Admin : `PATCH /api/admin/me` (profil admin, avatar), `POST /api/admin/me/change-password`, `GET/PATCH /api/admin/me/notification-preferences` (new_orders, pending_receipts, stock_alerts, weekly_reports)
-- [ ] `DELETE /api/admin/me` refusé s'il s'agit du dernier admin (422 `LAST_ADMIN`)
+- [x] `PATCH /api/users/me` (nom, prénom, téléphone, date de naissance, genre), `POST /api/users/me/avatar`, `POST /api/users/me/change-password`, `DELETE /api/users/me` (anonymisation)
+- [x] `GET/PATCH /api/users/me/preferences` (langue, notifications push / email / SMS)
+- [x] Modèle `Page` (slug, title, body FR/EN) + `GET /api/content/<slug>` (CGU, confidentialité, FAQ, à propos) ; CRUD `/api/admin/pages`
+- [x] `POST /api/support/contact` + modèle `SupportTicket` ; `GET /api/admin/support` (liste, statut)
+- [x] Admin : `PATCH /api/admin/me` (profil admin, avatar), `POST /api/admin/me/change-password`, `GET/PATCH /api/admin/me/notification-preferences` (new_orders, pending_receipts, stock_alerts, weekly_reports) — **déjà livrés au Module 2** sous `/api/admin/profile`, `/api/admin/profile/password`, `/api/admin/profile/preferences` (pas de doublon `/me`)
+- [x] `DELETE /api/admin/me` refusé s'il s'agit du dernier admin (422 `LAST_ADMIN`) — livré au Module 2 (`DELETE /api/admin/profile`)
+- [x] `GET /api/users/me/summary` (compteurs Orders / Cart / Favourites de l'écran Profil, Figma 34)
 
 ### Front-end (mobile)
-- [ ] Feature `profile` : écran Profil (Figma 34) : avatar + nom + téléphone, 3 compteurs (Orders / Cart / Favourites), menu : Edit profile, Favourites, My purchases, Notifications, Settings ; Déconnexion et Mes adresses dans Settings
-- [ ] Onboarding (première ouverture, écrans à venir — to-do Figma) : 2–3 slides + « Skip », flag local `onboarding_done`
-- [ ] Écran Modifier le profil (formulaire + photo)
-- [ ] Écran Changer le mot de passe
-- [ ] Écran Paramètres (langue, notifications, version de l'app)
-- [ ] Écrans Aide / FAQ / Nous contacter / Mentions légales (contenu depuis l'API) ; pages `return-refund-policy`, `safety-privacy`, `privacy-policy`, `terms` référencées par le détail produit, le récap commande et le login
-- [ ] Suppression de compte avec confirmation
-- [ ] Déconnexion (révocation refresh token + purge stockage local)
+- [x] Feature `profile` : écran Profil (Figma 34) : avatar + nom + téléphone, 3 compteurs (Orders / Cart / Favourites), menu : Edit profile, Favourites, My purchases, Notifications, Settings ; Déconnexion et Mes adresses dans Settings
+- [x] Onboarding (première ouverture, écrans à venir — to-do Figma) : 2–3 slides + « Skip », flag local `onboarding_done`
+- [x] Écran Modifier le profil (formulaire + photo)
+- [x] Écran Changer le mot de passe
+- [x] Écran Paramètres (langue, notifications, version de l'app)
+- [x] Écrans Aide / FAQ / Nous contacter / Mentions légales (contenu depuis l'API) ; pages `return-refund-policy`, `safety-privacy`, `privacy-policy`, `terms` référencées par le détail produit, le récap commande et le login
+- [x] Suppression de compte avec confirmation
+- [x] Déconnexion (révocation refresh token + purge stockage local)
 
 ### Admin (Next.js)
-- [ ] Page **My profile** : brancher les sections du Module 2 sur l'API (informations personnelles, mot de passe, préférences de notification, sessions actives, suppression du compte avec confirmation)
-- [ ] Page **Help** (lien vers la documentation / contact support) et pages de contenu (CRUD `Page` pour CGU, FAQ, etc.)
-- [ ] Page Support : liste des messages de contact clients (statut ouvert / traité)
+- [x] Page **My profile** : brancher les sections du Module 2 sur l'API (informations personnelles, mot de passe, préférences de notification, sessions actives, suppression du compte avec confirmation) — déjà branchée au Module 2 (`features/profile/hooks.ts`), vérifiée
+- [x] Page **Help** (lien vers la documentation / contact support) et pages de contenu (CRUD `Page` pour CGU, FAQ, etc.)
+- [x] Page Support : liste des messages de contact clients (statut ouvert / traité)
 
 ### Notes / contraintes du cdc
 - Langues et RTL `À COMPLÉTER` (l'admin est FR/EN ; le mobile FR pour l'instant).
 - Thème sombre : le Figma ne définit **que le thème clair** ; ne pas implémenter le dark mode sans tokens dédiés.
 - 2FA admin : présent sur la maquette Profile (toggle), implémentation TOTP `À COMPLÉTER` (reportée, hors périmètre tant que non confirmé).
+- Choix faits (2026-09-29, session autonome) :
+  - Figma : écran Profil (`19:27801`) relevé en HD via `get_design_context` (carte identité + 3 compteurs + menu 5 entrées). Le titre de la maquette (« Order confirmation ») est une erreur de copie → « Profil ». Aucune maquette pour Modifier le profil, Mot de passe, Paramètres, Aide, Nous contacter, pages de contenu ni onboarding (to-do Figma) : écrans composés avec les widgets existants (`AppTextField`, `SelectableChip`, cartes « meu-items » reproduites dans `profile_menu.dart`), **à faire valider par le designer**. Admin Help / Pages / Support : pas de maquette non plus (structure calquée sur Catalogue : sous-onglets + `DataTable`).
+  - Endpoints admin du profil (`/api/admin/me*` du plan) : **non dupliqués**, ceux du Module 2 (`/api/admin/profile`, `/profile/password`, `/profile/preferences`, `DELETE /profile` → `LAST_ADMIN`) couvrent le besoin et sont déjà branchés dans l'admin.
+  - `User` : nouveaux champs `birth_date`, `gender` (`male|female|""`), `deleted_at` ; modèle `UserPreferences` (langue `fr|en`, push / email / SMS ; défauts FR, oui, oui, non). La langue est celle **des communications** (emails / notifications du Module 10) : l'interface mobile reste en français tant que la traduction n'est pas décidée (cdc).
+  - Suppression de compte client = **anonymisation** (les commandes sont en `PROTECT` et restent pour la compta / les stats) : email `deleted-<id>@deleted.lajouzi.invalid`, téléphone / noms / avatar / date de naissance effacés, compte désactivé, mot de passe inutilisable ; adresses, favoris, panier, préférences, OTP supprimés ; sessions révoquées. Mot de passe exigé ; refusée pour un admin (`ADMIN_ACCOUNT`) et tant qu'une commande est en cours (`ACTIVE_ORDERS`). Les instantanés nom / téléphone des commandes passées sont conservés (**durée de conservation à valider juridiquement**).
+  - Changement de mot de passe client : révoque les autres sessions (comme côté admin).
+  - Nouvel endpoint `GET /api/users/me/summary` pour les compteurs du Profil ; dans l'app, panier et favoris viennent de l'état local (à jour sans appel), commandes de l'API.
+  - Nouvelle app `apps/content` : `Page` (slug, titre / corps FR + EN, publiée, ordre, `is_system`) et `SupportTicket` (sujet `order|payment|delivery|product|account|other`, n° de commande, statut `open|resolved`, note interne). Migration de données : 7 pages système (`faq`, `about`, `terms`, `privacy-policy`, `return-refund-policy`, `safety-privacy`, `legal-notice`) au **contenu provisoire à rédiger** dans l'admin ; leur slug est figé et elles ne sont pas supprimables (422 `SYSTEM_PAGE`), seulement dépubliables. Corps en texte brut (paragraphes séparés par une ligne vide), pas de Markdown / HTML.
+  - `POST /api/support/contact` ouvert aux invités (nom + email requis) mais l'écran mobile est réservé aux connectés (`/contact` protégée) ; limité à 10 / h / IP (`THROTTLE_SUPPORT_CONTACT`) ; alerte cloche `system` pour les admins avec lien `/help/support?ticket=<id>`. Aucune réponse email automatique au client (l'admin répond via le lien `mailto:`) — à revoir au Module 10.
+  - Mobile : « Mes adresses » et « Se déconnecter » déplacés du Profil vers Paramètres (maquette) ; déconnexion et suppression purgent aussi l'historique de recherche local. Liens « Lire la politique complète » (détail produit, récapitulatif commande) et « Lire les CGU / Politique de confidentialité » (inscription) via `shared/widgets/content_page_link.dart` → route `/pages/:slug`. Version de l'app : `--dart-define=APP_VERSION` (défaut 1.0.0), sans dépendance `package_info_plus`.
+  - Onboarding : feature `onboarding` dédiée (flag local `onboarding_done`, redirection du routeur avant toute route, destination conservée dans `from`) ; 3 slides provisoires (icônes + textes), **à remplacer par les écrans Figma** quand ils existeront.
+  - Aucune nouvelle dépendance (Flutter, Python ou npm).
+  - Infra : conteneurs `backend` et `scheduler` reconstruits (migrations `accounts.0003`, `content.0001–0002` appliquées) ; `seed_dev` ajoute 2 messages de support de démo.
 
 ---
 

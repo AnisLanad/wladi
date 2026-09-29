@@ -6,6 +6,7 @@ import '../../../../core/errors/failure.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/widgets/content_page_link.dart';
 import '../../../../shared/widgets/app_alert.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_card.dart';
@@ -606,7 +607,7 @@ class _DeliveryPaymentCard extends StatelessWidget {
 class _PoliciesCard extends StatelessWidget {
   const _PoliciesCard();
 
-  // Textes provisoires : contenus juridiques à fournir (cdc).
+  // Résumés ; le texte complet est la page de contenu administrable.
   static const _returns =
       'Vous pouvez refuser le colis à la livraison s’il est endommagé ou non '
       'conforme. Contactez-nous sous 48 h après réception pour toute demande '
@@ -624,18 +625,26 @@ class _PoliciesCard extends StatelessWidget {
         _Policy(
           title: 'Politique de retour et de remboursement',
           text: _returns,
+          slug: 'return-refund-policy',
         ),
-        _Policy(title: 'Sécurité et confidentialité', text: _privacy),
+        _Policy(
+          title: 'Sécurité et confidentialité',
+          text: _privacy,
+          slug: 'safety-privacy',
+        ),
       ],
     ),
   );
 }
 
 class _Policy extends StatelessWidget {
-  const _Policy({required this.title, required this.text});
+  const _Policy({required this.title, required this.text, required this.slug});
 
   final String title;
   final String text;
+
+  /// Page de contenu complète (Module 9).
+  final String slug;
 
   @override
   Widget build(BuildContext context) => Theme(
@@ -645,12 +654,14 @@ class _Policy extends StatelessWidget {
         title,
         style: AppTypography.body1Medium.copyWith(color: AppColors.textPrimary),
       ),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           text,
           style: AppTypography.body1.copyWith(color: AppColors.textSecondary),
         ),
+        ContentPageLink(slug: slug),
       ],
     ),
   );

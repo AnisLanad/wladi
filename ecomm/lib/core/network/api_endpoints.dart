@@ -71,6 +71,20 @@ abstract final class ApiEndpoints {
 
   static String orderReorder(String id) => '${order(id)}/reorder';
 
+  // profil et paramètres (Module 9) — session requise
+  static const usersMe = '/api/users/me';
+  static const usersMeAvatar = '/api/users/me/avatar';
+  static const usersMeChangePassword = '/api/users/me/change-password';
+  static const usersMePreferences = '/api/users/me/preferences';
+  static const usersMeSummary = '/api/users/me/summary';
+
+  // contenus et support (Module 9) — routes publiques
+  static const contentPages = '/api/content';
+  static const supportContact = '/api/support/contact';
+
+  static String contentPage(String slug) =>
+      '/api/content/${Uri.encodeComponent(slug)}';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

@@ -47,4 +47,7 @@ abstract interface class AuthRepository {
   Future<User> fetchCurrentUser();
 
   Future<void> signOut();
+
+  /// Purge les jetons locaux sans appel réseau.
+  Future<void> clearLocalSession();
 }

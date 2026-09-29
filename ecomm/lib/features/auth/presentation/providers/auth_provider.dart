@@ -90,6 +90,21 @@ class AuthNotifier extends Notifier<AuthState> {
     state = AuthState(status: AuthStatus.authenticated, user: user);
   }
 
+  /// Remplace l'utilisateur affiché après une modification du profil
+  /// (Module 9 : nom, téléphone, avatar...).
+  void updateUser(User user) {
+    if (state.isAuthenticated) {
+      state = AuthState(status: AuthStatus.authenticated, user: user);
+    }
+  }
+
+  /// Fin de session locale sans appel de révocation (compte supprimé : les
+  /// jetons sont déjà révoqués côté serveur).
+  Future<void> endSession() async {
+    await ref.read(authRepositoryProvider).clearLocalSession();
+    state = const AuthState.unauthenticated();
+  }
+
   Future<void> signOut() async {
     await ref.read(authRepositoryProvider).signOut();
     state = const AuthState.unauthenticated();

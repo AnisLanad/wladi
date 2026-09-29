@@ -1,67 +1,135 @@
+import 'package:ecomm/features/auth/domain/user.dart';
+import 'package:ecomm/features/profile/domain/profile_entities.dart';
+import 'package:ecomm/features/profile/presentation/providers/profile_providers.dart';
 import 'package:ecomm/features/profile/presentation/screens/profile_screen.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../../../../helpers/test_app.dart';
+import '../../profile_fixtures.dart';
 
 void main() {
-  testWidgets('affiche le nom et l\'email de l\'utilisateur', (tester) async {
-    await tester.pumpThemed(
-      const ProfileScreen(displayName: 'Sara Ali', email: 'sara@example.com'),
-    );
+  late MockProfileRepository repository;
 
+  setUp(() {
+    repository = MockProfileRepository();
+    when(
+      repository.summary,
+    ).thenAnswer((_) async => const ProfileSummary(orders: 7, cart: 1, favorites: 2));
+  });
+
+  testWidgets('affiche nom, téléphone et compteurs', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara),
+      repository: repository,
+    );
     expect(find.text('Sara Ali'), findsOneWidget);
-    expect(find.text('sara@example.com'), findsOneWidget);
+    expect(find.text('0555123456'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Commandes'), findsOneWidget);
   });
 
-  testWidgets('confirmer la deconnexion appelle onSignOut', (tester) async {
-    var signedOut = false;
-
-    await tester.pumpThemed(
-      ProfileScreen(
-        displayName: 'Sara Ali',
-        email: 'sara@example.com',
-        onSignOut: () async => signedOut = true,
-      ),
-    );
-
-    await tester.tap(find.text('Se déconnecter').first);
-    await tester.pumpAndSettle();
-
-    expect(find.text('Se déconnecter ?'), findsOneWidget);
-
-    await tester.tap(find.text('Se déconnecter').last);
-    await tester.pumpAndSettle();
-
-    expect(signedOut, isTrue);
-  });
-
-  testWidgets('annuler la deconnexion n\'appelle pas onSignOut', (
+  testWidgets('cartCount / favoritesCount (état local) priment sur l\'API', (
     tester,
   ) async {
-    var signedOut = false;
-
-    await tester.pumpThemed(
-      ProfileScreen(
-        displayName: 'Sara Ali',
-        email: 'sara@example.com',
-        onSignOut: () async => signedOut = true,
-      ),
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara, cartCount: 9, favoritesCount: 8),
+      repository: repository,
     );
-
-    await tester.tap(find.text('Se déconnecter').first);
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Annuler'));
-    await tester.pumpAndSettle();
-
-    expect(signedOut, isFalse);
+    expect(find.text('9'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
   });
 
-  testWidgets('sans onSignOut, aucun bouton de deconnexion', (tester) async {
-    await tester.pumpThemed(
-      const ProfileScreen(displayName: 'Sara Ali', email: 'sara@example.com'),
+  testWidgets('profileSummaryProvider surchargé', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara),
+      repository: repository,
+      overrides: [
+        profileSummaryProvider.overrideWith(
+          (ref) async => const ProfileSummary(orders: 42),
+        ),
+      ],
     );
+    expect(find.text('42'), findsOneWidget);
+  });
 
-    expect(find.text('Se déconnecter'), findsNothing);
+  testWidgets('sans téléphone : l\'email est affiché ; sans nom : email', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: User(id: 'u', email: 'a@b.co')),
+      repository: repository,
+    );
+    expect(find.text('a@b.co'), findsNWidgets(2));
+  });
+
+  testWidgets('compteurs "–" tant que l\'API n\'a pas répondu / a échoué', (
+    tester,
+  ) async {
+    when(repository.summary).thenAnswer((_) async => throw Exception('x'));
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara),
+      repository: repository,
+    );
+    expect(find.text('–'), findsNWidgets(3));
+  });
+
+  testWidgets('user null : écran rendu sans planter', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: null),
+      repository: repository,
+    );
+    expect(find.text('Modifier le profil'), findsOneWidget);
+  });
+
+  testWidgets('les entrées du menu appellent leurs callbacks', (tester) async {
+    final taps = <String>[];
+    await pumpScreen(
+      tester,
+      ProfileScreen(
+        user: sara,
+        onEditProfile: () => taps.add('edit'),
+        onOpenFavorites: () => taps.add('fav'),
+        onOpenPurchases: () => taps.add('purchases'),
+        onOpenNotifications: () => taps.add('notifs'),
+        onOpenSettings: () => taps.add('settings'),
+      ),
+      repository: repository,
+    );
+    for (final key in [
+      'profile-edit',
+      'profile-favorites',
+      'profile-purchases',
+      'profile-notifications',
+      'profile-settings',
+    ]) {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pump();
+    }
+    expect(taps, ['edit', 'fav', 'purchases', 'notifs', 'settings']);
+  });
+
+  testWidgets('pull-to-refresh appelle onRefresh et recharge les compteurs', (
+    tester,
+  ) async {
+    var refreshed = 0;
+    await pumpScreen(
+      tester,
+      ProfileScreen(user: sara, onRefresh: () async => refreshed++),
+      repository: repository,
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, 1200));
+    await tester.pumpAndSettle();
+    expect(refreshed, 1);
+    verify(repository.summary).called(2);
   });
 }

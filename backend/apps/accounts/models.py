@@ -37,11 +37,19 @@ class User(UUIDModel, TimeStampedModel, AbstractBaseUser, PermissionsMixin):
         CUSTOMER = "customer", "Client"
         ADMIN = "admin", "Administrateur"
 
+    class Gender(models.TextChoices):
+        MALE = "male", "Homme"
+        FEMALE = "female", "Femme"
+
     email = models.EmailField("email", unique=True)
     phone = models.CharField("telephone", max_length=20, unique=True, null=True, blank=True)
     first_name = models.CharField("prenom", max_length=100, blank=True)
     last_name = models.CharField("nom", max_length=100, blank=True)
     avatar_url = models.URLField("avatar", max_length=500, blank=True)
+    birth_date = models.DateField("date de naissance", null=True, blank=True)
+    gender = models.CharField("genre", max_length=10, choices=Gender.choices, blank=True)
+    # Renseigne a la suppression du compte par le client (donnees anonymisees).
+    deleted_at = models.DateTimeField("supprime le", null=True, blank=True)
     is_verified = models.BooleanField("email verifie", default=False)
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.CUSTOMER)
     is_active = models.BooleanField("actif", default=True)
@@ -117,3 +125,25 @@ class DeviceSession(UUIDModel):
     @property
     def is_active(self):
         return self.revoked_at is None and timezone.now() < self.expires_at
+
+
+class UserPreferences(models.Model):
+    """Preferences du client (ecran Parametres de l'app mobile)."""
+
+    class Language(models.TextChoices):
+        FR = "fr", "Français"
+        EN = "en", "English"
+
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="preferences")
+    language = models.CharField(max_length=2, choices=Language.choices, default=Language.FR)
+    notify_push = models.BooleanField("notifications push", default=True)
+    notify_email = models.BooleanField("notifications email", default=True)
+    notify_sms = models.BooleanField("notifications SMS", default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "preferences client"
+        verbose_name_plural = "preferences client"
+
+    def __str__(self):
+        return f"Préférences de {self.user}"

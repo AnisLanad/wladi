@@ -1,12 +1,10 @@
-import re
 import zoneinfo
 
-from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from apps.accounts.serializers import PHONE_RE
+from apps.accounts.serializers import normalize_phone, validate_image_size
 
 from .models import AdminNotification, AdminPreferences, AuditLog, StoreSettings
 
@@ -15,22 +13,6 @@ User = get_user_model()
 TIMEZONES = zoneinfo.available_timezones()
 # Devises proposees par l'ecran Settings > General.
 CURRENCIES = ("DZD", "EUR", "USD")
-
-
-def validate_image_size(image):
-    if image and image.size > settings.MAX_IMAGE_UPLOAD_SIZE:
-        limit = settings.MAX_IMAGE_UPLOAD_SIZE // (1024 * 1024)
-        raise serializers.ValidationError(f"L'image ne doit pas dépasser {limit} Mo.")
-    return image
-
-
-def normalize_phone(value):
-    if not value:
-        return ""
-    phone = re.sub(r"[\s.-]", "", value)
-    if not PHONE_RE.match(phone):
-        raise serializers.ValidationError("Numéro de téléphone invalide.")
-    return phone
 
 
 class StoreSettingsSerializer(serializers.ModelSerializer):

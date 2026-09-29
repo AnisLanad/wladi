@@ -50,7 +50,8 @@
     "futureDate": "The date must be in the future.",
     "minutes": "Number of minutes between 1 and 1440.",
     "attempts": "Whole number between 1 and 20.",
-    "hoursOrZero": "Number of hours between 0 and 720 (0 = disabled)."
+    "hoursOrZero": "Number of hours between 0 and 720 (0 = disabled).",
+    "slug": "Lowercase letters, digits and dashes only."
   },
   "nav": {
     "main": "Main navigation",
@@ -120,7 +121,6 @@
     "catalogue": "Category and product management comes with the “Catalogue” module.",
     "orders": "Order list and details come with the “Checkout & Payment” module.",
     "validations": "CCP receipt validation comes with the “Checkout & Payment” module.",
-    "help": "The help center will be added later.",
     "settings_payment": "Payment methods come with the “Store settings” module."
   },
   "settings": {
@@ -940,5 +940,132 @@
       "wilaya": "Wilaya"
     },
     "callAction": "Call"
+  },
+  "help": {
+    "nav": {
+      "label": "Help sections",
+      "overview": "Overview",
+      "pages": "Content pages",
+      "support": "Customer messages"
+    },
+    "overview": {
+      "supportTitle": "Customer messages",
+      "supportDescription": "Requests sent from “Contact us” in the app.",
+      "openCount": "{count, plural, =0 {No pending message} one {# pending message} other {# pending messages}}",
+      "openSupport": "View messages",
+      "pagesTitle": "Content pages",
+      "pagesDescription": "Terms, FAQ, privacy, returns… displayed in the app.",
+      "pagesHint": "Write the texts in French and English.",
+      "openPages": "Manage pages",
+      "contactTitle": "Technical support",
+      "contactDescription": "A problem with the back-office?",
+      "contactHint": "Contact the project's technical team, mentioning the page and action involved.",
+      "guideTitle": "Quick guide",
+      "guide": {
+        "catalogue": {
+          "title": "Catalogue",
+          "text": "Create products (information, media, attributes, variants) then publish them. Reference data (categories, brands, colors, banners) lives in the catalogue tabs."
+        },
+        "orders": {
+          "title": "Orders",
+          "text": "Track each order, change its status, print the invoice and delivery note, or export the list as CSV."
+        },
+        "confirmations": {
+          "title": "Confirmations",
+          "text": "Launch the call queue: each received order is confirmed by phone before preparation."
+        },
+        "validations": {
+          "title": "Validations",
+          "text": "Check the CCP receipts sent by customers, then approve or reject them with a reason."
+        },
+        "settings": {
+          "title": "Settings",
+          "text": "Store information, Yalidine delivery rates, payment methods and confirmation / stock rules."
+        }
+      }
+    },
+    "pages": {
+      "searchPlaceholder": "Search a page",
+      "add": "New page",
+      "empty": "No page",
+      "hint": "Pages with a lock are used by the app (product detail, order summary, sign-up): their address is fixed and they cannot be deleted, only unpublished.",
+      "columns": {
+        "title": "Title",
+        "slug": "Address (slug)",
+        "translation": "Translation",
+        "updated": "Updated",
+        "published": "Published"
+      },
+      "translated": "FR + EN",
+      "frenchOnly": "FR only",
+      "system": "System page",
+      "systemNoDelete": "Page used by the app: cannot be deleted",
+      "createTitle": "New page",
+      "editTitle": "Edit page",
+      "bodyHint": "Plain text: separate paragraphs with a blank line.",
+      "slugHint": "Lowercase letters, digits and dashes (e.g. express-delivery).",
+      "systemSlug": "Fixed address: the page is used by the app.",
+      "bodyEnHint": "Optional: without a translation, the French text is displayed.",
+      "fields": {
+        "slug": "Address (slug)",
+        "position": "Order",
+        "titleFr": "Title (FR)",
+        "titleEn": "Title (EN)",
+        "bodyFr": "Content (FR)",
+        "bodyEn": "Content (EN)",
+        "published": "Published in the app"
+      },
+      "saved": "Page saved.",
+      "deleted": "Page deleted.",
+      "deleteError": "Deletion failed.",
+      "deleteTitle": "Delete “{name}”?",
+      "deleteDescription": "The page will no longer be available in the app."
+    },
+    "support": {
+      "tabsLabel": "Message status",
+      "tabs": {
+        "open": "To handle",
+        "resolved": "Handled",
+        "all": "All"
+      },
+      "searchPlaceholder": "Search (name, email, order…)",
+      "empty": "No message",
+      "emptyOpen": "No pending message 🎉",
+      "columns": {
+        "date": "Date",
+        "client": "Customer",
+        "subject": "Subject",
+        "order": "Order",
+        "message": "Message",
+        "status": "Status"
+      },
+      "subjects": {
+        "order": "Order",
+        "payment": "Payment",
+        "delivery": "Delivery",
+        "product": "Product",
+        "account": "Account",
+        "other": "Other"
+      },
+      "status": {
+        "open": "To handle",
+        "resolved": "Handled"
+      },
+      "view": "View",
+      "loading": "Loading…",
+      "notFound": "Message not found.",
+      "orderLabel": "Order {number}",
+      "resolvedBy": "Handled on {date} by {admin}",
+      "note": "Internal note",
+      "noteHint": "Only visible to administrators.",
+      "saveNote": "Save note",
+      "markResolved": "Mark as handled",
+      "reopen": "Reopen",
+      "toast": {
+        "saved": "Note saved.",
+        "resolved": "Message marked as handled.",
+        "open": "Message reopened."
+      }
+    }
   }
 }
