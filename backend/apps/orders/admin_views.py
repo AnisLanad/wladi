@@ -1,6 +1,8 @@
-"""Back-office commandes, validations des recus et Settings > Payment (permission IsAdmin)."""
+"""Back-office commandes, validations des recus, Settings > Payment (Module 7) ;
+file d'appels de confirmation et Settings > Workflow (Module 8). Permission IsAdmin."""
 from datetime import datetime, time
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -15,6 +17,10 @@ from . import documents, services
 from .models import Order, OrderStatus, PaymentReceipt, PaymentSettings
 from .serializers import (
     AdminCancelSerializer,
+    CallResultSerializer,
+    WorkflowSettingsSerializer,
+    confirmation_detail,
+    confirmation_row,
     AdminStatusSerializer,
     PaymentSettingsSerializer,
     RejectReceiptSerializer,
@@ -338,3 +344,163 @@ class PaymentSettingsView(AdminAPIView):
         serializer.is_valid(raise_exception=True)
         services.update_payment_settings(request.user, serializer.validated_data, request=request)
         return Response(PaymentSettingsSerializer(_payment()).data)
+
+
+
+# --- File d'appels (Module 8) -------------------------------------------------------
+
+def _confirmation_tabs(now):
+    received = Q(status=OrderStatus.RECEIVED)
+    return {
+        "all": Q(),
+        "waiting": received & Q(next_callback_at__isnull=True),
+        "reminders": received & Q(next_callback_at__isnull=False),
+        "confirmed": ~Q(status__in=(OrderStatus.RECEIVED, OrderStatus.CANCELLED)),
+        "cancelled": Q(status=OrderStatus.CANCELLED),
+    }
+
+
+class _ConfirmationRowSerializer(serializers.BaseSerializer):
+    def to_representation(self, instance):
+        return confirmation_row(instance)
+
+
+class AdminConfirmationListView(_TabbedListView):
+    """GET /api/admin/confirmations (?tab=all|waiting|reminders|confirmed|cancelled&q=
+    &wilaya=&payment_method=&date_from=&date_to=&sort=&export=csv)
+
+    `meta.counts` : compteurs des onglets (KPI) ; `meta.reminders_due` : rappels echus ;
+    `meta.treated_session` : appels enregistres aujourd'hui par l'admin connecte.
+    """
+
+    serializer_class = _ConfirmationRowSerializer
+    SORTS = {
+        "created_at": "created_at", "total": "total", "number": "number",
+        "customer": "customer_name", "wilaya": "wilaya_code",
+        "next_callback_at": "next_callback_at",
+    }
+    export_filename = "confirmations"
+    export_fields = (
+        ("number", "N° commande"),
+        ("created_at", "Date"),
+        ("customer_name", "Client"),
+        ("customer_phone", "Téléphone"),
+        (lambda o: (o.shipping.get("wilaya") or {}).get("name", ""), "Wilaya"),
+        ("total", "Total"),
+        ("get_status_display", "Statut"),
+        ("confirmation_attempts", "Tentatives"),
+        ("next_callback_at", "Rappel"),
+    )
+
+    @property
+    def TABS(self):  # noqa: N802 (interface de _TabbedListView)
+        return _confirmation_tabs(timezone.now())
+
+    def base_queryset(self):
+        params = self.request.query_params.copy()
+        params.pop("status", None)
+        return _filter_orders(
+            Order.objects.select_related("user", "confirmation_locked_by").prefetch_related(
+                "items", "confirmation_log"
+            ),
+            params,
+        )
+
+    def get_queryset(self):
+        # File d'appels : par defaut les plus anciennes d'abord (rappels par echeance).
+        if not self.request.query_params.get("sort"):
+            tab = self.request.query_params.get("tab")
+            order = "next_callback_at" if tab == "reminders" else "created_at"
+            return self.filtered().order_by(order, "created_at")
+        return super().get_queryset()
+
+    def list(self, request, *args, **kwargs):
+        response = super().list(request, *args, **kwargs)
+        if isinstance(getattr(response, "data", None), dict) and "meta" in response.data:
+            response.data["meta"]["reminders_due"] = services.call_queue().filter(
+                next_callback_at__isnull=False
+            ).count()
+            response.data["meta"]["treated_session"] = services.treated_count(request.user)
+        return response
+
+
+def _confirmation_order(pk):
+    return get_object_or_404(
+        orders_queryset().select_related("confirmation_locked_by"), pk=pk
+    )
+
+
+def confirmation_response(request, pk, status_code=200):
+    order = _confirmation_order(pk)
+    return Response(
+        confirmation_detail(order, request, _history_counts(order), user=request.user),
+        status=status_code,
+    )
+
+
+class AdminConfirmationNextView(AdminAPIView):
+    """GET /api/admin/confirmations/next (?exclude=<id>,<id>) — prochaine commande a
+    appeler, verrouillee pour l'admin ; `{"order": null}` si la file est vide."""
+
+    def get(self, request):
+        exclude = [
+            value for value in request.query_params.get("exclude", "").split(",")
+            if value.strip()
+        ]
+        try:
+            order = services.next_to_call(request.user, exclude=exclude)
+        except (ValueError, DjangoValidationError):
+            raise serializers.ValidationError({"exclude": ["Identifiants invalides."]})
+        if order is None:
+            return Response({"order": None, "remaining": 0})
+        order = _confirmation_order(order.pk)
+        return Response({
+            "order": confirmation_detail(
+                order, request, _history_counts(order), user=request.user
+            ),
+            "remaining": services.call_queue().count(),
+        })
+
+
+class AdminConfirmationDetailView(AdminAPIView):
+    """GET /api/admin/confirmations/<id> — fiche d'appel (verrouille si possible) ;
+    DELETE — libere le verrou (l'admin quitte la fiche sans enregistrer)."""
+
+    def get(self, request, pk):
+        order = _confirmation_order(pk)
+        services.lock_for_call(order, request.user)
+        return confirmation_response(request, pk)
+
+    def delete(self, request, pk):
+        services.release_lock(_confirmation_order(pk), request.user)
+        return Response(status=204)
+
+
+class AdminConfirmationResultView(AdminAPIView):
+    """POST /api/admin/confirmations/<id>/result { result, notes, callback_at, address,
+    confirm_after_update, version }"""
+
+    def post(self, request, pk):
+        serializer = CallResultSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.record_call_result(
+            _confirmation_order(pk), actor=request.user, request=request,
+            **serializer.validated_data,
+        )
+        return confirmation_response(request, pk)
+
+
+class WorkflowSettingsView(AdminAPIView):
+    """GET / PATCH /api/admin/settings/workflow"""
+
+    def get(self, request):
+        return Response(services.workflow_settings())
+
+    def patch(self, request):
+        serializer = WorkflowSettingsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            services.update_workflow_settings(
+                request.user, serializer.validated_data, request=request
+            )
+        )

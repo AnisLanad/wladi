@@ -46,7 +46,11 @@
     "imageRequired": "Une image est obligatoire.",
     "days": "Format attendu : « 2-4 » ou « 3 » (jours ouvrés).",
     "hours": "Nombre d'heures entre 1 et 720.",
-    "paymentMethodRequired": "Au moins un moyen de paiement doit rester actif."
+    "paymentMethodRequired": "Au moins un moyen de paiement doit rester actif.",
+    "futureDate": "La date doit être dans le futur.",
+    "minutes": "Nombre de minutes entre 1 et 1440.",
+    "attempts": "Nombre entier entre 1 et 20.",
+    "hoursOrZero": "Nombre d'heures entre 0 et 720 (0 = désactivé)."
   },
   "nav": {
     "main": "Navigation principale",
@@ -115,11 +119,9 @@
     "dashboard": "Les indicateurs, commandes récentes et alertes arrivent avec le module « Dashboard admin & Reporting ».",
     "catalogue": "La gestion des catégories et produits arrive avec le module « Catalogue ».",
     "orders": "La liste et le détail des commandes arrivent avec le module « Commande & Paiement ».",
-    "confirmations": "La file d'appels de confirmation arrive avec le module « Confirmation téléphonique ».",
     "validations": "La validation des reçus CCP arrive avec le module « Commande & Paiement ».",
     "help": "Le centre d'aide sera ajouté ultérieurement.",
-    "settings_payment": "Les moyens de paiement arrivent avec le module « Paramètres boutique ».",
-    "settings_workflow": "La confirmation téléphonique et la gestion du stock arrivent avec le module « Paramètres boutique »."
+    "settings_payment": "Les moyens de paiement arrivent avec le module « Paramètres boutique »."
   },
   "settings": {
     "tabs": {
@@ -238,6 +240,37 @@
       "previewValidation": "Validation sous {hours} h",
       "activeModes": "Modes actifs",
       "noActiveMode": "Aucun moyen de paiement actif.",
+      "lastUpdateBy": "Dernière mise à jour : {date} par {user}",
+      "lastUpdate": "Dernière mise à jour : {date}"
+    },
+    "workflow": {
+      "loadError": "Impossible de charger les paramètres du workflow.",
+      "saved": "Paramètres du workflow enregistrés.",
+      "phoneConfirmation": "Confirmation téléphonique",
+      "autoConfirmation": "Confirmation automatique",
+      "autoConfirmationDescription": "Les commandes sont confirmées sans appel téléphonique. Déconseillé.",
+      "stockManagement": "Gestion du stock",
+      "autoUnpublish": "Dépublication automatique en cas de rupture totale",
+      "autoUnpublishDescription": "Le produit repasse en brouillon quand toutes ses variantes sont à 0 (hors précommande).",
+      "fields": {
+        "callback_delay_minutes": "Délai avant rappel (min)",
+        "max_attempts_before_cancellation": "Tentatives max avant annulation",
+        "confirmation_deadline_hours": "Délai de confirmation (h)",
+        "critical_stock_threshold": "Seuil d'alerte de stock (unités)",
+        "auto_cancel_hours_without_restock": "Annulation auto si stock non réapprovisionné (h)"
+      },
+      "hints": {
+        "callback_delay_minutes": "Après un appel sans réponse.",
+        "confirmation_deadline_hours": "Au-delà, une alerte « commandes à confirmer — délai dépassé » est envoyée.",
+        "critical_stock_threshold": "Une alerte apparaît sur le dashboard sous ce seuil.",
+        "auto_cancel_hours_without_restock": "Commandes en précommande non couvertes par le stock ; 0 = désactivé."
+      },
+      "summary": "Résumé",
+      "summaryPhone": "Chaque commande est confirmée par téléphone.",
+      "summaryAuto": "Confirmation automatique active : aucune commande n'est appelée.",
+      "summaryAttempts": "Annulation après {attempts} appel(s) sans réponse, rappel toutes les {minutes} min.",
+      "summaryUnpublish": "Les produits en rupture totale sont dépubliés.",
+      "summaryKeep": "Les produits en rupture restent publiés.",
       "lastUpdateBy": "Dernière mise à jour : {date} par {user}",
       "lastUpdate": "Dernière mise à jour : {date}"
     }
@@ -607,6 +640,11 @@
       "link": "Lien",
       "empty": "Aucun bandeau promo.",
       "searchPlaceholder": "Rechercher un bandeau"
+    },
+    "stockAlerts": {
+      "outOfStock": "{count, plural, one {# produit en rupture} other {# produits en rupture}} : {names}",
+      "lowStock": "{count, plural, one {# produit sous le seuil critique} other {# produits sous le seuil critique}} ({threshold} unités) : {names}",
+      "more": "et {count} autre(s)"
     }
   },
   "orders": {
@@ -788,5 +826,119 @@
     "reject": "Rejeter",
     "approve": "Approuver",
     "pendingAlert": "{count, plural, one {# reçu en attente de validation} other {# reçus en attente de validation}}"
+  },
+  "confirmations": {
+    "tabsLabel": "Filtrer les confirmations",
+    "searchPlaceholder": "Rechercher une commande, un client, un téléphone",
+    "launchQueue": "Lancer la file d'appels",
+    "queueEmpty": "Aucune commande à appeler pour le moment.",
+    "queueError": "Impossible de charger la file d'appels.",
+    "treatedSession": "Traitées aujourd'hui - ({count})",
+    "remindersDue": "{count, plural, one {# rappel à effectuer maintenant.} other {# rappels à effectuer maintenant.}}",
+    "empty": "Aucune commande dans cet onglet.",
+    "call": {
+      "title": "Commande à confirmer",
+      "loadError": "Impossible de charger la commande.",
+      "breadcrumb": "Fil d'Ariane",
+      "queueMode": "File d'appels",
+      "lockedBy": "Cette commande est ouverte par {user}. Évitez de l'appeler en même temps.",
+      "orderToConfirm": "Commande à confirmer",
+      "items": "{count, plural, one {# article} other {# articles}}",
+      "wilaya": "Wilaya",
+      "number": "N° commande",
+      "payment": "Paiement",
+      "date": "Date",
+      "address": "Adresse",
+      "history": {
+        "title": "Historique client",
+        "orders": "Commandes",
+        "delivered": "Livrées",
+        "cancelled": "Annulées",
+        "reliable": "✓ Bon historique — client fiable",
+        "risky": "⚠ Beaucoup d'annulations"
+      },
+      "attemptsTitle": "{count, plural, one {# appel} other {# appels}}",
+      "callbackOn": "Rappel le {date}",
+      "callResult": "Résultat de l'appel",
+      "results": {
+        "confirmed": "Confirmée par le client",
+        "cancelled_by_client": "Annulée par le client",
+        "unreachable": "Injoignable",
+        "wrong_number": "Mauvais numéro",
+        "callback_requested": "Rappel demandé",
+        "address_change_requested": "Changement d'adresse demandé"
+      },
+      "callbackAt": "Date et heure du rappel",
+      "attemptsLeft": "Tentative {done} sur {max} : la commande est annulée au-delà.",
+      "notes": "Notes (facultatif)",
+      "notesPlaceholder": "Informations complémentaires, changement d'adresse, préférence horaire…",
+      "save": "Enregistrer",
+      "saveAndNext": "Enregistrer et passer au suivant",
+      "skip": "Passer",
+      "next": "Commande suivante",
+      "alreadyProcessed": "Cette commande a déjà été traitée :",
+      "openOrder": "Voir la commande",
+      "conflict": "La commande a été modifiée entre-temps. Rechargez la fiche.",
+      "queueDone": "File d'appels terminée : aucune autre commande à appeler.",
+      "queueError": "Impossible de charger la commande suivante.",
+      "saved": {
+        "confirmed": "Commande {number} confirmée.",
+        "cancelled_by_client": "Commande {number} annulée.",
+        "unreachable": "Appel sans réponse enregistré ({number}).",
+        "wrong_number": "Mauvais numéro enregistré ({number}).",
+        "callback_requested": "Rappel planifié ({number}).",
+        "address_change_requested": "Adresse mise à jour ({number})."
+      },
+      "addressForm": {
+        "first_name": "Prénom",
+        "last_name": "Nom",
+        "phone": "Téléphone",
+        "wilaya": "Wilaya",
+        "commune": "Commune",
+        "street": "Adresse",
+        "postcode": "Code postal",
+        "choose": "Choisir…",
+        "confirmAfterUpdate": "Confirmer la commande avec la nouvelle adresse",
+        "feeNotice": "Les frais de livraison sont recalculés selon la nouvelle wilaya."
+      }
+    },
+    "attempts": "{count, plural, one {# tentative} other {# tentatives}}",
+    "lockedBy": "En cours de traitement par {user}",
+    "kpi": {
+      "waiting": "En attente",
+      "confirmed": "Confirmées",
+      "cancelled": "Annulées",
+      "reminders": "Rappels"
+    },
+    "tabs": {
+      "all": "Toutes",
+      "waiting": "En attente",
+      "confirmed": "Confirmées",
+      "cancelled": "Annulées",
+      "reminders": "Rappels"
+    },
+    "status": {
+      "waiting": "En attente",
+      "reminder": "Rappel",
+      "confirmed": "Confirmée",
+      "cancelled": "Annulée"
+    },
+    "columns": {
+      "number": "N° commande",
+      "client": "Client",
+      "phone": "Téléphone",
+      "wilaya": "Wilaya",
+      "total": "Total",
+      "status": "Statut",
+      "action": "Action"
+    },
+    "sort": {
+      "queue": "Ordre de la file",
+      "newest": "Plus récentes",
+      "totalDesc": "Montant décroissant",
+      "callback": "Date de rappel",
+      "wilaya": "Wilaya"
+    },
+    "callAction": "Appeler"
   }
 }

@@ -101,8 +101,31 @@ def _notify_out_of_stock(product):
     )
 
 
+def _notify_low_stock(product, threshold):
+    notify_admins(
+        AdminNotification.Kind.STOCK_ALERT,
+        f"Stock critique : {product.name}",
+        body=f"Plus que {product.stock} unité(s) (seuil : {threshold}).",
+        link=f"/catalogue/{product.pk}",
+    )
+
+
+def _auto_unpublish(product):
+    """Settings > Workflow : un produit publie sans stock (ni precommande) repasse en
+    brouillon ; journalise sans acteur."""
+    if product.status != Product.Status.PUBLISHED or product.allow_backorder:
+        return
+    product.status = Product.Status.DRAFT
+    product.save(update_fields=["status", "updated_at"])
+    log_admin_action(
+        None, "product.auto_unpublish", target=product,
+        changes={"status": [Product.Status.PUBLISHED, Product.Status.DRAFT]},
+    )
+
+
 def sync_stock(product, *, previous_stock=None):
-    """Recalcule le stock produit depuis ses variantes et alerte si il tombe a 0.
+    """Recalcule le stock produit depuis ses variantes et alerte au franchissement du
+    seuil critique puis de la rupture (Module 8 : depublication automatique optionnelle).
 
     Point d'entree unique des mouvements de stock (edition admin, commandes au Module 7).
     """
@@ -111,9 +134,35 @@ def sync_stock(product, *, previous_stock=None):
     if product.variants.exists():
         product.stock = product.variants.aggregate(total=Sum("stock"))["total"] or 0
         product.save(update_fields=["stock", "updated_at"])
+    store = StoreSettings.load()
+    threshold = store.critical_stock_threshold
     if previous_stock > 0 and product.stock <= 0:
         _notify_out_of_stock(product)
+        if store.auto_unpublish_out_of_stock:
+            _auto_unpublish(product)
+    elif previous_stock > threshold >= product.stock > 0:
+        _notify_low_stock(product, threshold)
     return product
+
+
+def stock_alerts(limit=5):
+    """Encart « Alertes stock » du dashboard : ruptures et stocks critiques."""
+    threshold = StoreSettings.load().critical_stock_threshold
+    active = Product.objects.exclude(status=Product.Status.ARCHIVED)
+    out = active.with_stock_status(Product.StockStatus.OUT_OF_STOCK).order_by("-updated_at")
+    low = active.filter(stock__gt=0, stock__lte=threshold).order_by("stock", "name")
+
+    def rows(queryset):
+        return [
+            {"id": str(p.pk), "name": p.name, "stock": p.stock, "status": p.status}
+            for p in queryset[:limit]
+        ]
+
+    return {
+        "threshold": threshold,
+        "out_of_stock": {"count": out.count(), "products": rows(out)},
+        "low_stock": {"count": low.count(), "products": rows(low)},
+    }
 
 
 def out_of_stock_count():

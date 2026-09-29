@@ -35,7 +35,13 @@ import '../../features/checkout/presentation/screens/order_placed_screen.dart';
 import '../../features/checkout/presentation/screens/receipt_upload_screen.dart';
 import '../../features/checkout/presentation/widgets/payment_methods_section.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
+import '../../features/checkout/data/checkout_repository_impl.dart';
+import '../../features/checkout/presentation/widgets/cancel_order_sheet.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/orders/domain/order_entities.dart';
+import '../../features/orders/presentation/providers/orders_providers.dart';
+import '../../features/orders/presentation/screens/my_purchases_screen.dart';
+import '../../features/orders/presentation/screens/order_tracking_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../shared/widgets/app_snackbar.dart';
 import '../presentation/splash_screen.dart';
@@ -229,8 +235,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               AppRoutes.orderReceipt,
               pathParameters: {'id': id},
             ),
-            // Écran de suivi : Module 8.
-            onTrackOrder: () => showAppSnackBar(context, comingSoonTracking),
+            onTrackOrder: () => context.pushNamed(
+              AppRoutes.orderTracking,
+              pathParameters: {'id': id},
+            ),
             onContinueShopping: () => context.goNamed(AppRoutes.home),
           );
         },
@@ -240,6 +248,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.path(AppRoutes.orderReceipt),
         builder: (context, state) =>
             ReceiptUploadScreen(orderId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        name: AppRoutes.orders,
+        path: AppRoutes.path(AppRoutes.orders),
+        builder: (context, state) => MyPurchasesScreen(
+          onOpenOrder: (id) => context.pushNamed(
+            AppRoutes.orderTracking,
+            pathParameters: {'id': id},
+          ),
+          onStartShopping: () => context.goNamed(AppRoutes.home),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.orderTracking,
+        path: AppRoutes.path(AppRoutes.orderTracking),
+        builder: (context, state) =>
+            _OrderTrackingStep(orderId: state.pathParameters['id']!),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => Consumer(
@@ -335,12 +360,6 @@ class _CartTab extends StatelessWidget {
     ),
   );
 }
-
-/// Message du bouton « Suivre ma commande » tant que le suivi (Module 8)
-/// n'est pas livré.
-const comingSoonTracking =
-    'Le suivi détaillé de la commande arrive bientôt. Nous vous appellerons '
-    'pour la confirmer.';
 
 /// « Commander » : étape livraison si le client a déjà une adresse, sinon
 /// saisie de l'adresse (Figma 28).
@@ -454,7 +473,52 @@ class _ProfileTab extends StatelessWidget {
         email: user?.email,
         onSignOut: () => ref.read(authProvider.notifier).signOut(),
         onOpenAddresses: () => context.pushNamed(AppRoutes.addresses),
+        onOpenPurchases: () => context.pushNamed(AppRoutes.orders),
       );
+    },
+  );
+}
+
+/// Suivi d'une commande (Figma 32) : la pop-up d'annulation (feature
+/// `checkout`) et l'envoi du reçu sont injectés dans la feature `orders`.
+class _OrderTrackingStep extends ConsumerWidget {
+  const _OrderTrackingStep({required this.orderId});
+
+  final String orderId;
+
+  Future<bool> _cancel(BuildContext context, WidgetRef ref) async {
+    try {
+      final placed = await ref.read(checkoutRepositoryProvider).order(orderId);
+      if (!context.mounted) return false;
+      final cancelled = await showCancelOrderSheet(context, placed);
+      if (cancelled == null) return false;
+      // Les onglets « En cours » / « Annulées » changent.
+      for (final tab in OrdersTab.values) {
+        ref.invalidate(ordersListProvider(tab));
+      }
+      return true;
+    } catch (_) {
+      if (context.mounted) {
+        showAppSnackBar(context, 'Impossible d’annuler la commande.');
+      }
+      return false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => OrderTrackingScreen(
+    orderId: orderId,
+    onCancel: (_) => _cancel(context, ref),
+    onUploadReceipt: () async {
+      await context.pushNamed(
+        AppRoutes.orderReceipt,
+        pathParameters: {'id': orderId},
+      );
+      ref.invalidate(orderDetailProvider(orderId));
+    },
+    onReordered: () {
+      ref.read(cartProvider.notifier).refresh();
+      context.goNamed(AppRoutes.cart);
     },
   );
 }

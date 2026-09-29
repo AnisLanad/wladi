@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem, OrderStatusHistory, PaymentReceipt, PaymentSettings
+from .models import (
+    ConfirmationAttempt,
+    Order,
+    OrderItem,
+    OrderStatusHistory,
+    PaymentReceipt,
+    PaymentSettings,
+    WorkflowSettings,
+)
 
 
 class OrderItemInline(admin.TabularInline):
@@ -26,6 +34,14 @@ class PaymentReceiptInline(admin.TabularInline):
     can_delete = False
 
 
+class ConfirmationAttemptInline(admin.TabularInline):
+    model = ConfirmationAttempt
+    extra = 0
+    readonly_fields = ("result", "notes", "callback_at", "admin", "created_at")
+    fields = readonly_fields
+    can_delete = False
+
+
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
     """Depannage uniquement : les transitions passent par l'admin Next.js (services)."""
@@ -36,9 +52,17 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ("number", "customer_name", "customer_phone", "user__email")
     readonly_fields = ("number", "user", "status", "payment_status", "subtotal", "shipping_fee",
                        "discount", "tax", "total", "shipping", "created_at")
-    inlines = (OrderItemInline, OrderStatusHistoryInline, PaymentReceiptInline)
+    inlines = (
+        OrderItemInline, OrderStatusHistoryInline, PaymentReceiptInline, ConfirmationAttemptInline,
+    )
 
 
 @admin.register(PaymentSettings)
 class PaymentSettingsAdmin(admin.ModelAdmin):
     list_display = ("__str__", "cod_enabled", "bank_transfer_enabled", "updated_at")
+
+
+@admin.register(WorkflowSettings)
+class WorkflowSettingsAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "auto_confirmation", "max_attempts_before_cancellation",
+                    "updated_at")

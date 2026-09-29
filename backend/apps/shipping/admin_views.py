@@ -6,6 +6,8 @@ from apps.core.admin_api import AdminAPIView
 from . import services
 from .models import DeliverySettings, Wilaya
 from .serializers import (
+    CommuneQuerySerializer,
+    CommuneSerializer,
     DeliverySettingsSerializer,
     WilayaSerializer,
     YalidineCredentialsSerializer,
@@ -22,6 +24,17 @@ class AdminWilayaListView(AdminAPIView):
         data = WilayaSerializer(
             Wilaya.objects.all(), many=True, context={"excluded_codes": excluded}
         ).data
+        return Response({"data": data, "meta": {"page": 1, "limit": len(data), "total": len(data)}})
+
+
+class AdminCommuneListView(AdminAPIView):
+    """GET /api/admin/geo/communes?wilaya=16 — changement d'adresse de la file d'appels."""
+
+    def get(self, request):
+        query = CommuneQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        communes = query.validated_data["wilaya"].communes.all()
+        data = CommuneSerializer(communes, many=True).data
         return Response({"data": data, "meta": {"page": 1, "limit": len(data), "total": len(data)}})
 
 

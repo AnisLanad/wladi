@@ -69,6 +69,8 @@ abstract final class ApiEndpoints {
 
   static String orderReceipt(String id) => '${order(id)}/receipt';
 
+  static String orderReorder(String id) => '${order(id)}/reorder';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

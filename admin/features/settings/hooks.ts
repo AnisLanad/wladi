@@ -10,15 +10,23 @@ import type {
   DeliverySettingsValues,
   GeneralSettingsValues,
   PaymentSettingsValues,
+  WorkflowSettingsValues,
   YalidineCredentialsValues,
 } from "./schemas";
-import type { DeliverySettings, StoreSettings, Wilaya, YalidineIntegration } from "./types";
+import type {
+  DeliverySettings,
+  StoreSettings,
+  Wilaya,
+  WorkflowSettings,
+  YalidineIntegration,
+} from "./types";
 
 export const settingsKeys = {
   all: ["settings"] as const,
   general: () => [...settingsKeys.all, "general"] as const,
   delivery: () => [...settingsKeys.all, "delivery"] as const,
   payment: () => [...settingsKeys.all, "payment"] as const,
+  workflow: () => [...settingsKeys.all, "workflow"] as const,
   wilayas: () => [...settingsKeys.all, "wilayas"] as const,
   yalidine: () => [...settingsKeys.all, "integrations", "yalidine"] as const,
 };
@@ -129,5 +137,24 @@ export function useUpdatePaymentSettings() {
     mutationFn: (values: PaymentSettingsValues) =>
       api.patch<PaymentSettings>("admin/settings/payment", values),
     onSuccess: (data) => queryClient.setQueryData(settingsKeys.payment(), data),
+  });
+}
+
+// --- Workflow (Module 8) ------------------------------------------------------
+
+export function useWorkflowSettings() {
+  return useQuery({
+    queryKey: settingsKeys.workflow(),
+    queryFn: ({ signal }) =>
+      api.get<WorkflowSettings>("admin/settings/workflow", undefined, signal),
+  });
+}
+
+export function useUpdateWorkflowSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: WorkflowSettingsValues) =>
+      api.patch<WorkflowSettings>("admin/settings/workflow", values),
+    onSuccess: (data) => queryClient.setQueryData(settingsKeys.workflow(), data),
   });
 }

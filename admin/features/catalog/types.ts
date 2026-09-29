@@ -182,3 +182,11 @@ export type EditorTab = (typeof EDITOR_TABS)[number];
 export const ATTRIBUTE_SUGGESTIONS: Record<string, string[]> = {
   electronics: ["Power", "Dimensions", "Weight", "Capacity"],
 };
+
+/** `GET /api/admin/stock-alerts` (encart du dashboard, Module 8). */
+export type StockAlertProduct = { id: string; name: string; stock: number; status: string };
+export type StockAlerts = {
+  threshold: number;
+  out_of_stock: { count: number; products: StockAlertProduct[] };
+  low_stock: { count: number; products: StockAlertProduct[] };
+};

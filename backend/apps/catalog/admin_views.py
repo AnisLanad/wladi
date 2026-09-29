@@ -414,3 +414,10 @@ class PromoStripViewSet(AuditedViewSet):
     search_fields = ("text",)
     ordering_fields = ("position", "created_at")
     ordering = ("position", "-created_at")
+
+
+class StockAlertsView(AdminAPIView):
+    """GET /api/admin/stock-alerts — ruptures et stocks critiques (dashboard, Module 8)."""
+
+    def get(self, request):
+        return Response(services.stock_alerts())

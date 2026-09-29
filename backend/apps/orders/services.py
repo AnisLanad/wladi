@@ -34,6 +34,8 @@ from apps.shipping.models import DeliveryMode
 from apps.shipping.yalidine import YalidineError
 
 from .models import (
+    ConfirmationAttempt,
+    ConfirmationResult,
     Order,
     OrderItem,
     OrderSequence,
@@ -43,6 +45,7 @@ from .models import (
     PaymentReceipt,
     PaymentSettings,
     PaymentStatus,
+    WorkflowSettings,
 )
 
 logger = logging.getLogger(__name__)
@@ -79,6 +82,16 @@ CANCEL_REASONS = {
     "other": "Autre raison",
 }
 ADMIN_CANCEL_REASON = "admin"
+# Annulations issues de la file d'appels / des taches periodiques (Module 8).
+SYSTEM_CANCEL_REASONS = {
+    "client_phone": "Annulée par le client (appel)",
+    "unreachable": "Client injoignable",
+    "out_of_stock": "Rupture de stock non réapprovisionnée",
+}
+
+
+def cancel_reason_label(code):
+    return CANCEL_REASONS.get(code) or SYSTEM_CANCEL_REASONS.get(code, "")
 
 RECEIPT_MAX_SIZE = 5 * 1024 * 1024
 # Signature des fichiers acceptes -> type MIME (le type annonce par le client est ignore).
@@ -431,6 +444,9 @@ def place_order(user, data, *, request=None):
             stock_deducted=deducted,
         )
     add_history(order, OrderStatus.RECEIVED, actor=user)
+    if WorkflowSettings.load().auto_confirmation:
+        # Settings > Workflow : confirmation sans appel (deconseille).
+        order = change_status(order, OrderStatus.CONFIRMED, note="Confirmation automatique")
     CartItem.objects.filter(pk__in=[line.item.pk for line in checkout.lines]).delete()
     Cart.objects.filter(pk=cart.pk).update(updated_at=now)
 
@@ -543,6 +559,12 @@ def change_status(order, new_status, *, actor=None, note="", request=None):
     if stamp:
         setattr(order, stamp, timezone.now())
         fields.append(stamp)
+    if new_status == OrderStatus.CONFIRMED:
+        # La commande sort de la file d'appels.
+        order.next_callback_at = None
+        order.confirmation_locked_by = None
+        order.confirmation_locked_at = None
+        fields += ["next_callback_at", "confirmation_locked_by", "confirmation_locked_at"]
     # COD : paye a la livraison ; recu approuve : solde a la livraison.
     if new_status == OrderStatus.DELIVERED and order.payment_status in (
         PaymentStatus.PENDING, PaymentStatus.APPROVED
@@ -582,8 +604,12 @@ def cancel_order(order, *, reason, note="", actor=None, by_customer=False, reque
     order.cancel_note = note[:500]
     order.cancelled_by = "customer" if by_customer else "admin"
     order.cancelled_at = now
+    order.next_callback_at = None
+    order.confirmation_locked_by = None
+    order.confirmation_locked_at = None
     order.save(update_fields=[
-        "status", "cancel_reason", "cancel_note", "cancelled_by", "cancelled_at", "updated_at",
+        "status", "cancel_reason", "cancel_note", "cancelled_by", "cancelled_at",
+        "next_callback_at", "confirmation_locked_by", "confirmation_locked_at", "updated_at",
     ])
     # Un recu en attente d'une commande annulee sort de la file de validation.
     order.receipts.filter(status=PaymentReceipt.Status.PENDING).update(
@@ -592,10 +618,10 @@ def cancel_order(order, *, reason, note="", actor=None, by_customer=False, reque
         validated_at=now,
         updated_at=now,
     )
-    label = CANCEL_REASONS.get(reason, "")
+    label = cancel_reason_label(reason)
     history_note = " — ".join(part for part in (label, note) if part)
     add_history(order, OrderStatus.CANCELLED, actor=actor, note=history_note)
-    if not by_customer:
+    if not by_customer and actor is not None:
         log_admin_action(
             actor, "order.cancel", target=order,
             changes={"status": [previous, OrderStatus.CANCELLED], "reason": note},
@@ -838,3 +864,462 @@ def available_actions(order):
             and order.payment_status not in (PaymentStatus.APPROVED, PaymentStatus.PAID)
         ),
     }
+
+
+# --- Settings > Workflow (Module 8) -------------------------------------------------
+
+WORKFLOW_FIELDS = (
+    "auto_confirmation",
+    "callback_delay_minutes",
+    "max_attempts_before_cancellation",
+    "confirmation_deadline_hours",
+    "auto_cancel_hours_without_restock",
+)
+# Champs stock portes par `StoreSettings` (utilises par le catalogue).
+STOCK_FIELDS = ("critical_stock_threshold", "auto_unpublish_out_of_stock")
+
+
+def workflow_settings():
+    """Parametres Workflow + stock, a plat (`GET /api/admin/settings/workflow`)."""
+    workflow, store = WorkflowSettings.load(), StoreSettings.load()
+    return {
+        **{name: getattr(workflow, name) for name in WORKFLOW_FIELDS},
+        **{name: getattr(store, name) for name in STOCK_FIELDS},
+        "updated_at": max(workflow.updated_at, store.updated_at),
+        "updated_by": getattr(workflow.updated_by, "email", None),
+    }
+
+
+@transaction.atomic
+def update_workflow_settings(actor, data, *, request=None):
+    workflow, store = WorkflowSettings.load(), StoreSettings.load()
+    changes = {}
+    for instance, names in ((workflow, WORKFLOW_FIELDS), (store, STOCK_FIELDS)):
+        fields = [f for f in names if f in data]
+        before = {f: getattr(instance, f) for f in fields}
+        for name in fields:
+            setattr(instance, name, data[name])
+        changed = diff(before, {f: getattr(instance, f) for f in fields})
+        if changed:
+            changes.update(changed)
+            instance.save()
+    if changes:
+        workflow.updated_by = actor
+        workflow.save(update_fields=["updated_by", "updated_at"])
+        log_admin_action(
+            actor, "settings.workflow.update", target=workflow, changes=changes, request=request
+        )
+    return workflow_settings()
+
+
+# --- Confirmation telephonique (Module 8) -------------------------------------------
+
+# Au-dela, le verrou d'une commande ouverte par un autre admin est ignore.
+LOCK_TTL = timedelta(minutes=10)
+FAILED_RESULTS = (ConfirmationResult.UNREACHABLE, ConfirmationResult.WRONG_NUMBER)
+
+
+def _lock_expired_before(now=None):
+    return (now or timezone.now()) - LOCK_TTL
+
+
+def locked_by_other(order, user, now=None):
+    """Admin qui traite la commande en ce moment (autre que `user`), sinon `None`."""
+    if (
+        order.confirmation_locked_by_id
+        and order.confirmation_locked_by_id != user.pk
+        and order.confirmation_locked_at
+        and order.confirmation_locked_at > _lock_expired_before(now)
+    ):
+        return order.confirmation_locked_by
+    return None
+
+
+def lock_for_call(order, user, now=None):
+    """Pose le verrou souple (sans toucher `updated_at`, qui sert de version)."""
+    now = now or timezone.now()
+    if order.status != OrderStatus.RECEIVED or locked_by_other(order, user, now):
+        return False
+    Order.objects.filter(pk=order.pk).update(
+        confirmation_locked_by=user, confirmation_locked_at=now
+    )
+    order.confirmation_locked_by, order.confirmation_locked_at = user, now
+    return True
+
+
+def call_queue(now=None):
+    """Commandes a appeler maintenant : rappels dus (plus anciens d'abord) puis nouvelles."""
+    from django.db.models import Q
+
+    now = now or timezone.now()
+    return Order.objects.filter(status=OrderStatus.RECEIVED).filter(
+        Q(next_callback_at__isnull=True) | Q(next_callback_at__lte=now)
+    )
+
+
+@transaction.atomic
+def next_to_call(user, *, exclude=None, now=None):
+    """Prochaine commande de la file, verrouillee pour `user` (`None` : file vide).
+
+    Les commandes verrouillees par un autre admin (verrou de moins de 10 min) sont
+    sautees ; `exclude` permet de passer une commande sans l'avoir traitee.
+    """
+    from django.db.models import F, Q
+
+    now = now or timezone.now()
+    queue = call_queue(now).exclude(
+        Q(confirmation_locked_at__gt=_lock_expired_before(now))
+        & ~Q(confirmation_locked_by=user)
+        & Q(confirmation_locked_by__isnull=False)
+    )
+    if exclude:
+        queue = queue.exclude(pk__in=exclude)
+    order = (
+        queue.select_for_update(skip_locked=True, of=("self",))
+        .order_by(
+            F("next_callback_at").asc(nulls_last=True), "created_at"
+        )
+        .first()
+    )
+    if order is None:
+        return None
+    lock_for_call(order, user, now)
+    return order
+
+
+def release_lock(order, user):
+    Order.objects.filter(pk=order.pk, confirmation_locked_by=user).update(
+        confirmation_locked_by=None, confirmation_locked_at=None
+    )
+
+
+def _update_address(order, address):
+    """Changement d'adresse demande au telephone : met a jour l'instantane et les frais."""
+    from apps.shipping.models import Commune
+
+    ship = dict(order.shipping or {})
+    wilaya = shipping_services.get_wilaya(address["wilaya_code"])
+    commune = Commune.objects.filter(pk=address["commune_id"], wilaya=wilaya).first()
+    if commune is None:
+        raise business_error(
+            "Cette commune n'appartient pas à la wilaya choisie.", "INVALID_COMMUNE",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+    wilaya_changed = (ship.get("wilaya") or {}).get("code") != wilaya.code
+    mode = order.delivery_mode or DeliveryMode.HOME
+    if wilaya_changed and mode == DeliveryMode.STOPDESK:
+        # Le bureau choisi n'est plus dans la bonne wilaya : livraison a domicile.
+        mode = DeliveryMode.HOME
+        ship["stopdesk"] = None
+    quote = shipping_services.quote(wilaya, mode=mode, subtotal=order.subtotal)
+    for key in ("first_name", "last_name", "phone", "street", "postcode"):
+        if key in address:
+            ship[key] = address[key]
+    ship.update({
+        "wilaya": {"code": wilaya.code, "name": wilaya.name},
+        "commune": {"id": commune.pk, "name": commune.name},
+        "mode": mode,
+        "mode_label": DeliveryMode(mode).label,
+        "delivery_days": quote["delivery_days"],
+    })
+    before = {"address": order.shipping, "shipping_fee": str(order.shipping_fee)}
+    order.shipping = ship
+    order.wilaya_code = wilaya.code
+    order.delivery_mode = mode
+    order.customer_name = f"{ship.get('first_name', '')} {ship.get('last_name', '')}".strip()
+    order.customer_phone = ship.get("phone", order.customer_phone)
+    order.shipping_fee = quote["fee"]
+    order.total = order.subtotal - order.discount + order.shipping_fee + order.tax
+    order.save(update_fields=[
+        "shipping", "wilaya_code", "delivery_mode", "customer_name", "customer_phone",
+        "shipping_fee", "total", "updated_at",
+    ])
+    return {"before": before, "after": {"address": ship, "shipping_fee": str(order.shipping_fee)}}
+
+
+def _check_version(order, version):
+    """Verrouillage optimiste : la commande n'a pas change depuis son ouverture."""
+    if version is not None and order.updated_at != version:
+        raise business_error(
+            "Cette commande vient d'être modifiée par un autre administrateur.",
+            "CONFIRMATION_CONFLICT", status_code=status.HTTP_409_CONFLICT,
+        )
+
+
+@transaction.atomic
+def record_call_result(order, *, actor, result, notes="", callback_at=None, address=None,
+                       confirm_after_update=True, version=None, request=None, now=None):
+    """Enregistre le resultat d'un appel et applique la transition correspondante.
+
+    - confirme -> `confirmed` ; annule -> `cancelled` (motif « client_phone ») ;
+    - injoignable / mauvais numero -> tentative comptee, rappel apres
+      `callback_delay_minutes`, annulation au-dela de `max_attempts_before_cancellation` ;
+    - rappel demande -> rappel a la date choisie ;
+    - changement d'adresse -> instantane + frais mis a jour, puis confirmation (par defaut).
+    """
+    now = now or timezone.now()
+    order = _locked(order)
+    if order.status != OrderStatus.RECEIVED:
+        raise business_error(
+            "Cette commande n'est plus en attente de confirmation.", "ORDER_NOT_PENDING",
+            status_code=status.HTTP_409_CONFLICT, current=order.status,
+        )
+    other = locked_by_other(order, actor, now)
+    if other is not None:
+        raise business_error(
+            f"Cette commande est en cours de traitement par {other.email}.",
+            "CONFIRMATION_LOCKED", status_code=status.HTTP_409_CONFLICT,
+        )
+    _check_version(order, version)
+    workflow = WorkflowSettings.load()
+    notes = (notes or "").strip()[:500]
+    attempt = ConfirmationAttempt.objects.create(
+        order=order, admin=actor, result=result, notes=notes,
+        callback_at=callback_at if result == ConfirmationResult.CALLBACK_REQUESTED else None,
+    )
+    changes = {"result": result}
+    fields = ["confirmation_locked_by", "confirmation_locked_at", "updated_at"]
+    order.confirmation_locked_by = None
+    order.confirmation_locked_at = None
+
+    if result == ConfirmationResult.ADDRESS_CHANGE_REQUESTED:
+        changes["address"] = _update_address(order, address)
+
+    if result in FAILED_RESULTS:
+        order.confirmation_attempts += 1
+        order.next_callback_at = now + timedelta(minutes=workflow.callback_delay_minutes)
+        fields += ["confirmation_attempts", "next_callback_at"]
+    elif result == ConfirmationResult.CALLBACK_REQUESTED:
+        order.next_callback_at = callback_at
+        fields.append("next_callback_at")
+    order.save(update_fields=fields)
+    log_admin_action(actor, f"confirmation.{result}", target=order, changes=changes,
+                     request=request)
+
+    if result == ConfirmationResult.CONFIRMED or (
+        result == ConfirmationResult.ADDRESS_CHANGE_REQUESTED and confirm_after_update
+    ):
+        order = change_status(
+            order, OrderStatus.CONFIRMED, actor=actor,
+            note=notes or "Confirmée par téléphone", request=request,
+        )
+    elif result == ConfirmationResult.CANCELLED_BY_CLIENT:
+        order = cancel_order(order, reason="client_phone", note=notes, actor=actor,
+                             request=request)
+    elif result in FAILED_RESULTS and (
+        order.confirmation_attempts >= workflow.max_attempts_before_cancellation
+    ):
+        order = cancel_order(
+            order, reason="unreachable",
+            note=f"{order.confirmation_attempts} tentative(s) d'appel sans succès.",
+            actor=actor, request=request,
+        )
+    return order, attempt
+
+
+def treated_count(user, now=None):
+    """Appels enregistres par `user` depuis minuit (« Treated this session »)."""
+    now = timezone.localtime(now or timezone.now())
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    return ConfirmationAttempt.objects.filter(admin=user, created_at__gte=start).count()
+
+
+def confirmation_status(order, now=None):
+    """Statut affiche dans la file : waiting | reminder | confirmed | cancelled."""
+    now = now or timezone.now()
+    if order.status == OrderStatus.CANCELLED:
+        return "cancelled"
+    if order.status != OrderStatus.RECEIVED:
+        return "confirmed"
+    if order.next_callback_at is not None:
+        return "reminder"
+    return "waiting"
+
+
+# --- Taches periodiques (commande `check_confirmations`) ----------------------------
+
+def notify_confirmation_deadline(now=None):
+    """Alerte (une fois par commande) les commandes non confirmees au-dela du delai."""
+    now = now or timezone.now()
+    hours = WorkflowSettings.load().confirmation_deadline_hours
+    late = Order.objects.filter(
+        status=OrderStatus.RECEIVED,
+        created_at__lt=now - timedelta(hours=hours),
+        confirmation_alerted_at__isnull=True,
+    )
+    count = late.count()
+    if not count:
+        return 0
+    notify_admins(
+        AdminNotification.Kind.CONFIRMATION,
+        f"{count} commande(s) à confirmer — délai dépassé",
+        body=f"Commandes en attente d'appel depuis plus de {hours} h.",
+        link="/confirmations?tab=waiting",
+    )
+    late.update(confirmation_alerted_at=now)
+    return count
+
+
+def cancel_unreachable_orders():
+    """Annule les commandes ayant atteint le nombre maximal d'appels sans reponse."""
+    maximum = WorkflowSettings.load().max_attempts_before_cancellation
+    cancelled = 0
+    for order in Order.objects.filter(
+        status=OrderStatus.RECEIVED, confirmation_attempts__gte=maximum
+    ):
+        cancel_order(
+            order, reason="unreachable",
+            note=f"{order.confirmation_attempts} tentative(s) d'appel sans succès.",
+        )
+        cancelled += 1
+    return cancelled
+
+
+def _missing_stock(item):
+    """Quantite encore a fournir d'une ligne en precommande (0 si le stock la couvre)."""
+    missing = item.quantity - item.stock_deducted
+    if missing <= 0:
+        return 0
+    holder = item.variant if item.variant_id else item.product
+    stock = max(getattr(holder, "stock", 0) or 0, 0) if holder is not None else 0
+    return max(missing - stock, 0)
+
+
+def cancel_stalled_backorders(now=None):
+    """Annule les commandes bloquees par une rupture non reapprovisionnee dans le delai.
+
+    Concerne les commandes `received|confirmed` dont une ligne en precommande n'est
+    toujours pas couverte par le stock `auto_cancel_hours_without_restock` h apres
+    la commande (0 = desactive).
+    """
+    now = now or timezone.now()
+    hours = WorkflowSettings.load().auto_cancel_hours_without_restock
+    if not hours:
+        return 0
+    candidates = Order.objects.filter(
+        status__in=(OrderStatus.RECEIVED, OrderStatus.CONFIRMED),
+        created_at__lt=now - timedelta(hours=hours),
+        items__is_backorder=True,
+    ).distinct().prefetch_related("items__product", "items__variant")
+    cancelled = 0
+    for order in candidates:
+        if any(_missing_stock(item) for item in order.items.all() if item.is_backorder):
+            cancel_order(
+                order, reason="out_of_stock",
+                note=f"Stock non réapprovisionné sous {hours} h.",
+            )
+            cancelled += 1
+    if cancelled:
+        notify_admins(
+            AdminNotification.Kind.STOCK_ALERT,
+            f"{cancelled} commande(s) annulée(s) : rupture non réapprovisionnée",
+            link="/orders?tab=cancelled",
+        )
+    return cancelled
+
+
+# --- Suivi client (Module 8) --------------------------------------------------------
+
+CUSTOMER_TABS = {
+    "in_progress": (
+        OrderStatus.RECEIVED, OrderStatus.CONFIRMED, OrderStatus.PREPARING,
+        OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY,
+    ),
+    "completed": (OrderStatus.DELIVERED,),
+    "cancelled": (OrderStatus.CANCELLED,),
+}
+
+
+def tracking_url(order):
+    if not order.tracking_number or order.delivery_service != "yalidine":
+        return None
+    from urllib.parse import quote
+
+    return settings.YALIDINE_TRACKING_URL.format(tracking=quote(order.tracking_number))
+
+
+@transaction.atomic
+def reorder(user, order):
+    """« Commander a nouveau » : remet les articles encore disponibles dans le panier.
+
+    Les quantites sont plafonnees au stock / a la limite par article ; les produits
+    retires, depublies ou en rupture sont ignores (`skipped`, avec la raison).
+    """
+    limit = cart_services.max_qty_per_order()
+    added, skipped = [], []
+    for item in order.items.select_related("product", "variant"):
+        product, variant = item.product, item.variant
+        entry = {"order_item_id": item.pk, "name": item.product_name}
+        if product is None or product.status != Product.Status.PUBLISHED:
+            skipped.append({**entry, "reason": "unavailable"})
+            continue
+        if item.variant_id is not None and variant is None:
+            skipped.append({**entry, "reason": "unavailable"})
+            continue
+        existing = CartItem.objects.filter(
+            cart__user=user, product=product, variant=variant
+        ).values_list("quantity", flat=True).first() or 0
+        room = cart_services.max_quantity(product, variant, limit) - existing
+        quantity = min(item.quantity, room)
+        if quantity <= 0:
+            reason = (
+                "out_of_stock" if cart_services.max_quantity(product, variant, limit) <= 0
+                else "max_quantity"
+            )
+            skipped.append({**entry, "reason": reason})
+            continue
+        cart_services.add_item(user, product, variant, quantity)
+        added.append({**entry, "quantity": quantity, "requested": item.quantity})
+    return {"added": added, "skipped": skipped}
+
+
+# --- Synchronisation Yalidine (polling, commande `sync_yalidine`) --------------------
+
+# Statut Yalidine (`last_status`) -> statut de commande.
+YALIDINE_STATUS_MAP = {
+    "Sorti en livraison": OrderStatus.OUT_FOR_DELIVERY,
+    "En livraison": OrderStatus.OUT_FOR_DELIVERY,
+    "Livré": OrderStatus.DELIVERED,
+}
+
+
+def apply_carrier_status(order, carrier_status, now=None):
+    """Enregistre le statut transporteur et fait avancer la commande si besoin."""
+    now = now or timezone.now()
+    Order.objects.filter(pk=order.pk).update(
+        carrier_status=(carrier_status or "")[:80], carrier_synced_at=now
+    )
+    order.carrier_status, order.carrier_synced_at = carrier_status or "", now
+    target = YALIDINE_STATUS_MAP.get(carrier_status)
+    if target is None or target == order.status or not can_transition(order, target):
+        return None
+    return change_status(order, target, note=f"Yalidine : {carrier_status}")
+
+
+def sync_carrier_statuses(now=None, *, client=None):
+    """Interroge Yalidine pour les colis en cours (au plus une fois par intervalle)."""
+    from django.db.models import Q
+
+    now = now or timezone.now()
+    client = client or shipping_services.yalidine_client()
+    if client is None:
+        return 0
+    stale = now - timedelta(minutes=settings.YALIDINE_SYNC_MINUTES)
+    orders = Order.objects.filter(
+        status__in=(OrderStatus.SHIPPED, OrderStatus.OUT_FOR_DELIVERY),
+        delivery_service="yalidine",
+    ).exclude(tracking_number="").filter(
+        Q(carrier_synced_at__isnull=True) | Q(carrier_synced_at__lt=stale)
+    )
+    updated = 0
+    for order in orders:
+        try:
+            carrier_status = client.parcel_status(order.tracking_number)
+        except YalidineError as exc:
+            logger.warning("Suivi Yalidine indisponible (%s) : %s", order.number, exc)
+            if exc.status is None or exc.is_auth_error:
+                break  # inutile d'insister pour les autres colis
+            continue
+        if apply_carrier_status(order, carrier_status, now) is not None:
+            updated += 1
+    return updated

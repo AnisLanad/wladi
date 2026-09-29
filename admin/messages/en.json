@@ -46,7 +46,11 @@
     "imageRequired": "An image is required.",
     "days": "Expected format: “2-4” or “3” (business days).",
     "hours": "Number of hours between 1 and 720.",
-    "paymentMethodRequired": "At least one payment method must stay enabled."
+    "paymentMethodRequired": "At least one payment method must stay enabled.",
+    "futureDate": "The date must be in the future.",
+    "minutes": "Number of minutes between 1 and 1440.",
+    "attempts": "Whole number between 1 and 20.",
+    "hoursOrZero": "Number of hours between 0 and 720 (0 = disabled)."
   },
   "nav": {
     "main": "Main navigation",
@@ -115,11 +119,9 @@
     "dashboard": "KPIs, recent orders and alerts come with the “Admin dashboard & Reporting” module.",
     "catalogue": "Category and product management comes with the “Catalogue” module.",
     "orders": "Order list and details come with the “Checkout & Payment” module.",
-    "confirmations": "The confirmation call queue comes with the “Phone confirmation” module.",
     "validations": "CCP receipt validation comes with the “Checkout & Payment” module.",
     "help": "The help center will be added later.",
-    "settings_payment": "Payment methods come with the “Store settings” module.",
-    "settings_workflow": "Phone confirmation and stock management come with the “Store settings” module."
+    "settings_payment": "Payment methods come with the “Store settings” module."
   },
   "settings": {
     "tabs": {
@@ -238,6 +240,37 @@
       "previewValidation": "Validation within {hours} h",
       "activeModes": "Active modes",
       "noActiveMode": "No active payment method.",
+      "lastUpdateBy": "Last update: {date} by {user}",
+      "lastUpdate": "Last update: {date}"
+    },
+    "workflow": {
+      "loadError": "Unable to load workflow settings.",
+      "saved": "Workflow settings saved.",
+      "phoneConfirmation": "Telephone confirmation",
+      "autoConfirmation": "Automatic confirmation",
+      "autoConfirmationDescription": "Orders are confirmed without a phone call. Not recommended.",
+      "stockManagement": "Stock management",
+      "autoUnpublish": "Automatic unpublishing if completely out of stock",
+      "autoUnpublishDescription": "The product goes back to draft when all its variants are at 0 (except backorders).",
+      "fields": {
+        "callback_delay_minutes": "Delay before callback (min)",
+        "max_attempts_before_cancellation": "Max attempts before cancellation",
+        "confirmation_deadline_hours": "Confirmation deadline (h)",
+        "critical_stock_threshold": "Global stock alert threshold (units)",
+        "auto_cancel_hours_without_restock": "Auto cancellation if stock not replenished (h)"
+      },
+      "hints": {
+        "callback_delay_minutes": "After a first unanswered call.",
+        "confirmation_deadline_hours": "Beyond this, an \"orders to confirm – deadline exceeded\" alert is sent.",
+        "critical_stock_threshold": "An alert appears on the dashboard below this threshold.",
+        "auto_cancel_hours_without_restock": "Backorders not covered by stock; 0 = disabled."
+      },
+      "summary": "Summary",
+      "summaryPhone": "Every order is confirmed by phone.",
+      "summaryAuto": "Automatic confirmation is on: no order is called.",
+      "summaryAttempts": "Cancelled after {attempts} unanswered call(s), callback every {minutes} min.",
+      "summaryUnpublish": "Products completely out of stock are unpublished.",
+      "summaryKeep": "Out-of-stock products stay published.",
       "lastUpdateBy": "Last update: {date} by {user}",
       "lastUpdate": "Last update: {date}"
     }
@@ -607,6 +640,11 @@
       "link": "Link",
       "empty": "No promo strips.",
       "searchPlaceholder": "Search a strip"
+    },
+    "stockAlerts": {
+      "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}: {names}",
+      "lowStock": "{count, plural, one {# product below the critical threshold} other {# products below the critical threshold}} ({threshold} units): {names}",
+      "more": "and {count} more"
     }
   },
   "orders": {
@@ -788,5 +826,119 @@
     "reject": "Reject",
     "approve": "Approve",
     "pendingAlert": "{count, plural, one {# receipt pending validation} other {# receipts pending validation}}"
+  },
+  "confirmations": {
+    "tabsLabel": "Filter confirmations",
+    "searchPlaceholder": "Search an order, a client, a phone",
+    "launchQueue": "Launch the call queue",
+    "queueEmpty": "No order to call right now.",
+    "queueError": "Unable to load the call queue.",
+    "treatedSession": "Treated today - ({count})",
+    "remindersDue": "{count, plural, one {# callback due now.} other {# callbacks due now.}}",
+    "empty": "No order in this tab.",
+    "call": {
+      "title": "Order to be confirmed",
+      "loadError": "Unable to load the order.",
+      "breadcrumb": "Breadcrumb",
+      "queueMode": "Call queue",
+      "lockedBy": "This order is open by {user}. Avoid calling at the same time.",
+      "orderToConfirm": "Order to be confirmed",
+      "items": "{count, plural, one {# item} other {# items}}",
+      "wilaya": "Wilaya",
+      "number": "Order number",
+      "payment": "Payment",
+      "date": "Date",
+      "address": "Address",
+      "history": {
+        "title": "Client history",
+        "orders": "Orders",
+        "delivered": "Delivered",
+        "cancelled": "Canceled",
+        "reliable": "✓ Good history — reliable client",
+        "risky": "⚠ Many cancellations"
+      },
+      "attemptsTitle": "{count, plural, one {# call} other {# calls}}",
+      "callbackOn": "Callback on {date}",
+      "callResult": "Call result",
+      "results": {
+        "confirmed": "Confirmed by the client",
+        "cancelled_by_client": "Cancelled by the client",
+        "unreachable": "Unreachable",
+        "wrong_number": "Wrong number",
+        "callback_requested": "Callback requested",
+        "address_change_requested": "Address change requested"
+      },
+      "callbackAt": "Callback date and time",
+      "attemptsLeft": "Attempt {done} of {max}: the order is cancelled beyond that.",
+      "notes": "Notes (optional)",
+      "notesPlaceholder": "Additional information, address change, time preference…",
+      "save": "Save",
+      "saveAndNext": "Save and move to next",
+      "skip": "Skip",
+      "next": "Next order",
+      "alreadyProcessed": "This order has already been processed:",
+      "openOrder": "Open the order",
+      "conflict": "The order was changed in the meantime. Reload it.",
+      "queueDone": "Call queue done: no other order to call.",
+      "queueError": "Unable to load the next order.",
+      "saved": {
+        "confirmed": "Order {number} confirmed.",
+        "cancelled_by_client": "Order {number} cancelled.",
+        "unreachable": "Unanswered call recorded ({number}).",
+        "wrong_number": "Wrong number recorded ({number}).",
+        "callback_requested": "Callback scheduled ({number}).",
+        "address_change_requested": "Address updated ({number})."
+      },
+      "addressForm": {
+        "first_name": "First name",
+        "last_name": "Last name",
+        "phone": "Phone",
+        "wilaya": "Wilaya",
+        "commune": "Commune",
+        "street": "Address",
+        "postcode": "Postcode",
+        "choose": "Choose…",
+        "confirmAfterUpdate": "Confirm the order with the new address",
+        "feeNotice": "Shipping fees are recalculated for the new wilaya."
+      }
+    },
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "lockedBy": "Being handled by {user}",
+    "kpi": {
+      "waiting": "Waiting",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "reminders": "Reminders"
+    },
+    "tabs": {
+      "all": "All",
+      "waiting": "Waiting",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled",
+      "reminders": "Reminders"
+    },
+    "status": {
+      "waiting": "Waiting",
+      "reminder": "Reminder",
+      "confirmed": "Confirmed",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "number": "Order ID",
+      "client": "Client",
+      "phone": "Phone number",
+      "wilaya": "Wilaya",
+      "total": "Total",
+      "status": "Status",
+      "action": "Action"
+    },
+    "sort": {
+      "queue": "Queue order",
+      "newest": "Newest",
+      "totalDesc": "Highest total",
+      "callback": "Callback date",
+      "wilaya": "Wilaya"
+    },
+    "callAction": "Call"
   }
 }

@@ -4,6 +4,9 @@
 - `OrderStatusHistory` : journal de chaque changement de statut (timeline) ;
 - `PaymentReceipt` : recu de virement / CCP envoye par le client, valide par l'admin ;
 - `PaymentSettings` : moyens de paiement actifs et coordonnees bancaires (singleton).
+
+Module 8 : `ConfirmationAttempt` (journal des appels de confirmation) et
+`WorkflowSettings` (Settings > Workflow : confirmation telephonique, rupture).
 """
 import uuid
 from decimal import Decimal
@@ -89,6 +92,22 @@ class Order(UUIDModel, TimeStampedModel):
     shipped_at = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
+    # --- Confirmation telephonique (Module 8) ---
+    # Appels sans reponse (injoignable / mauvais numero) : annulation au-dela du maximum.
+    confirmation_attempts = models.PositiveSmallIntegerField(default=0)
+    # Rappel planifie (injoignable -> delai de rappel ; rappel demande -> date choisie).
+    next_callback_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    # Verrou souple de la file d'appels : un seul admin a la fois sur une commande.
+    confirmation_locked_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+    confirmation_locked_at = models.DateTimeField(null=True, blank=True)
+    # Alerte « delai de confirmation depasse » deja envoyee (une fois par commande).
+    confirmation_alerted_at = models.DateTimeField(null=True, blank=True)
+    # --- Suivi transporteur (Module 8) ---
+    carrier_status = models.CharField(max_length=80, blank=True)
+    carrier_synced_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "commande"
@@ -235,6 +254,85 @@ class PaymentSettings(TimeStampedModel):
 
     def __str__(self):
         return "Parametres de paiement"
+
+    def save(self, *args, **kwargs):
+        self.pk = self.SINGLETON_PK
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=cls.SINGLETON_PK)
+        return obj
+
+
+class ConfirmationResult(models.TextChoices):
+    """Resultats d'appel de la maquette « Order to be confirmed » (6 valeurs, pas d'autres)."""
+
+    CONFIRMED = "confirmed", "Confirmée par le client"
+    CANCELLED_BY_CLIENT = "cancelled_by_client", "Annulée par le client"
+    UNREACHABLE = "unreachable", "Injoignable"
+    WRONG_NUMBER = "wrong_number", "Mauvais numéro"
+    CALLBACK_REQUESTED = "callback_requested", "Rappel demandé"
+    ADDRESS_CHANGE_REQUESTED = "address_change_requested", "Changement d'adresse demandé"
+
+
+class ConfirmationAttempt(models.Model):
+    """Un appel de confirmation (file d'appels du back-office)."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="confirmation_log")
+    admin = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="confirmation_attempts",
+    )
+    result = models.CharField(max_length=30, choices=ConfirmationResult.choices)
+    notes = models.CharField(max_length=500, blank=True)
+    callback_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "appel de confirmation"
+        verbose_name_plural = "appels de confirmation"
+        ordering = ("-created_at", "-id")
+
+    def __str__(self):
+        return f"{self.order_id} · {self.result}"
+
+
+class WorkflowSettings(TimeStampedModel):
+    """Settings > Workflow (singleton, pk = 1).
+
+    Le seuil de stock critique et la depublication automatique vivent dans
+    `StoreSettings` (utilises par le catalogue) ; l'API Workflow les expose ensemble.
+    """
+
+    SINGLETON_PK = 1
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=SINGLETON_PK, editable=False)
+    auto_confirmation = models.BooleanField("confirmation automatique", default=False)
+    callback_delay_minutes = models.PositiveSmallIntegerField(
+        "delai avant rappel (min)", default=30
+    )
+    max_attempts_before_cancellation = models.PositiveSmallIntegerField(
+        "tentatives max avant annulation", default=3
+    )
+    confirmation_deadline_hours = models.PositiveSmallIntegerField(
+        "delai de confirmation (h)", default=24
+    )
+    # 0 = desactive.
+    auto_cancel_hours_without_restock = models.PositiveSmallIntegerField(
+        "annulation si pas de reapprovisionnement (h)", default=48
+    )
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="+",
+    )
+
+    class Meta:
+        verbose_name = "parametres workflow"
+        verbose_name_plural = "parametres workflow"
+
+    def __str__(self):
+        return "Parametres workflow"
 
     def save(self, *args, **kwargs):
         self.pk = self.SINGLETON_PK

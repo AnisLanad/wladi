@@ -31,6 +31,10 @@ class StoreSettings(TimeStampedModel):
     logo = models.ImageField("logo", upload_to="store/", blank=True)
     # Seuil « stock faible » des produits (edite dans Settings > Workflow, Module 8).
     critical_stock_threshold = models.PositiveIntegerField("seuil de stock critique", default=5)
+    # Settings > Workflow : un produit sans stock (toutes variantes a 0) repasse en brouillon.
+    auto_unpublish_out_of_stock = models.BooleanField(
+        "depublication automatique en rupture", default=False
+    )
     # Quantite maximale d'un meme article (ligne de panier / de commande), Module 5.
     max_qty_per_order = models.PositiveIntegerField(
         "quantite max par article", default=10
@@ -86,6 +90,7 @@ class AdminNotification(models.Model):
         NEW_ORDER = "new_order", "Nouvelle commande"
         PENDING_RECEIPT = "pending_receipt", "Reçu à valider"
         STOCK_ALERT = "stock_alert", "Alerte stock"
+        CONFIRMATION = "confirmation", "Confirmation d'appel"
         WEEKLY_REPORT = "weekly_report", "Rapport hebdomadaire"
         SYSTEM = "system", "Système"
 
@@ -127,6 +132,7 @@ class AdminPreferences(models.Model):
     # Type de notification -> preference qui l'autorise (SYSTEM : toujours envoyee).
     KIND_FIELDS = {
         AdminNotification.Kind.NEW_ORDER: "notify_new_orders",
+        AdminNotification.Kind.CONFIRMATION: "notify_new_orders",
         AdminNotification.Kind.PENDING_RECEIPT: "notify_pending_receipts",
         AdminNotification.Kind.STOCK_ALERT: "notify_stock_alerts",
         AdminNotification.Kind.WEEKLY_REPORT: "notify_weekly_reports",

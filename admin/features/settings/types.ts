@@ -54,3 +54,16 @@ export type YalidineIntegration = {
   last_error: string;
   stats: { shipments: number; delivered: number; returned: number } | null;
 };
+
+/** `GET /api/admin/settings/workflow` (confirmation téléphonique + stock). */
+export type WorkflowSettings = {
+  auto_confirmation: boolean;
+  callback_delay_minutes: number;
+  max_attempts_before_cancellation: number;
+  confirmation_deadline_hours: number;
+  auto_cancel_hours_without_restock: number;
+  critical_stock_threshold: number;
+  auto_unpublish_out_of_stock: boolean;
+  updated_at: string;
+  updated_by: string | null;
+};

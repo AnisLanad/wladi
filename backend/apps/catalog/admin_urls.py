@@ -14,6 +14,7 @@ product = "products/<uuid:pk>"
 
 urlpatterns = [
     path("products", views.ProductListCreateView.as_view(), name="admin-products"),
+    path("stock-alerts", views.StockAlertsView.as_view(), name="admin-stock-alerts"),
     path("products/bulk", views.ProductBulkView.as_view(), name="admin-products-bulk"),
     path(product, views.ProductDetailView.as_view(), name="admin-product-detail"),
     path(f"{product}/publish", views.ProductPublishView.as_view(), name="admin-product-publish"),

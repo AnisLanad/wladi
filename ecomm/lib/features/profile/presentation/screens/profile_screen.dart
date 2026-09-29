@@ -5,7 +5,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 /// Onglet « Profil » — contenu complet livré par le module profile
-/// (Module 8). Affiche pour l'instant l'utilisateur et la déconnexion.
+/// (Module 9). Affiche pour l'instant l'utilisateur et la déconnexion.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
@@ -13,6 +13,7 @@ class ProfileScreen extends StatelessWidget {
     this.email,
     this.onSignOut,
     this.onOpenAddresses,
+    this.onOpenPurchases,
   });
 
   final String? displayName;
@@ -21,6 +22,30 @@ class ProfileScreen extends StatelessWidget {
 
   /// « Mes adresses » (Module 6), fourni par le routeur.
   final VoidCallback? onOpenAddresses;
+
+  /// « Mes achats » (Module 8), fourni par le routeur.
+  final VoidCallback? onOpenPurchases;
+
+  Widget _menuItem(IconData icon, String label, VoidCallback onTap) => Column(
+    children: [
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon, color: AppColors.iconPrimary),
+        title: Text(
+          label,
+          style: AppTypography.body1Medium.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
+        trailing: const Icon(
+          Icons.chevron_right,
+          color: AppColors.iconSecondary,
+        ),
+        onTap: onTap,
+      ),
+      const Divider(height: 1),
+    ],
+  );
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -75,28 +100,20 @@ class ProfileScreen extends StatelessWidget {
             style: AppTypography.body1.copyWith(color: AppColors.textSecondary),
           ),
         const SizedBox(height: 32),
-        if (onOpenAddresses != null) ...[
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(
-              Icons.location_on_outlined,
-              color: AppColors.iconPrimary,
-            ),
-            title: Text(
-              'Mes adresses',
-              style: AppTypography.body1Medium.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            trailing: const Icon(
-              Icons.chevron_right,
-              color: AppColors.iconSecondary,
-            ),
-            onTap: onOpenAddresses,
+        if (onOpenPurchases != null)
+          _menuItem(
+            Icons.receipt_long_outlined,
+            'Mes achats',
+            onOpenPurchases!,
           ),
-          const Divider(height: 1),
+        if (onOpenAddresses != null)
+          _menuItem(
+            Icons.location_on_outlined,
+            'Mes adresses',
+            onOpenAddresses!,
+          ),
+        if (onOpenPurchases != null || onOpenAddresses != null)
           const SizedBox(height: 24),
-        ],
         if (onSignOut != null)
           AppButton.secondary(
             label: 'Se déconnecter',

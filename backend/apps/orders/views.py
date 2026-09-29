@@ -1,8 +1,5 @@
-"""Checkout et commandes cote client (Module 7).
-
-La liste « Mes achats », le reorder et le suivi detaille arrivent au Module 8 ;
-`GET /api/orders/<id>` sert des maintenant l'ecran « Commande passee » et l'envoi du recu.
-"""
+"""Checkout et commandes cote client (Module 7) ; « Mes achats », suivi et reorder (Module 8)."""
+from django.db.models import Count, Q
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -11,8 +8,10 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.pagination import StandardPagination
+
 from . import services
-from .models import Order
+from .models import Order, OrderStatus
 from .serializers import (
     CheckoutSerializer,
     CustomerCancelSerializer,
@@ -21,6 +20,7 @@ from .serializers import (
     checkout_payload,
     latest_receipt,
     order_detail_data,
+    order_summary_data,
     orders_queryset,
     payment_payload,
 )
@@ -54,7 +54,28 @@ class CheckoutPreviewView(APIView):
 
 
 class OrderCreateView(APIView):
-    """POST /api/orders — cree la commande a partir du panier."""
+    """GET /api/orders (« Mes achats » : ?tab=in_progress|completed|cancelled, ?status=)
+    et POST /api/orders (cree la commande a partir du panier)."""
+
+    def get(self, request):
+        base = Order.objects.filter(user=request.user)
+        queryset = base.prefetch_related("items").order_by("-created_at")
+        tab = request.query_params.get("tab")
+        if tab in services.CUSTOMER_TABS:
+            queryset = queryset.filter(status__in=services.CUSTOMER_TABS[tab])
+        status_param = request.query_params.get("status")
+        if status_param in OrderStatus.values:
+            queryset = queryset.filter(status=status_param)
+        paginator = StandardPagination()
+        page = paginator.paginate_queryset(queryset, request, view=self)
+        response = paginator.get_paginated_response(
+            [order_summary_data(order, request) for order in page]
+        )
+        response.data["meta"]["counts"] = base.aggregate(**{
+            name: Count("pk", filter=Q(status__in=statuses))
+            for name, statuses in services.CUSTOMER_TABS.items()
+        })
+        return response
 
     def post(self, request):
         serializer = PlaceOrderSerializer(data=request.data)
@@ -118,3 +139,17 @@ class OrderReceiptFileView(APIView):
         if receipt is None:
             raise Http404
         return receipt_file_response(receipt)
+
+
+class OrderReorderView(APIView):
+    """POST /api/orders/<id>/reorder — remet les articles disponibles dans le panier."""
+
+    def post(self, request, pk):
+        order = get_order(request, pk)
+        result = services.reorder(request.user, order)
+        if not result["added"]:
+            raise services.business_error(
+                "Aucun article de cette commande n'est disponible actuellement.",
+                "NOTHING_TO_REORDER", skipped=result["skipped"],
+            )
+        return Response(result)

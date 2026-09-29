@@ -35,4 +35,23 @@ urlpatterns = [
     ),
     path("receipts/<int:pk>/file", views.AdminReceiptFileView.as_view(), name="admin-receipt-file"),
     path("settings/payment", views.PaymentSettingsView.as_view(), name="admin-settings-payment"),
+    path(
+        "settings/workflow", views.WorkflowSettingsView.as_view(), name="admin-settings-workflow"
+    ),
+    path("confirmations", views.AdminConfirmationListView.as_view(), name="admin-confirmations"),
+    path(
+        "confirmations/next",
+        views.AdminConfirmationNextView.as_view(),
+        name="admin-confirmation-next",
+    ),
+    path(
+        "confirmations/<uuid:pk>",
+        views.AdminConfirmationDetailView.as_view(),
+        name="admin-confirmation-detail",
+    ),
+    path(
+        "confirmations/<uuid:pk>/result",
+        views.AdminConfirmationResultView.as_view(),
+        name="admin-confirmation-result",
+    ),
 ]

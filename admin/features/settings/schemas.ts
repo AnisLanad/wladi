@@ -95,3 +95,27 @@ export const paymentSettingsSchema = z
 
 export type PaymentSettingsInput = z.input<typeof paymentSettingsSchema>;
 export type PaymentSettingsValues = z.output<typeof paymentSettingsSchema>;
+
+/** Entier saisi comme texte (champ de formulaire), envoyé comme nombre. */
+const integer = (min: number, max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .refine(
+      (value) => /^\d{1,6}$/.test(value) && Number(value) >= min && Number(value) <= max,
+      message,
+    )
+    .transform(Number);
+
+export const workflowSettingsSchema = z.object({
+  auto_confirmation: z.boolean(),
+  callback_delay_minutes: integer(1, 1440, "minutes"),
+  max_attempts_before_cancellation: integer(1, 20, "attempts"),
+  confirmation_deadline_hours: integer(1, 720, "hours"),
+  critical_stock_threshold: integer(0, 100000, "integer"),
+  auto_cancel_hours_without_restock: integer(0, 720, "hoursOrZero"),
+  auto_unpublish_out_of_stock: z.boolean(),
+});
+
+export type WorkflowSettingsInput = z.input<typeof workflowSettingsSchema>;
+export type WorkflowSettingsValues = z.output<typeof workflowSettingsSchema>;

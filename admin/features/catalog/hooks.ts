@@ -22,6 +22,7 @@ import type {
   ProductVariant,
   ProductWrite,
   ReferenceResource,
+  StockAlerts,
   VariantWrite,
 } from "./types";
 
@@ -35,7 +36,18 @@ export const catalogKeys = {
     [...catalogKeys.reference(resource), "list", params] as const,
   referenceAll: (resource: ReferenceResource) =>
     [...catalogKeys.reference(resource), "all"] as const,
+  stockAlerts: () => [...catalogKeys.products(), "stock-alerts"] as const,
 };
+
+// --- Alertes stock (Module 8) -----------------------------------------------------
+
+export function useStockAlerts() {
+  return useQuery({
+    queryKey: catalogKeys.stockAlerts(),
+    queryFn: ({ signal }) => api.get<StockAlerts>("admin/stock-alerts", undefined, signal),
+    staleTime: 60_000,
+  });
+}
 
 // --- Produits -------------------------------------------------------------------
 

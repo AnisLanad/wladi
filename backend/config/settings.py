@@ -135,6 +135,12 @@ YALIDINE_API_URL = os.getenv("YALIDINE_API_URL", "https://api.yalidine.app/v1/")
 YALIDINE_TIMEOUT = float(os.getenv("YALIDINE_TIMEOUT", "10"))
 # Wilaya d'expedition des colis Yalidine (champ `from_wilaya_name`, Module 7).
 YALIDINE_FROM_WILAYA = os.getenv("YALIDINE_FROM_WILAYA", "Alger")
+# Page publique de suivi d'un colis ({tracking} = numero), lien « Ouvrir Yalidine » (Module 8).
+YALIDINE_TRACKING_URL = os.getenv(
+    "YALIDINE_TRACKING_URL", "https://yalidine.com/suivre-un-colis/?tracking={tracking}"
+)
+# Intervalle minimal (min) entre deux synchronisations du statut d'un colis (polling).
+YALIDINE_SYNC_MINUTES = int(os.getenv("YALIDINE_SYNC_MINUTES", "30"))
 
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).

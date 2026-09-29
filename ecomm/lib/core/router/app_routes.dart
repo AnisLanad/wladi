@@ -55,6 +55,11 @@ abstract final class AppRoutes {
   /// Envoi du reçu de paiement d'une commande, paramètre `:id`.
   static const orderReceipt = 'order-receipt';
 
+  /// « Mes achats » et suivi d'une commande (Figma 32, paramètre `:id`) —
+  /// Module 8.
+  static const orders = 'orders';
+  static const orderTracking = 'order-tracking';
+
   /// Écran d'attente du Module 10.
   static const notifications = 'notifications';
 
@@ -86,6 +91,8 @@ abstract final class AppRoutes {
     checkoutNewAddress: '/checkout/address/new',
     checkoutPlaced: '/checkout/placed/:id',
     orderReceipt: '/orders/:id/receipt',
+    orders: '/orders',
+    orderTracking: '/orders/:id',
   };
 
   /// Segment relatif d'une sous-route (`/search/results` → `results`).
