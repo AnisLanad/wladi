@@ -26,7 +26,8 @@
     "none": "None",
     "actions": "Actions",
     "remove": "Remove",
-    "back": "Back"
+    "back": "Back",
+    "loadError": "Unable to load data."
   },
   "validation": {
     "required": "This field is required.",
@@ -82,7 +83,8 @@
       "fr": "Français",
       "en": "English"
     },
-    "promotions": "Promotions"
+    "promotions": "Promotions",
+    "customers": "Customers"
   },
   "auth": {
     "title": "Back-office sign in",
@@ -267,7 +269,78 @@
   },
   "dashboard": {
     "title": "Overview",
-    "greeting": "Hello {name}! Check out what's happening"
+    "greeting": "Hello {name}! Check out what's happening",
+    "period": {
+      "label": "KPI period",
+      "week": "Last 7 days",
+      "month": "Last 30 days",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply"
+    },
+    "comparison": {
+      "week": "From last week",
+      "month": "From previous 30 days",
+      "custom": "From previous period",
+      "yesterday": "From yesterday"
+    },
+    "points": "pts",
+    "kpis": {
+      "revenue": "Revenue",
+      "ordersToday": "Orders today",
+      "confirmationRate": "Confirmation rate",
+      "totalTransactions": "Total Transactions"
+    },
+    "recentOrders": {
+      "title": "Recent orders",
+      "viewAll": "View all",
+      "empty": "No orders yet.",
+      "columns": {
+        "number": "Order ID",
+        "client": "Client",
+        "wilaya": "Wilaya",
+        "status": "Status",
+        "total": "Total",
+        "delivery": "Delivery"
+      },
+      "mode": {
+        "home": "Home delivery",
+        "stopdesk": "Stop-desk"
+      }
+    },
+    "alerts": {
+      "title": "Pending alerts",
+      "none": "No alerts: everything is up to date.",
+      "toConfirm": {
+        "title": "{count, plural, one {# order to confirm} other {# orders to confirm}}",
+        "overdue": "Deadline exceeded · Action required",
+        "onTime": "To call within {hours} h"
+      },
+      "receipts": {
+        "title": "{count, plural, one {# receipt pending} other {# receipts pending}}",
+        "description": "Manual validation required",
+        "overdue": "Manual validation required · {count} overdue"
+      },
+      "outOfStock": {
+        "title": "{count, plural, one {# product out of stock} other {# products out of stock}}",
+        "more": "and {count} more"
+      },
+      "lowStock": {
+        "title": "{count, plural, one {# product low on stock} other {# products low on stock}}",
+        "description": "{threshold} units or less"
+      }
+    },
+    "chart": {
+      "title": "Revenue per day",
+      "total": "Period total: {amount}",
+      "seriesLabel": "Displayed series",
+      "revenue": "Collected revenue",
+      "transactions": "Transactions",
+      "orders": "{count, plural, =0 {No orders} one {# order} other {# orders}}",
+      "date": "Date",
+      "ordersColumn": "Orders"
+    }
   },
   "comingSoon": {
     "title": "Coming soon",
@@ -554,14 +627,72 @@
       "actor": "Administrator (A → Z)"
     },
     "filters": {
-      "title": "Filter the log"
+      "title": "Filter the log",
+      "domain": "Domain",
+      "dateFrom": "From",
+      "dateTo": "To"
     },
     "actions": {
       "settings_update": "Settings updated",
       "profile_update": "Profile updated",
       "profile_password_change": "Password changed",
       "session_revoke": "Session revoked",
-      "account_delete": "Account deleted"
+      "account_delete": "Account deleted",
+      "customer_deactivate": "Customer deactivated",
+      "customer_activate": "Customer reactivated",
+      "order_cancel": "Order cancelled",
+      "order_status_confirmed": "Order confirmed",
+      "order_status_preparing": "Order preparing",
+      "order_status_shipped": "Order shipped",
+      "order_status_out_for_delivery": "Order out for delivery",
+      "order_status_delivered": "Order delivered",
+      "receipt_approve": "Receipt approved",
+      "receipt_reject": "Receipt rejected",
+      "product_create": "Product created",
+      "product_update": "Product updated",
+      "product_delete": "Product deleted",
+      "product_publish": "Product published",
+      "product_archive": "Product archived",
+      "product_unpublish": "Product unpublished",
+      "category_delete": "Category deleted",
+      "coupon_create": "Coupon created",
+      "coupon_update": "Coupon updated",
+      "coupon_delete": "Coupon deleted",
+      "promotion_create": "Promotion created",
+      "promotion_update": "Promotion updated",
+      "promotion_delete": "Promotion deleted",
+      "review_approve": "Review approved",
+      "review_reject": "Review rejected",
+      "review_delete": "Review deleted",
+      "campaign_create": "Campaign created",
+      "campaign_send": "Campaign sent",
+      "settings_delivery_update": "Delivery settings updated",
+      "settings_payment_update": "Payment settings updated",
+      "settings_workflow_update": "Workflow settings updated",
+      "integration_connect": "Integration connected",
+      "integration_disconnect": "Integration disconnected"
+    },
+    "domains": {
+      "order": "Orders",
+      "receipt": "Receipts",
+      "confirmation": "Confirmations",
+      "product": "Products",
+      "category": "Categories",
+      "color": "Colors",
+      "brand": "Brands",
+      "coupon": "Coupons",
+      "promotion": "Promotions",
+      "review": "Reviews",
+      "campaign": "Campaigns",
+      "notification_template": "Notification templates",
+      "page": "Pages",
+      "support": "Support",
+      "settings": "Settings",
+      "profile": "Profile",
+      "session": "Sessions",
+      "account": "Account",
+      "integration": "Integrations",
+      "customer": "Customers"
     }
   },
   "catalog": {
@@ -1465,6 +1596,93 @@
         "selected": "{count, plural, =0 {No product selected} one {# product selected} other {# products selected}}",
         "selectedLabel": "Selected products",
         "remove": "Remove {name}"
+      }
+    }
+  },
+  "customers": {
+    "status": {
+      "active": "Active",
+      "inactive": "Deactivated",
+      "deleted": "Deleted"
+    },
+    "list": {
+      "searchPlaceholder": "Search a customer (name, email, phone)",
+      "tabsLabel": "Filter customers",
+      "empty": "No customers found.",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "inactive": "Deactivated"
+      },
+      "columns": {
+        "customer": "Customer",
+        "phone": "Phone",
+        "orders": "Orders",
+        "totalSpent": "Total spent",
+        "lastOrder": "Last order",
+        "createdAt": "Signed up",
+        "status": "Status",
+        "open": "Open profile"
+      },
+      "sort": {
+        "newest": "Newest sign-ups",
+        "oldest": "Oldest sign-ups",
+        "totalSpent": "Top spenders",
+        "orders": "Most orders",
+        "lastOrder": "Last order",
+        "name": "Name (A → Z)"
+      }
+    },
+    "detail": {
+      "title": "Customer profile",
+      "breadcrumb": "Breadcrumb",
+      "loadError": "Unable to load this customer.",
+      "statsTitle": "Statistics",
+      "infoTitle": "Information",
+      "addressesTitle": "Addresses",
+      "noAddress": "No saved address.",
+      "defaultAddress": "Default",
+      "stats": {
+        "orders": "Orders",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "inProgress": "In progress",
+        "totalSpent": "Total spent",
+        "averageOrder": "Average order"
+      },
+      "info": {
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "verified": "Email verified",
+        "createdAt": "Signed up",
+        "lastLogin": "Last login",
+        "sessions": "Active sessions",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "orders": {
+        "title": "Order history",
+        "empty": "This customer has not placed any order.",
+        "columns": {
+          "number": "Order ID",
+          "date": "Date",
+          "wilaya": "Wilaya",
+          "status": "Status",
+          "total": "Total"
+        }
+      },
+      "activation": {
+        "deactivate": "Deactivate account",
+        "activate": "Reactivate account",
+        "deactivateTitle": "Deactivate this customer account?",
+        "deactivateDescription": "The customer is signed out of all devices and can no longer sign in. Their orders are kept.",
+        "activateTitle": "Reactivate this customer account?",
+        "activateDescription": "The customer will be able to sign in to the app again.",
+        "reason": "Reason (optional, visible in the audit log)",
+        "deactivated": "Account deactivated.",
+        "activated": "Account reactivated.",
+        "error": "The operation failed."
       }
     }
   }

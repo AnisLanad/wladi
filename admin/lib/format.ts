@@ -21,6 +21,15 @@ export function formatPrice(
   return `${formatted} ${currency}`;
 }
 
+/** `12345.5` -> `12 345,50` (montant sans devise, pour les KPI « valeur + unité »). */
+export function formatAmount(value: number | string, locale = "fr"): string {
+  const amount = typeof value === "string" ? Number(value) : value;
+  return new Intl.NumberFormat(locale === "fr" ? "fr-FR" : "en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
 export function formatDate(value: string | Date, locale = "fr"): string {
   return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-GB", {
     day: "2-digit",

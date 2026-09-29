@@ -12,6 +12,8 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.models import update_last_login
 from django.core.files.storage import default_storage
 from django.db import transaction
+from django.db.models import Count, DecimalField, Max, OuterRef, Q, Subquery, Sum, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import AuthenticationFailed
@@ -255,6 +257,15 @@ def is_admin(user):
 def authenticate_user(request, *, email, password, admin_only=False):
     user = authenticate(request, email=email.lower(), password=password)
     if user is None:
+        disabled = User.objects.filter(email=email.lower(), is_active=False).first()
+        if disabled is not None and disabled.deleted_at is None and disabled.check_password(
+            password
+        ):
+            raise ApiError(
+                "Ce compte a été désactivé. Contactez le support.",
+                status_code=status.HTTP_403_FORBIDDEN,
+                error_code="ACCOUNT_DISABLED",
+            )
         raise ApiError(
             "Email ou mot de passe incorrect.",
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -490,3 +501,73 @@ def delete_customer_account(user, *, password):
     user.save()
     if avatar:
         transaction.on_commit(lambda: default_storage.delete(avatar))
+
+
+# --- Back-office : clients (Module 13) ------------------------------------------------
+
+def customers():
+    """Comptes clients (hors administrateurs), avec leurs agregats de commandes."""
+    from django.apps import apps
+
+    order_model = apps.get_model("orders", "Order")
+    not_cancelled = ~Q(orders__status="cancelled")
+    last_phone = order_model.objects.filter(user=OuterRef("pk")).exclude(
+        customer_phone=""
+    ).order_by("-created_at").values("customer_phone")[:1]
+    return (
+        User.objects.filter(role=User.Role.CUSTOMER, is_staff=False)
+        .annotate(
+            orders_count=Count("orders", distinct=True),
+            total_spent=Coalesce(
+                Sum("orders__total", filter=not_cancelled),
+                Value(0),
+                output_field=DecimalField(max_digits=14, decimal_places=2),
+            ),
+            last_order_at=Max("orders__created_at"),
+            last_order_phone=Subquery(last_phone),
+        )
+    )
+
+
+def customer_status(user):
+    if user.deleted_at is not None:
+        return "deleted"
+    return "active" if user.is_active else "inactive"
+
+
+def _customer_or_404(user_id):
+    user = User.objects.filter(pk=user_id, role=User.Role.CUSTOMER, is_staff=False).first()
+    if user is None:
+        raise ApiError("Client introuvable.", status_code=404, error_code="NOT_FOUND")
+    return user
+
+
+@transaction.atomic
+def set_customer_active(actor, user_id, *, active, reason="", request=None):
+    """Desactive (sessions revoquees, connexion refusee) ou reactive un compte client."""
+    from apps.backoffice.services import log_admin_action  # import circulaire sinon
+
+    user = _customer_or_404(user_id)
+    if user.deleted_at is not None:
+        raise ApiError(
+            "Ce compte a été supprimé par le client.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            error_code="ACCOUNT_DELETED",
+        )
+    if user.is_active == active:
+        return user
+    user.is_active = active
+    user.save(update_fields=["is_active", "updated_at"])
+    if not active:
+        revoke_all_sessions(user)
+    changes = {"is_active": [not active, active]}
+    if reason:
+        changes["reason"] = reason
+    log_admin_action(
+        actor,
+        "customer.activate" if active else "customer.deactivate",
+        target=user,
+        changes=changes,
+        request=request,
+    )
+    return user

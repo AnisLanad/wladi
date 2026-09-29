@@ -26,7 +26,8 @@
     "none": "Aucun",
     "actions": "Actions",
     "remove": "Retirer",
-    "back": "Retour"
+    "back": "Retour",
+    "loadError": "Impossible de charger les données."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -82,7 +83,8 @@
       "fr": "Français",
       "en": "English"
     },
-    "promotions": "Promotions"
+    "promotions": "Promotions",
+    "customers": "Clients"
   },
   "auth": {
     "title": "Connexion au back-office",
@@ -267,7 +269,78 @@
   },
   "dashboard": {
     "title": "Vue d'ensemble",
-    "greeting": "Bonjour {name} ! Voici ce qui se passe"
+    "greeting": "Bonjour {name} ! Voici ce qui se passe",
+    "period": {
+      "label": "Période des indicateurs",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours",
+      "custom": "Personnalisée",
+      "from": "Du",
+      "to": "Au",
+      "apply": "Appliquer"
+    },
+    "comparison": {
+      "week": "vs semaine précédente",
+      "month": "vs 30 jours précédents",
+      "custom": "vs période précédente",
+      "yesterday": "vs hier"
+    },
+    "points": "pts",
+    "kpis": {
+      "revenue": "Chiffre d'affaires",
+      "ordersToday": "Commandes du jour",
+      "confirmationRate": "Taux de confirmation",
+      "totalTransactions": "Total des transactions"
+    },
+    "recentOrders": {
+      "title": "Commandes récentes",
+      "viewAll": "Voir tout",
+      "empty": "Aucune commande pour le moment.",
+      "columns": {
+        "number": "N° commande",
+        "client": "Client",
+        "wilaya": "Wilaya",
+        "status": "Statut",
+        "total": "Total",
+        "delivery": "Livraison"
+      },
+      "mode": {
+        "home": "À domicile",
+        "stopdesk": "Stop-desk"
+      }
+    },
+    "alerts": {
+      "title": "Alertes en attente",
+      "none": "Aucune alerte : tout est à jour.",
+      "toConfirm": {
+        "title": "{count, plural, one {# commande à confirmer} other {# commandes à confirmer}}",
+        "overdue": "Délai dépassé · Action requise",
+        "onTime": "À appeler dans les {hours} h"
+      },
+      "receipts": {
+        "title": "{count, plural, one {# reçu en attente} other {# reçus en attente}}",
+        "description": "Validation manuelle requise",
+        "overdue": "Validation manuelle requise · {count} en retard"
+      },
+      "outOfStock": {
+        "title": "{count, plural, one {# produit en rupture de stock} other {# produits en rupture de stock}}",
+        "more": "et {count} autre(s)"
+      },
+      "lowStock": {
+        "title": "{count, plural, one {# produit en stock faible} other {# produits en stock faible}}",
+        "description": "{threshold} unités ou moins"
+      }
+    },
+    "chart": {
+      "title": "Chiffre d'affaires par jour",
+      "total": "Total de la période : {amount}",
+      "seriesLabel": "Série affichée",
+      "revenue": "CA encaissé",
+      "transactions": "Transactions",
+      "orders": "{count, plural, =0 {Aucune commande} one {# commande} other {# commandes}}",
+      "date": "Date",
+      "ordersColumn": "Commandes"
+    }
   },
   "comingSoon": {
     "title": "Bientôt disponible",
@@ -554,14 +627,72 @@
       "actor": "Administrateur (A → Z)"
     },
     "filters": {
-      "title": "Filtrer le journal"
+      "title": "Filtrer le journal",
+      "domain": "Domaine",
+      "dateFrom": "Du",
+      "dateTo": "Au"
     },
     "actions": {
       "settings_update": "Paramètres modifiés",
       "profile_update": "Profil modifié",
       "profile_password_change": "Mot de passe changé",
       "session_revoke": "Session révoquée",
-      "account_delete": "Compte supprimé"
+      "account_delete": "Compte supprimé",
+      "customer_deactivate": "Client désactivé",
+      "customer_activate": "Client réactivé",
+      "order_cancel": "Commande annulée",
+      "order_status_confirmed": "Commande confirmée",
+      "order_status_preparing": "Commande en préparation",
+      "order_status_shipped": "Commande expédiée",
+      "order_status_out_for_delivery": "Commande en livraison",
+      "order_status_delivered": "Commande livrée",
+      "receipt_approve": "Reçu approuvé",
+      "receipt_reject": "Reçu rejeté",
+      "product_create": "Produit créé",
+      "product_update": "Produit modifié",
+      "product_delete": "Produit supprimé",
+      "product_publish": "Produit publié",
+      "product_archive": "Produit archivé",
+      "product_unpublish": "Produit dépublié",
+      "category_delete": "Catégorie supprimée",
+      "coupon_create": "Code promo créé",
+      "coupon_update": "Code promo modifié",
+      "coupon_delete": "Code promo supprimé",
+      "promotion_create": "Promotion créée",
+      "promotion_update": "Promotion modifiée",
+      "promotion_delete": "Promotion supprimée",
+      "review_approve": "Avis approuvé",
+      "review_reject": "Avis refusé",
+      "review_delete": "Avis supprimé",
+      "campaign_create": "Campagne créée",
+      "campaign_send": "Campagne envoyée",
+      "settings_delivery_update": "Livraison modifiée",
+      "settings_payment_update": "Paiement modifié",
+      "settings_workflow_update": "Workflow modifié",
+      "integration_connect": "Intégration connectée",
+      "integration_disconnect": "Intégration déconnectée"
+    },
+    "domains": {
+      "order": "Commandes",
+      "receipt": "Reçus",
+      "confirmation": "Confirmations",
+      "product": "Produits",
+      "category": "Catégories",
+      "color": "Couleurs",
+      "brand": "Marques",
+      "coupon": "Codes promo",
+      "promotion": "Promotions",
+      "review": "Avis",
+      "campaign": "Campagnes",
+      "notification_template": "Modèles de notification",
+      "page": "Pages",
+      "support": "Support",
+      "settings": "Paramètres",
+      "profile": "Profil",
+      "session": "Sessions",
+      "account": "Compte",
+      "integration": "Intégrations",
+      "customer": "Clients"
     }
   },
   "catalog": {
@@ -1465,6 +1596,93 @@
         "selected": "{count, plural, =0 {Aucun produit sélectionné} one {# produit sélectionné} other {# produits sélectionnés}}",
         "selectedLabel": "Produits sélectionnés",
         "remove": "Retirer {name}"
+      }
+    }
+  },
+  "customers": {
+    "status": {
+      "active": "Actif",
+      "inactive": "Désactivé",
+      "deleted": "Supprimé"
+    },
+    "list": {
+      "searchPlaceholder": "Rechercher un client (nom, email, téléphone)",
+      "tabsLabel": "Filtrer les clients",
+      "empty": "Aucun client trouvé.",
+      "tabs": {
+        "all": "Tous",
+        "active": "Actifs",
+        "inactive": "Désactivés"
+      },
+      "columns": {
+        "customer": "Client",
+        "phone": "Téléphone",
+        "orders": "Commandes",
+        "totalSpent": "Total dépensé",
+        "lastOrder": "Dernière commande",
+        "createdAt": "Inscription",
+        "status": "Statut",
+        "open": "Ouvrir la fiche"
+      },
+      "sort": {
+        "newest": "Inscription récente",
+        "oldest": "Inscription ancienne",
+        "totalSpent": "Plus gros acheteurs",
+        "orders": "Plus de commandes",
+        "lastOrder": "Dernière commande",
+        "name": "Nom (A → Z)"
+      }
+    },
+    "detail": {
+      "title": "Fiche client",
+      "breadcrumb": "Fil d'Ariane",
+      "loadError": "Impossible de charger ce client.",
+      "statsTitle": "Statistiques",
+      "infoTitle": "Informations",
+      "addressesTitle": "Adresses",
+      "noAddress": "Aucune adresse enregistrée.",
+      "defaultAddress": "Par défaut",
+      "stats": {
+        "orders": "Commandes",
+        "delivered": "Livrées",
+        "cancelled": "Annulées",
+        "inProgress": "En cours",
+        "totalSpent": "Total dépensé",
+        "averageOrder": "Panier moyen"
+      },
+      "info": {
+        "name": "Nom",
+        "email": "Email",
+        "phone": "Téléphone",
+        "verified": "Email vérifié",
+        "createdAt": "Inscrit le",
+        "lastLogin": "Dernière connexion",
+        "sessions": "Sessions actives",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "orders": {
+        "title": "Historique des commandes",
+        "empty": "Ce client n'a passé aucune commande.",
+        "columns": {
+          "number": "N° commande",
+          "date": "Date",
+          "wilaya": "Wilaya",
+          "status": "Statut",
+          "total": "Total"
+        }
+      },
+      "activation": {
+        "deactivate": "Désactiver le compte",
+        "activate": "Réactiver le compte",
+        "deactivateTitle": "Désactiver ce compte client ?",
+        "deactivateDescription": "Le client est déconnecté de tous ses appareils et ne peut plus se connecter. Ses commandes sont conservées.",
+        "activateTitle": "Réactiver ce compte client ?",
+        "activateDescription": "Le client pourra de nouveau se connecter à l'application.",
+        "reason": "Motif (facultatif, visible dans le journal d'audit)",
+        "deactivated": "Compte désactivé.",
+        "activated": "Compte réactivé.",
+        "error": "L'opération a échoué."
       }
     }
   }

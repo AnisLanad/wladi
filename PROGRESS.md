@@ -33,7 +33,7 @@
 | 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ✅ |
 | 11 | Avis & Notes produits | 3, 8 | ✅ |
 | 12 | Promotions & Codes promo | 5, 7 | ✅ |
-| 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ⬜ |
+| 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ✅ |
 
 ---
 
@@ -612,26 +612,37 @@
 ---
 
 ## Module 13 — Dashboard admin & Reporting
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 1121 ✔ dont 68 dashboard / stats / rapport hebdo / clients, mobile 1161 ✔ — aucun écran mobile dans ce module, admin vitest 974 ✔ dont 98 dashboard / clients / journal d'audit) — définitions des KPIs et contenu du rapport hebdomadaire à confirmer (cdc), écrans hors maquette à faire valider, voir ci-dessous
 
 > Dernier module car il agrège les données des modules 3, 7, 8 et 10.
 
 ### Back-end
-- [ ] `GET /api/admin/dashboard` : KPIs `revenue` (période + delta % vs semaine précédente), `orders_today` (+ delta vs hier), `confirmation_rate` (confirmées / reçues, delta), `total_transactions` (montant, delta) ; `recent_orders` (6 dernières : n°, client + téléphone, wilaya, statut, total, mode de livraison) ; `pending_alerts` (orders_to_confirm avec deadline dépassée, receipts_pending, products_out_of_stock avec noms)
-- [ ] `GET /api/admin/stats?from=&to=` (CA par jour, commandes par statut, meilleures ventes, nouveaux clients, taux d'annulation, ventes par wilaya)
-- [ ] Rapport hebdomadaire (« Weekly reports » des préférences admin) : tâche périodique qui envoie un email récapitulatif aux admins abonnés
-- [ ] `GET /api/admin/audit-log` (paginé, filtres admin / action / période)
-- [ ] `GET /api/admin/users` (clients : liste, recherche, historique de commandes), `POST /api/admin/users/<id>/deactivate`
+- [x] `GET /api/admin/dashboard` : KPIs `revenue` (période + delta % vs semaine précédente), `orders_today` (+ delta vs hier), `confirmation_rate` (confirmées / reçues, delta), `total_transactions` (montant, delta) ; `recent_orders` (6 dernières : n°, client + téléphone, wilaya, statut, total, mode de livraison) ; `pending_alerts` (orders_to_confirm avec deadline dépassée, receipts_pending, products_out_of_stock avec noms)
+- [x] `GET /api/admin/stats?from=&to=` (CA par jour, commandes par statut, meilleures ventes, nouveaux clients, taux d'annulation, ventes par wilaya)
+- [x] Rapport hebdomadaire (« Weekly reports » des préférences admin) : tâche périodique qui envoie un email récapitulatif aux admins abonnés
+- [x] `GET /api/admin/audit-log` (paginé, filtres admin / action / période) — existant `/api/admin/audit-logs` (Module 2) complété : `?domain=`, `?date_from=&date_to=`, `GET /api/admin/audit-logs/filters`
+- [x] `GET /api/admin/users` (clients : liste, recherche, historique de commandes), `POST /api/admin/users/<id>/deactivate`
 
 ### Front-end (mobile)
 - Aucun écran.
 
 ### Admin (Next.js)
-- [ ] Page **Dashboard (Overview)** : salutation « Hello User ! check out what's happening », 4 `KpiCard` (Revenue en surbrillance bleue avec icône, Orders today, Confirmation rate, Total Transactions ; delta vert « ↗ 3.6 % From last week / yesterday »), carte **Recent orders** (table Order ID, Client, Wilaya, Status, Total, Delivery + lien « View all » → Orders), carte **Pending alerts** (lignes cliquables : « 8 orders to confirm – Deadline exceeded · Action required » → Confirmations, « 3 receipts pending – Manual validation required » → Validations, « 2 products out of stock – noms » → Catalogue filtré)
-- [ ] Sélecteur de période (semaine / mois / personnalisé) pour les KPIs ; graphique CA par jour (optionnel, hors maquette)
-- [ ] Page Clients (liste, fiche client avec historique de commandes, désactivation) — **pas de maquette**
-- [ ] Page Journal d'audit — **pas de maquette**
+- [x] Page **Dashboard (Overview)** : salutation « Hello User ! check out what's happening », 4 `KpiCard` (Revenue en surbrillance bleue avec icône, Orders today, Confirmation rate, Total Transactions ; delta vert « ↗ 3.6 % From last week / yesterday »), carte **Recent orders** (table Order ID, Client, Wilaya, Status, Total, Delivery + lien « View all » → Orders), carte **Pending alerts** (lignes cliquables : « 8 orders to confirm – Deadline exceeded · Action required » → Confirmations, « 3 receipts pending – Manual validation required » → Validations, « 2 products out of stock – noms » → Catalogue filtré)
+- [x] Sélecteur de période (semaine / mois / personnalisé) pour les KPIs ; graphique CA par jour (optionnel, hors maquette)
+- [x] Page Clients (liste, fiche client avec historique de commandes, désactivation) — **pas de maquette**
+- [x] Page Journal d'audit — **pas de maquette**
 
 ### Notes / contraintes du cdc
 - Toutes les valeurs de la maquette sont des placeholders (`12.000`, `12345.00 DZD`) : les périodes de comparaison sont « from last week » (revenue, confirmation rate, transactions) et « from yesterday » (orders today).
 - Contenu du rapport hebdomadaire `À COMPLÉTER`.
+- Choix faits (2026-09-29, session autonome) :
+  - Figma : **non consulté** (quota préservé) — Dashboard fait d'après la capture HD `admin-app-images/image copy 6.png` (« Dahsboard home ») ; **à re-vérifier sur Figma** (node `19:28700`, component sets `Stats cards` / `Orders_dashboard`). Aucune maquette pour le sélecteur de période, le graphique, les pages Clients et le filtre avancé du journal : **à faire valider par le designer**.
+  - Nouvelle app `apps/dashboard` (services, `admin_views`, migration `dashboard.0001` : modèle `WeeklyReport`). Les jours / périodes sont calculés dans le **fuseau de la boutique** (`StoreSettings.timezone`, défaut `Africa/Algiers`), commandes rattachées à leur **date de création**.
+  - Définitions des KPIs (à confirmer, cdc) : **CA** = total des commandes non annulées **livrées ou au reçu approuvé / payées** (argent acquis) ; **Transactions** = total + nombre de toutes les commandes non annulées ; **taux de confirmation** = commandes confirmées par téléphone (`confirmed_at`, même annulées ensuite) / commandes reçues, delta en **points** ; **commandes du jour** comparées à **toute la journée d'hier**. Delta `null` (masqué) quand la période précédente vaut 0.
+  - `GET /api/admin/dashboard?period=week|month|custom&from=&to=` : `week` / `month` = 7 / 30 derniers jours glissants (aujourd'hui inclus) comparés à la même fenêtre décalée ; `custom` = jours inclus, comparés aux N jours précédents ; 400 si `from`/`to` manquent, inversés ou > 366 jours. `recent_orders` = 6 dernières (+ `delivery_mode_label`). `pending_alerts` : `orders_to_confirm` (`count`, `overdue` au-delà de `confirmation_deadline_hours`), `receipts_pending` (`count`, `overdue` au-delà de `receipt_validation_hours`), `products_out_of_stock` (5 noms), **`products_low_stock`** (ajout hors maquette).
+  - `GET /api/admin/stats?from=&to=` (défaut : 30 derniers jours, max 366) : `totals` (CA, transactions, commandes, livrées, annulées, panier moyen), `revenue_by_day` (tous les jours, `revenue` / `transactions` / `orders`), `orders_by_status`, `top_products` (10, par quantité, hors annulées), `new_customers`, `confirmation_rate`, `cancellation_rate`, `sales_by_wilaya`.
+  - Rapport hebdomadaire : commande `send_weekly_report` (ajoutée à la boucle du service `scheduler`), semaine complète précédente (lundi → dimanche), envoyée **à partir du lundi 8 h** (fuseau boutique), une seule fois (`WeeklyReport.week_start` unique ; `--force`, `--week YYYY-MM-DD`). Email texte (CA + delta, transactions, panier moyen, taux de confirmation / annulation, livrées / annulées, nouveaux clients, top 5 produits, top 5 wilayas, éléments à traiter) aux admins actifs dont « Weekly reports » est activé + alerte cloche `weekly_report` qui ouvre le dashboard sur la semaine. Contenu à valider (cdc).
+  - Journal d'audit : l'endpoint existant `/api/admin/audit-logs` (Module 2, nom au pluriel conservé) gagne `?domain=` (préfixe d'action), `?date_from=&date_to=` et `GET /api/admin/audit-logs/filters` (actions, domaines, admins présents). Page `/activity` (menu avatar) : filtres administrateur / domaine / action / période, libellés FR / EN des actions des modules 3–13.
+  - Clients : `GET /api/admin/users` (`?tab=all|active|inactive&q=&sort=&export=csv`, `meta.counts`, agrégats `orders_count`, `total_spent` (hors annulées), `last_order_at` ; recherche nom / email / téléphone du compte ou des commandes), `GET /api/admin/users/<id>` (statistiques, adresses, sessions actives), `GET /api/admin/users/<id>/orders` (paginé), `POST /api/admin/users/<id>/deactivate` (`reason` facultatif ; sessions révoquées) et **`POST /api/admin/users/<id>/activate`** (ajout). Seuls les comptes clients (pas les admins, 404) ; compte supprimé par le client → 422 `ACCOUNT_DELETED`. Actions journalisées `customer.deactivate` / `customer.activate`. Connexion d'un compte désactivé (bon mot de passe) → 403 **`ACCOUNT_DISABLED`** au lieu de `INVALID_CREDENTIALS` (le mobile affiche le message serveur).
+  - Admin : Dashboard (période dans l'URL `?period=&from=&to=`, rafraîchi toutes les 60 s ; bannières « reçus en attente » / « alertes stock » du Module 7/8 remplacées par la carte « Alertes en attente » ; colonne « Delivery » = mode de livraison, la maquette affichant « On delivery » sans définition) ; graphique « CA par jour » en barres (série CA encaissé / Transactions, infobulle, tableau pour lecteurs d'écran, sans dépendance) ; entrée sidebar **Clients** (après Promotions) avec liste `DataTable` et fiche client (désactivation avec motif, réactivation). `DataTable` : prop `tableClassName` (lever `min-w-4xl` dans une carte étroite) ; `KpiCard` : prop `deltaUnit`.
+  - Aucune nouvelle dépendance.

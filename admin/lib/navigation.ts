@@ -10,6 +10,7 @@ import {
   SquareLibrary,
   Star,
   TicketPercent,
+  Users,
 } from "lucide-react";
 
 import type { NavKey } from "./i18n";
@@ -27,6 +28,8 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/reviews", labelKey: "reviews", icon: Star },
   // Pas de maquette (Module 12) : codes promo et promotions produit.
   { href: "/promotions", labelKey: "promotions", icon: TicketPercent },
+  // Pas de maquette (Module 13) : comptes clients, historique, désactivation.
+  { href: "/customers", labelKey: "customers", icon: Users },
   // Absent de la sidebar des maquettes : seul accès aux pages Notifications (Figma 21 / 23).
   { href: "/notifications", labelKey: "notifications", icon: Bell },
 ];
@@ -45,6 +48,7 @@ export const SECTION_TITLES: Record<string, NavKey> = {
   validations: "validations",
   reviews: "reviews",
   promotions: "promotions",
+  customers: "customers",
   notifications: "notifications",
   help: "help",
   settings: "settings",

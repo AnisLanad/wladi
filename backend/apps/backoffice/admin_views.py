@@ -47,10 +47,11 @@ class GeneralSettingsView(AdminAPIView):
 
 
 class AuditLogListView(AdminListAPIView):
-    """GET /api/admin/audit-logs (?q=&action=&sort=&export=csv)."""
+    """GET /api/admin/audit-logs (?q=&action=&domain=&actor=&date_from=&date_to=&sort=
+    &export=csv) ; `domain` = prefixe d'action (`order` -> `order.*`), dates YYYY-MM-DD
+    incluses (fuseau de la boutique)."""
 
     serializer_class = AuditLogSerializer
-    queryset = AuditLog.objects.all()
     filterset_fields = ("action", "target_type", "target_id", "actor")
     search_fields = ("actor_email", "action", "target_label")
     ordering_fields = ("created_at", "action", "actor_email")
@@ -65,6 +66,26 @@ class AuditLogListView(AdminListAPIView):
         ("changes", "Modifications"),
         ("ip_address", "IP"),
     )
+
+    def get_queryset(self):
+        params = self.request.query_params
+        queryset = AuditLog.objects.all()
+        domain = params.get("domain", "").strip()
+        if domain:
+            queryset = queryset.filter(action__startswith=f"{domain}.")
+        start, end = services.day_bounds(params.get("date_from"), params.get("date_to"))
+        if start:
+            queryset = queryset.filter(created_at__gte=start)
+        if end:
+            queryset = queryset.filter(created_at__lt=end)
+        return queryset
+
+
+class AuditLogFiltersView(AdminAPIView):
+    """GET /api/admin/audit-logs/filters — actions et administrateurs presents au journal."""
+
+    def get(self, request):
+        return Response(services.audit_log_filters())
 
 
 class NotificationListView(AdminListAPIView):

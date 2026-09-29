@@ -5,6 +5,9 @@ from . import admin_views as views
 urlpatterns = [
     path("settings/general", views.GeneralSettingsView.as_view(), name="admin-settings-general"),
     path("audit-logs", views.AuditLogListView.as_view(), name="admin-audit-logs"),
+    path(
+        "audit-logs/filters", views.AuditLogFiltersView.as_view(), name="admin-audit-log-filters"
+    ),
     path("notifications", views.NotificationListView.as_view(), name="admin-notifications"),
     path(
         "notifications/read-all",

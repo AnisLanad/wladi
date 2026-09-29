@@ -188,14 +188,21 @@ def test_login_email_inconnu_401(api_client):
 
 
 @pytest.mark.django_db
-def test_login_compte_inactif_401(api_client, verified_user):
+def test_login_compte_desactive_403(api_client, verified_user):
+    """Module 13 : un compte desactive (bon mot de passe) recoit 403 ACCOUNT_DISABLED."""
     verified_user.is_active = False
     verified_user.save(update_fields=["is_active"])
 
     response = api_client.post(
         "/api/auth/login", {"email": verified_user.email, "password": PASSWORD}
     )
+    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.json()["error"]["code"] == "ACCOUNT_DISABLED"
 
+    # Mauvais mot de passe : pas de fuite de l'etat du compte.
+    response = api_client.post(
+        "/api/auth/login", {"email": verified_user.email, "password": "Mauvais123"}
+    )
     assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"
 

@@ -15,6 +15,7 @@ admin_api_patterns = [
     path("", include("apps.notifications.admin_urls")),
     path("", include("apps.reviews.admin_urls")),
     path("", include("apps.promotions.admin_urls")),
+    path("", include("apps.dashboard.admin_urls")),
 ]
 
 urlpatterns = [

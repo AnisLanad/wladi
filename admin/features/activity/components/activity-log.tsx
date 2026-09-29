@@ -10,6 +10,7 @@ import { FilterSheet } from "@/components/shared/filter-sheet";
 import { SearchInput } from "@/components/shared/search-input";
 import { SortMenu } from "@/components/shared/sort-menu";
 import { StatusBadge } from "@/components/shared/status-badge";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -19,26 +20,87 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { useAuditLogs } from "../hooks";
-import { AUDIT_ACTIONS, type AuditLogEntry } from "../types";
+import { useAuditLogFilters, useAuditLogs } from "../hooks";
+import { AUDIT_FILTER_KEYS, type AuditFilterKey, type AuditLogEntry } from "../types";
 
 type AuditActionKey = keyof Messages["activity"]["actions"];
+type AuditDomainKey = keyof Messages["activity"]["domains"];
+type Draft = Record<AuditFilterKey, string>;
 
 const ALL = "__all__";
+const EMPTY_DRAFT: Draft = { domain: "", action: "", actor: "", date_from: "", date_to: "" };
 
-/** Journal d'audit des actions admin (GET /api/admin/audit-logs). */
+function FilterSelect({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+  allLabel,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+  allLabel: string;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      <Select value={value || ALL} onValueChange={(next) => onChange(next === ALL ? "" : next)}>
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>{allLabel}</SelectItem>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+/**
+ * Journal d'audit des actions admin (GET /api/admin/audit-logs) : recherche, tri,
+ * filtres administrateur / domaine / action / période, export CSV.
+ */
 export function ActivityLog() {
   const t = useTranslations("activity");
   const tc = useTranslations("common");
   const format = useFormatter();
-  const table = useTableUrlState({ defaultSort: "-created_at", filterKeys: ["action"] });
+  const table = useTableUrlState({
+    defaultSort: "-created_at",
+    filterKeys: [...AUDIT_FILTER_KEYS],
+  });
   const { data, isLoading, isError, refetch } = useAuditLogs(table.params);
-  const [draftAction, setDraftAction] = useState(table.filters.action ?? "");
+  const { data: options } = useAuditLogFilters();
+  const [draft, setDraft] = useState<Draft>({ ...EMPTY_DRAFT, ...table.filters });
+  const setField = (key: AuditFilterKey) => (value: string) =>
+    setDraft((current) => ({
+      ...current,
+      [key]: value,
+      // Changer de domaine réinitialise une action qui n'en fait plus partie.
+      ...(key === "domain" && value && !current.action.startsWith(`${value}.`)
+        ? { action: "" }
+        : {}),
+    }));
 
   const actionLabel = (action: string) => {
-    const key = `actions.${action.replace(".", "_")}` as `actions.${AuditActionKey}`;
+    const key = `actions.${action.replaceAll(".", "_")}` as `actions.${AuditActionKey}`;
     return t.has(key) ? t(key) : action;
   };
+  const domainLabel = (domain: string) => {
+    const key = `domains.${domain}` as `domains.${AuditDomainKey}`;
+    return t.has(key) ? t(key) : domain;
+  };
+  const actions = (options?.actions ?? []).filter(
+    (action) => !draft.domain || action.startsWith(`${draft.domain}.`),
+  );
 
   const columns: Column<AuditLogEntry>[] = [
     {
@@ -104,30 +166,63 @@ export function ActivityLog() {
           applyLabel={tc("apply")}
           resetLabel={tc("reset")}
           activeCount={Object.keys(table.filters).length}
-          onApply={() => table.setFilters({ action: draftAction })}
+          onApply={() => table.setFilters(draft)}
           onReset={() => {
-            setDraftAction("");
+            setDraft(EMPTY_DRAFT);
             table.setFilters({});
           }}
         >
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="filter-action">{t("columns.action")}</Label>
-            <Select
-              value={draftAction || ALL}
-              onValueChange={(value) => setDraftAction(value === ALL ? "" : value)}
-            >
-              <SelectTrigger id="filter-action" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL}>{tc("all")}</SelectItem>
-                {AUDIT_ACTIONS.map((action) => (
-                  <SelectItem key={action} value={action}>
-                    {actionLabel(action)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          <FilterSelect
+            id="filter-actor"
+            label={t("columns.actor")}
+            value={draft.actor}
+            onChange={setField("actor")}
+            allLabel={tc("all")}
+            options={(options?.actors ?? []).map((actor) => ({
+              value: actor.id,
+              label: actor.email,
+            }))}
+          />
+          <FilterSelect
+            id="filter-domain"
+            label={t("filters.domain")}
+            value={draft.domain}
+            onChange={setField("domain")}
+            allLabel={tc("all")}
+            options={(options?.domains ?? []).map((domain) => ({
+              value: domain,
+              label: domainLabel(domain),
+            }))}
+          />
+          <FilterSelect
+            id="filter-action"
+            label={t("columns.action")}
+            value={draft.action}
+            onChange={setField("action")}
+            allLabel={tc("all")}
+            options={actions.map((action) => ({ value: action, label: actionLabel(action) }))}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="filter-date-from">{t("filters.dateFrom")}</Label>
+              <Input
+                id="filter-date-from"
+                type="date"
+                value={draft.date_from}
+                max={draft.date_to || undefined}
+                onChange={(event) => setField("date_from")(event.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="filter-date-to">{t("filters.dateTo")}</Label>
+              <Input
+                id="filter-date-to"
+                type="date"
+                value={draft.date_to}
+                min={draft.date_from || undefined}
+                onChange={(event) => setField("date_to")(event.target.value)}
+              />
+            </div>
           </div>
         </FilterSheet>
         <ExportButton path="admin/audit-logs" params={table.params} label={tc("export")} />

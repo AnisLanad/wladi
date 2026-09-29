@@ -1,4 +1,7 @@
 """Logique metier du socle back-office."""
+from datetime import date, datetime, time, timedelta
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
 from django.contrib.auth import get_user_model
 from django.core.files.storage import default_storage
 from django.db import transaction
@@ -57,6 +60,40 @@ def log_admin_action(actor, action, *, target=None, changes=None, request=None):
         changes=changes or {},
         ip_address=_client_ip(request),
     )
+
+
+def day_bounds(date_from, date_to):
+    """`[debut du jour date_from, lendemain de date_to[` dans le fuseau de la boutique ;
+    une date absente ou invalide donne `None`."""
+    try:
+        tz = ZoneInfo(StoreSettings.load().timezone or "Africa/Algiers")
+    except (ZoneInfoNotFoundError, ValueError):
+        tz = ZoneInfo("Africa/Algiers")
+
+    def parse(value, shift=0):
+        try:
+            day = date.fromisoformat(value or "")
+        except ValueError:
+            return None
+        return datetime.combine(day + timedelta(days=shift), time.min, tzinfo=tz)
+
+    return parse(date_from), parse(date_to, shift=1)
+
+
+def audit_log_filters():
+    """Valeurs des filtres du journal : actions distinctes et auteurs."""
+    actions = sorted(set(AuditLog.objects.values_list("action", flat=True)))
+    actors = (
+        AuditLog.objects.exclude(actor__isnull=True)
+        .values("actor", "actor_email")
+        .distinct()
+        .order_by("actor_email")
+    )
+    return {
+        "actions": actions,
+        "domains": sorted({action.split(".", 1)[0] for action in actions}),
+        "actors": [{"id": str(a["actor"]), "email": a["actor_email"]} for a in actors],
+    }
 
 
 # --- Parametres boutique ---------------------------------------------------

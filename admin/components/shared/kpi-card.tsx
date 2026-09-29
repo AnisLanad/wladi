@@ -8,6 +8,8 @@ type Props = {
   unit?: string;
   /** Variation en % vs période précédente (ex. 3.6 ou -1.2). */
   delta?: number;
+  /** Unité de la variation : `%` (défaut) ou `pts` (taux, en points de pourcentage). */
+  deltaUnit?: string;
   deltaLabel?: string;
   icon?: LucideIcon;
   /** Carte mise en avant (fond bleu, « Revenue » sur le dashboard). */
@@ -30,6 +32,7 @@ export function KpiCard({
   value,
   unit,
   delta,
+  deltaUnit = "%",
   deltaLabel,
   icon: Icon = TrendingUp,
   highlighted = false,
@@ -86,7 +89,8 @@ export function KpiCard({
             )}
           >
             <DeltaIcon className="size-4" aria-hidden />
-            {Math.abs(delta).toLocaleString(undefined, { maximumFractionDigits: 1 })}%
+            {Math.abs(delta).toLocaleString(undefined, { maximumFractionDigits: 1 })}
+            {deltaUnit === "%" ? "%" : ` ${deltaUnit}`}
           </span>
           {deltaLabel}
         </p>

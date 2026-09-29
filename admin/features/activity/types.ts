@@ -11,11 +11,13 @@ export type AuditLogEntry = {
   created_at: string;
 };
 
-/** Actions connues (filtre) ; les modules suivants ajoutent les leurs. */
-export const AUDIT_ACTIONS = [
-  "settings.update",
-  "profile.update",
-  "profile.password_change",
-  "session.revoke",
-  "account.delete",
-] as const;
+export type AuditLogFilters = {
+  actions: string[];
+  /** Préfixes d'action (`order` pour `order.*`). */
+  domains: string[];
+  actors: { id: string; email: string }[];
+};
+
+/** Filtres du journal stockés dans l'URL. */
+export const AUDIT_FILTER_KEYS = ["domain", "action", "actor", "date_from", "date_to"] as const;
+export type AuditFilterKey = (typeof AUDIT_FILTER_KEYS)[number];

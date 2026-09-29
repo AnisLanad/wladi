@@ -48,6 +48,8 @@ type Props<T> = {
   emptyDescription?: string;
   skeletonRows?: number;
   className?: string;
+  /** Classes de la `<table>` (défaut `min-w-4xl` : scroll horizontal sous 896 px). */
+  tableClassName?: string;
 };
 
 function SortIcon({ direction }: { direction: "asc" | "desc" | null }) {
@@ -78,6 +80,7 @@ export function DataTable<T>({
   emptyDescription,
   skeletonRows = 8,
   className,
+  tableClassName,
 }: Props<T>) {
   const t = useTranslations("table");
   const selectable = Boolean(selectedIds && onSelectionChange);
@@ -107,7 +110,7 @@ export function DataTable<T>({
   return (
     <div className={cn("overflow-hidden rounded-lg border border-primary bg-surface", className)}>
       <div className="overflow-x-auto">
-        <Table className="min-w-4xl">
+        <Table className={cn("min-w-4xl", tableClassName)}>
           <TableHeader className="bg-secondary">
             <TableRow className="hover:bg-transparent">
               {selectable && (
