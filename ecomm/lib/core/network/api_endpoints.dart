@@ -96,6 +96,12 @@ abstract final class ApiEndpoints {
 
   static String notificationRead(int id) => '/api/notifications/$id/read';
 
+  // avis produits (Module 11) — lecture publique, écriture avec session
+  static String productReviews(String productId) =>
+      '/api/products/${Uri.encodeComponent(productId)}/reviews';
+
+  static String review(int id) => '/api/reviews/$id';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

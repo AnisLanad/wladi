@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.content",
     "apps.notifications",
+    "apps.reviews",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -124,6 +125,10 @@ MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 # Taille max. des images envoyees (logo boutique, avatars), en octets.
 MAX_IMAGE_UPLOAD_SIZE = int(os.getenv("MAX_IMAGE_UPLOAD_SIZE", str(2 * 1024 * 1024)))
+
+# Avis produits (Module 11) : moderation par defaut (cdc a confirmer), photos par avis.
+REVIEWS_AUTO_APPROVE = os.getenv("REVIEWS_AUTO_APPROVE", "false").lower() in ("1", "true", "yes")
+REVIEW_MAX_IMAGES = int(os.getenv("REVIEW_MAX_IMAGES", "4"))
 # Images du catalogue (produits, categories, marques, bannieres) : PNG / JPG / WebP.
 MAX_PRODUCT_IMAGE_SIZE = int(os.getenv("MAX_PRODUCT_IMAGE_SIZE", str(5 * 1024 * 1024)))
 # Uploads multipart : les images catalogue depassent la limite Django par defaut (2,5 Mo).

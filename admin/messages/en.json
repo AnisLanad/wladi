@@ -65,6 +65,7 @@
     "orders": "Orders",
     "confirmations": "Confirmations",
     "validations": "Validations",
+    "reviews": "Reviews",
     "notifications": "Notifications",
     "help": "Help",
     "settings": "Settings",
@@ -1250,5 +1251,56 @@
         "open": "Message reopened."
       }
     }
+  },
+  "reviews": {
+    "status": {
+      "pending": "To moderate",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "columns": {
+      "product": "Product",
+      "client": "Customer",
+      "rating": "Rating",
+      "excerpt": "Review",
+      "date": "Date",
+      "status": "Status",
+      "action": "Action"
+    },
+    "tabsLabel": "Review status",
+    "tabs": {
+      "all": "All",
+      "pending": "To moderate",
+      "approved": "Published",
+      "rejected": "Rejected"
+    },
+    "sort": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "ratingDesc": "Highest rating",
+      "ratingAsc": "Lowest rating"
+    },
+    "searchPlaceholder": "Product, customer, order, text…",
+    "ratingFilter": "Filter by rating",
+    "allRatings": "All ratings",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "ratingLabel": "Rating: {rating} out of 5",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "noComment": "No comment",
+    "empty": "No reviews",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirmReject": "Confirm",
+    "reasonPlaceholder": "Reason (optional, shown to the customer)",
+    "approvedToast": "Review published.",
+    "rejectedToast": "Review rejected.",
+    "deletedToast": "Review deleted.",
+    "actionError": "The action failed. Please try again.",
+    "byline": "By {name} · {date}",
+    "moderated": "Moderated on",
+    "reason": "Reason",
+    "photoAlt": "Review photo {index}",
+    "deleteTitle": "Delete this review?",
+    "deleteDescription": "The review and its photos will be permanently deleted; the product's average rating will be recalculated."
   }
 }

@@ -20,6 +20,7 @@ import '../../domain/order_entities.dart';
 import '../providers/orders_providers.dart';
 import '../widgets/order_status_chip.dart';
 import '../widgets/order_timeline.dart';
+import '../widgets/review_lines_sheet.dart';
 
 /// Suivi d'une commande (Figma 32 « Order tracking »).
 ///
@@ -32,6 +33,7 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
     this.onCancel,
     this.onUploadReceipt,
     this.onReordered,
+    this.onWriteReview,
   });
 
   final String orderId;
@@ -42,6 +44,9 @@ class OrderTrackingScreen extends ConsumerStatefulWidget {
 
   /// Après « Commander à nouveau » (ouverture du panier).
   final VoidCallback? onReordered;
+
+  /// Ouvre « Rédiger un avis » pour un article livré (feature `reviews`).
+  final Future<void> Function(OrderLine line)? onWriteReview;
 
   @override
   ConsumerState<OrderTrackingScreen> createState() =>
@@ -72,6 +77,22 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     } finally {
       if (mounted) setState(() => _reordering = false);
     }
+  }
+
+  /// « Laisser un avis » : un seul produit notable → avis direct ; sinon
+  /// choix de l'article (avec l'état de l'avis déjà donné).
+  Future<void> _review(OrderDetail order) async {
+    final onWrite = widget.onWriteReview;
+    if (onWrite == null) return;
+    final lines = order.reviewableLines;
+    if (lines.isEmpty) {
+      showAppSnackBar(context, 'Ces produits ne sont plus disponibles.');
+      return;
+    }
+    final line = lines.length == 1
+        ? lines.single
+        : await showReviewLinesSheet(context, lines);
+    if (line != null && mounted) await onWrite(line);
   }
 
   Future<void> _cancel(OrderDetail order) async {
@@ -157,6 +178,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                 reordering: _reordering,
                 onCancel: widget.onCancel == null ? null : () => _cancel(order),
                 onReorder: _reorder,
+                onReview: widget.onWriteReview == null
+                    ? null
+                    : () => _review(order),
               ),
             ],
           ),
@@ -476,24 +500,27 @@ class _Actions extends StatelessWidget {
     required this.reordering,
     required this.onCancel,
     required this.onReorder,
+    this.onReview,
   });
 
   final OrderDetail order;
   final bool reordering;
   final VoidCallback? onCancel;
   final VoidCallback onReorder;
+  final VoidCallback? onReview;
 
   @override
   Widget build(BuildContext context) => Column(
     spacing: 12,
     children: [
-      if (order.canReview)
+      if (order.canReview && onReview != null)
         AppButton(
-          label: 'Laisser un avis',
+          key: const Key('order-review'),
+          label: order.hasPendingReviews
+              ? 'Laisser un avis'
+              : 'Voir / modifier mes avis',
           icon: Icons.star_outline,
-          // Avis produits : Module 11.
-          onPressed: () =>
-              showAppSnackBar(context, 'Les avis produits arrivent bientôt.'),
+          onPressed: onReview,
         ),
       AppButton.secondary(
         label: 'Commander à nouveau',

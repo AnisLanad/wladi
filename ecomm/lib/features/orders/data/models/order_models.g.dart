@@ -56,6 +56,8 @@ Map<String, dynamic> _$TimelineStepModelToJson(_TimelineStepModel instance) =>
 
 _OrderLineModel _$OrderLineModelFromJson(Map<String, dynamic> json) =>
     _OrderLineModel(
+      productId: json['product_id'] as String?,
+      productSlug: json['product_slug'] as String? ?? '',
       name: json['name'] as String,
       category: json['category'] as String? ?? '',
       image: json['image'] as String?,
@@ -64,10 +66,14 @@ _OrderLineModel _$OrderLineModelFromJson(Map<String, dynamic> json) =>
       quantity: (json['quantity'] as num).toInt(),
       unitPrice: _money(json['unit_price']),
       lineTotal: _money(json['line_total']),
+      reviewStatus: json['review_status'] as String?,
+      canReview: json['can_review'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$OrderLineModelToJson(_OrderLineModel instance) =>
     <String, dynamic>{
+      'product_id': instance.productId,
+      'product_slug': instance.productSlug,
       'name': instance.name,
       'category': instance.category,
       'image': instance.image,
@@ -76,6 +82,8 @@ Map<String, dynamic> _$OrderLineModelToJson(_OrderLineModel instance) =>
       'quantity': instance.quantity,
       'unit_price': instance.unitPrice,
       'line_total': instance.lineTotal,
+      'review_status': instance.reviewStatus,
+      'can_review': instance.canReview,
     };
 
 _OrderDetailModel _$OrderDetailModelFromJson(Map<String, dynamic> json) =>

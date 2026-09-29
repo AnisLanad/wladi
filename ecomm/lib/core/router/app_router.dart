@@ -49,6 +49,9 @@ import '../../features/favorites/presentation/providers/favorites_provider.dart'
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
 import '../../features/onboarding/presentation/screens/onboarding_screen.dart';
 import '../../features/profile/presentation/providers/profile_providers.dart';
+import '../../features/reviews/presentation/screens/product_reviews_screen.dart';
+import '../../features/reviews/presentation/screens/write_review_screen.dart';
+import '../../features/reviews/presentation/widgets/product_reviews_section.dart';
 import '../../features/profile/presentation/screens/change_password_screen.dart';
 import '../../features/profile/presentation/screens/contact_screen.dart';
 import '../../features/profile/presentation/screens/content_page_screen.dart';
@@ -254,8 +257,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRoutes.productDetail,
         path: AppRoutes.path(AppRoutes.productDetail),
-        builder: (context, state) =>
-            ProductDetailScreen(slug: state.pathParameters['slug']!),
+        builder: (context, state) => ProductDetailScreen(
+          slug: state.pathParameters['slug']!,
+          reviews: (detail) => ProductReviewsSection(
+            productId: detail.summary.id,
+            productName: detail.summary.name,
+            productImage: detail.images.isEmpty
+                ? null
+                : detail.images.first.thumbnailUrl ?? detail.images.first.url,
+            fallbackAverage: detail.summary.ratingAvg,
+            fallbackCount: detail.summary.ratingCount,
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.productReviews,
+        path: AppRoutes.path(AppRoutes.productReviews),
+        builder: (context, state) => ProductReviewsScreen(
+          productId: state.pathParameters['id']!,
+          productName: state.uri.queryParameters['name'],
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.writeReview,
+        path: AppRoutes.path(AppRoutes.writeReview),
+        builder: (context, state) => WriteReviewScreen(
+          productId: state.pathParameters['productId']!,
+          productName: state.uri.queryParameters['name'],
+          productImage: state.uri.queryParameters['image'],
+          orderId: state.uri.queryParameters['order'],
+          onDone: () => context.canPop()
+              ? context.pop(true)
+              : context.goNamed(AppRoutes.home),
+        ),
       ),
       GoRoute(
         name: AppRoutes.favorites,
@@ -720,6 +754,19 @@ class _OrderTrackingStep extends ConsumerWidget {
     onReordered: () {
       ref.read(cartProvider.notifier).refresh();
       context.goNamed(AppRoutes.cart);
+    },
+    // Avis produits (feature `reviews`, Module 11).
+    onWriteReview: (line) async {
+      await context.pushNamed(
+        AppRoutes.writeReview,
+        pathParameters: {'productId': line.productId!},
+        queryParameters: AppRoutes.query({
+          'name': line.name,
+          'image': line.image,
+          'order': orderId,
+        }),
+      );
+      ref.invalidate(orderDetailProvider(orderId));
     },
   );
 }

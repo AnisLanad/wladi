@@ -63,6 +63,11 @@ abstract final class AppRoutes {
   /// Boîte de réception des notifications (Module 10) — session requise.
   static const notifications = 'notifications';
 
+  /// « Tous les avis » d'un produit (public ; `?name=`) et « Rédiger un
+  /// avis » (session requise ; `?name=&image=&order=`), Module 11.
+  static const productReviews = 'product-reviews';
+  static const writeReview = 'write-review';
+
   /// Onboarding de première ouverture (Module 9) — `?from=` : destination.
   static const onboarding = 'onboarding';
 
@@ -96,6 +101,8 @@ abstract final class AppRoutes {
     productDetail: '/product/:slug',
     favorites: '/favorites',
     notifications: '/notifications',
+    productReviews: '/product-reviews/:id',
+    writeReview: '/reviews/write/:productId',
     addresses: '/addresses',
     addressNew: '/addresses/new',
     addressEdit: '/addresses/:id/edit',
@@ -130,6 +137,7 @@ abstract final class AppRoutes {
     '/orders',
     '/contact',
     '/notifications',
+    '/reviews',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

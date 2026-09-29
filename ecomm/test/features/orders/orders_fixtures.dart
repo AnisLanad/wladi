@@ -67,6 +67,8 @@ Map<String, dynamic> detailJson({
   'currency': 'DZD',
   'items': [
     {
+      'product_id': 'p1',
+      'product_slug': 'tee-coton',
       'name': 'Tee coton',
       'category': 'Hauts',
       'image': null,
@@ -75,6 +77,8 @@ Map<String, dynamic> detailJson({
       'quantity': 2,
       'unit_price': '1000.00',
       'line_total': '2000.00',
+      'review_status': null,
+      'can_review': true,
     },
   ],
   'shipping': {

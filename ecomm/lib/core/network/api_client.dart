@@ -39,6 +39,37 @@ class ApiClient {
     ),
   );
 
+  /// Envoi multipart : champs texte + fichiers (un champ peut porter plusieurs
+  /// fichiers, ex. `images` d'un avis). [method] : `POST` ou `PATCH`.
+  Future<T> multipart<T>(
+    String path, {
+    String method = 'POST',
+    Map<String, Object?> fields = const {},
+    Map<String, List<UploadFile>> files = const {},
+  }) {
+    final form = FormData();
+    for (final MapEntry(:key, :value) in fields.entries) {
+      if (value != null) form.fields.add(MapEntry(key, '$value'));
+    }
+    for (final MapEntry(:key, :value) in files.entries) {
+      for (final file in value) {
+        form.files.add(
+          MapEntry(
+            key,
+            MultipartFile.fromBytes(file.bytes, filename: file.filename),
+          ),
+        );
+      }
+    }
+    return _send(
+      () => dio.request<T>(
+        path,
+        data: form,
+        options: Options(method: method),
+      ),
+    );
+  }
+
   Future<T> put<T>(String path, {Object? data}) =>
       _send(() => dio.put<T>(path, data: data));
 
@@ -56,6 +87,14 @@ class ApiClient {
       throw mapToFailure(error);
     }
   }
+}
+
+/// Fichier à envoyer en multipart (octets + nom, l'extension guide le type).
+class UploadFile {
+  const UploadFile({required this.bytes, required this.filename});
+
+  final List<int> bytes;
+  final String filename;
 }
 
 BaseOptions _baseOptions() => BaseOptions(

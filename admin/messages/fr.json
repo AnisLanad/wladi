@@ -65,6 +65,7 @@
     "orders": "Commandes",
     "confirmations": "Confirmations",
     "validations": "Validations",
+    "reviews": "Avis",
     "notifications": "Notifications",
     "help": "Aide",
     "settings": "Paramètres",
@@ -1250,5 +1251,56 @@
         "open": "Message rouvert."
       }
     }
+  },
+  "reviews": {
+    "status": {
+      "pending": "À modérer",
+      "approved": "Publié",
+      "rejected": "Refusé"
+    },
+    "columns": {
+      "product": "Produit",
+      "client": "Client",
+      "rating": "Note",
+      "excerpt": "Avis",
+      "date": "Date",
+      "status": "Statut",
+      "action": "Action"
+    },
+    "tabsLabel": "Statut des avis",
+    "tabs": {
+      "all": "Tous",
+      "pending": "À modérer",
+      "approved": "Publiés",
+      "rejected": "Refusés"
+    },
+    "sort": {
+      "newest": "Plus récents",
+      "oldest": "Plus anciens",
+      "ratingDesc": "Meilleures notes",
+      "ratingAsc": "Moins bonnes notes"
+    },
+    "searchPlaceholder": "Produit, client, commande, texte…",
+    "ratingFilter": "Filtrer par note",
+    "allRatings": "Toutes les notes",
+    "stars": "{count, plural, one {# étoile} other {# étoiles}}",
+    "ratingLabel": "Note : {rating} sur 5",
+    "photos": "{count, plural, one {# photo} other {# photos}}",
+    "noComment": "Sans commentaire",
+    "empty": "Aucun avis",
+    "approve": "Approuver",
+    "reject": "Refuser",
+    "confirmReject": "Confirmer",
+    "reasonPlaceholder": "Motif (facultatif, visible par le client)",
+    "approvedToast": "Avis publié.",
+    "rejectedToast": "Avis refusé.",
+    "deletedToast": "Avis supprimé.",
+    "actionError": "L'action a échoué. Réessayez.",
+    "byline": "Par {name} · {date}",
+    "moderated": "Modéré le",
+    "reason": "Motif",
+    "photoAlt": "Photo {index} de l'avis",
+    "deleteTitle": "Supprimer cet avis ?",
+    "deleteDescription": "L'avis et ses photos seront définitivement supprimés ; la note moyenne du produit sera recalculée."
   }
 }

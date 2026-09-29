@@ -18,8 +18,10 @@ void main() {
   late MockOrdersRepository repo;
   var cancelCalls = 0, receipt = 0, reordered = 0;
   bool cancelResult = false;
+  late List<OrderLine> reviewed;
 
   setUp(() {
+    reviewed = [];
     repo = MockOrdersRepository();
     cancelCalls = receipt = reordered = 0;
     cancelResult = false;
@@ -43,6 +45,7 @@ void main() {
             : null,
         onUploadReceipt: () => receipt++,
         onReordered: () => reordered++,
+        onWriteReview: (line) async => reviewed.add(line),
       ),
       repo: repo,
     );
@@ -185,7 +188,7 @@ void main() {
     expect(find.text('Laisser un avis'), findsNothing);
   });
 
-  testWidgets('« Laisser un avis » si canReview : snack « bientôt »', (
+  testWidgets('« Laisser un avis » si canReview : ouvre l\'avis du produit', (
     tester,
   ) async {
     await pump(
@@ -199,8 +202,8 @@ void main() {
     );
     await tester.ensureVisible(find.text('Laisser un avis'));
     await tester.tap(find.text('Laisser un avis'));
-    await tester.pump();
-    expect(find.text('Les avis produits arrivent bientôt.'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(reviewed.single.productId, 'p1');
   });
 
   testWidgets('« Annuler la commande » : appelle onCancel', (tester) async {

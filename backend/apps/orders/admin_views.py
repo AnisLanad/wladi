@@ -10,8 +10,7 @@ from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
 
-from apps.core.admin_api import AdminAPIView, AdminListAPIView
-from apps.core.pagination import StandardPagination
+from apps.core.admin_api import AdminAPIView, AdminListAPIView, TabbedListAPIView
 
 from . import documents, services
 from .models import Order, OrderStatus, PaymentReceipt, PaymentSettings
@@ -104,41 +103,8 @@ class _ReceiptRowSerializer(serializers.BaseSerializer):
         return admin_receipt_row(instance, self.context.get("request"))
 
 
-class _TabbedListView(AdminListAPIView):
-    filter_backends = ()
-    pagination_class = StandardPagination
-    TABS = {}
-    SORTS = {}
-    default_sort = "-created_at"
-
-    def base_queryset(self):
-        raise NotImplementedError
-
-    def filtered(self, *, with_tab=True):
-        queryset = self.base_queryset()
-        if with_tab:
-            queryset = queryset.filter(self.TABS.get(self.request.query_params.get("tab"), Q()))
-        return queryset
-
-    def get_queryset(self):
-        sort = self.request.query_params.get("sort", self.default_sort)
-        field = self.SORTS.get(sort.lstrip("-"))
-        if field is None:
-            return self.filtered().order_by(self.default_sort)
-        prefix = "-" if sort.startswith("-") else ""
-        return self.filtered().order_by(f"{prefix}{field}", self.default_sort)
-
-    def filter_queryset(self, queryset):
-        return queryset
-
-    def list(self, request, *args, **kwargs):
-        response = super().list(request, *args, **kwargs)
-        if isinstance(getattr(response, "data", None), dict) and "meta" in response.data:
-            base = self.filtered(with_tab=False)
-            response.data["meta"]["counts"] = base.aggregate(
-                **{tab: Count("pk", filter=condition) for tab, condition in self.TABS.items()}
-            )
-        return response
+# Base partagee (onglets `?tab=` + `meta.counts`) : cf. apps/core/admin_api.py.
+_TabbedListView = TabbedListAPIView
 
 
 class AdminOrderListView(_TabbedListView):

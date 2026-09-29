@@ -99,6 +99,8 @@ abstract class TimelineStepModel with _$TimelineStepModel {
 abstract class OrderLineModel with _$OrderLineModel {
   @JsonSerializable(fieldRename: FieldRename.snake)
   const factory OrderLineModel({
+    String? productId,
+    @Default('') String productSlug,
     required String name,
     @Default('') String category,
     String? image,
@@ -107,6 +109,8 @@ abstract class OrderLineModel with _$OrderLineModel {
     required int quantity,
     @JsonKey(fromJson: _money) required double unitPrice,
     @JsonKey(fromJson: _money) required double lineTotal,
+    String? reviewStatus,
+    @Default(false) bool canReview,
   }) = _OrderLineModel;
 
   const OrderLineModel._();
@@ -115,6 +119,8 @@ abstract class OrderLineModel with _$OrderLineModel {
       _$OrderLineModelFromJson(json);
 
   OrderLine toEntity() => OrderLine(
+    productId: productId,
+    productSlug: productSlug,
     name: name,
     category: category,
     image: image,
@@ -123,6 +129,8 @@ abstract class OrderLineModel with _$OrderLineModel {
     quantity: quantity,
     unitPrice: unitPrice,
     lineTotal: lineTotal,
+    reviewStatus: reviewStatus,
+    canReview: canReview,
   );
 }
 

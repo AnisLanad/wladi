@@ -336,7 +336,22 @@ def order_detail_data(order, request):
         "can_reorder": order.status in (OrderStatus.DELIVERED, OrderStatus.CANCELLED),
         "can_review": order.status == OrderStatus.DELIVERED,
     }
+    if order.status == OrderStatus.DELIVERED:
+        _add_review_statuses(order, data["items"])
     return data
+
+
+def _add_review_statuses(order, items):
+    """Avis produits (Module 11) : etat de l'avis du client pour chaque article livre
+    (`review_status` = null | pending | approved | rejected ; `can_review` si produit
+    encore au catalogue et pas encore note)."""
+    from apps.reviews.services import statuses_by_product
+
+    statuses = statuses_by_product(order.user, [item["product_id"] for item in items])
+    for item in items:
+        review_status = statuses.get(item["product_id"]) if item["product_id"] else None
+        item["review_status"] = review_status
+        item["can_review"] = bool(item["product_id"]) and review_status is None
 
 
 def _callback_requested(order):

@@ -33,6 +33,7 @@ class Command(BaseCommand):
             self.seed_backoffice(admin)
             self.seed_catalog()
             self.seed_support()
+            self.seed_reviews()
 
         self.stdout.write(self.style.SUCCESS("Donnees de developpement inserees."))
 
@@ -82,6 +83,52 @@ class Command(BaseCommand):
                 email=email, defaults={"name": name, "subject": subject, "message": message}
             )
             self._report("message support", email, created)
+
+    def seed_reviews(self):
+        """Avis de demo (Module 11) : 4 clients fictifs notent les 6 premiers produits
+        publies ; un avis reste en moderation. La note moyenne de ces produits est
+        recalculee (les autres gardent la note fictive du seed catalogue)."""
+        from apps.catalog.models import Product
+        from apps.reviews.models import Review
+        from apps.reviews.services import recompute_rating
+
+        User = get_user_model()
+        reviewers = []
+        for first, last in (("Amira", "Kaci"), ("Nassim", "Haddad"), ("Lina", "Bensalem"),
+                            ("Karim", "Touati")):
+            email = f"{first.lower()}.{last[0].lower()}@demo.lajouzi.dev"
+            user, created = User.objects.get_or_create(
+                email=email,
+                defaults={"first_name": first, "last_name": last, "is_verified": True},
+            )
+            if created:
+                user.set_unusable_password()
+                user.save()
+            reviewers.append(user)
+
+        comments = (
+            (5, "Parfait", "Produit conforme à la description. Livraison rapide à "
+             "Constantine, emballage soigné."),
+            (4, "Très bien", "Bonne qualité, taille un peu grande. Je recommande."),
+            (5, "", "Deuxième commande, toujours aussi satisfaite !"),
+            (3, "Correct", "Couleur légèrement différente de la photo, mais bonne finition."),
+        )
+        products = list(Product.objects.published().order_by("created_at")[:6])
+        created_count = 0
+        for index, product in enumerate(products):
+            for offset, user in enumerate(reviewers):
+                rating, title, comment = comments[(index + offset) % len(comments)]
+                pending = index == 0 and offset == len(reviewers) - 1
+                _, created = Review.objects.get_or_create(
+                    user=user, product=product,
+                    defaults={
+                        "rating": rating, "title": title, "comment": comment,
+                        "status": Review.Status.PENDING if pending else Review.Status.APPROVED,
+                    },
+                )
+                created_count += created
+            recompute_rating(product.pk)
+        self.stdout.write(f"  - avis de demo : {created_count} cree(s)")
 
     def seed_backoffice(self, admin):
         from apps.backoffice.models import AdminNotification, StoreSettings

@@ -31,7 +31,7 @@
 | 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ✅ |
 | 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ✅ |
 | 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ✅ |
-| 11 | Avis & Notes produits | 3, 8 | ⬜ |
+| 11 | Avis & Notes produits | 3, 8 | ✅ |
 | 12 | Promotions & Codes promo | 5, 7 | ⬜ |
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ⬜ |
 
@@ -536,25 +536,42 @@
 ---
 
 ## Module 11 — Avis & Notes produits
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 986 ✔ dont 70 avis, mobile 1109 ✔ dont 113 avis / suivi, admin vitest 757 ✔ dont 59 modération) — modération par défaut à confirmer (cdc), écrans hors maquette à faire valider, voir ci-dessous
 
 ### Back-end
-- [ ] Modèle `Review` (product, user, order, rating 1–5, title, comment, images jsonb, status `pending|approved|rejected`, created_at ; unique user+product)
-- [ ] `GET /api/products/<id>/reviews` (paginé, tri, répartition des notes), `POST /api/products/<id>/reviews` (seulement si commande livrée contenant le produit), `PATCH/DELETE /api/reviews/<id>` (propriétaire)
-- [ ] Recalcul de `rating_avg` / `rating_count` sur `Product`
-- [ ] Admin : `GET /api/admin/reviews` (filtre statut), `POST /api/admin/reviews/<id>/approve|reject`
+- [x] Modèle `Review` (product, user, order, rating 1–5, title, comment, images jsonb, status `pending|approved|rejected`, created_at ; unique user+product)
+- [x] `GET /api/products/<id>/reviews` (paginé, tri, répartition des notes), `POST /api/products/<id>/reviews` (seulement si commande livrée contenant le produit), `PATCH/DELETE /api/reviews/<id>` (propriétaire)
+- [x] Recalcul de `rating_avg` / `rating_count` sur `Product`
+- [x] Admin : `GET /api/admin/reviews` (filtre statut), `POST /api/admin/reviews/<id>/approve|reject`
+- [x] Admin : `GET/DELETE /api/admin/reviews/<id>` (détail pour le lien de la cloche, suppression d'un avis abusif) + alerte cloche à chaque avis à modérer — ajouté : nécessaire à la modération
+- [x] `GET /api/orders/<id>` : `review_status` / `can_review` par article livré (écran de suivi) — ajouté : le choix de l'article à noter en dépend
 
 ### Front-end (mobile)
-- [ ] Section « Avis clients (n) » sur le détail produit (Figma 22) : étoiles + moyenne « 4.5/5 », cartes avis (nom abrégé « Amira K. », date, étoiles, commentaire), « View All » ; « Feedback section » complète à venir (to-do Figma)
-- [ ] Écran Tous les avis (filtre par note, pagination)
-- [ ] Écran Rédiger un avis (étoiles, titre, commentaire, photos) depuis le détail de commande livrée
-- [ ] Composant `RatingStars` (lecture / saisie)
+- [x] Section « Avis clients (n) » sur le détail produit (Figma 22) : étoiles + moyenne « 4.5/5 », cartes avis (nom abrégé « Amira K. », date, étoiles, commentaire), « View All » ; « Feedback section » complète à venir (to-do Figma)
+- [x] Écran Tous les avis (filtre par note, pagination)
+- [x] Écran Rédiger un avis (étoiles, titre, commentaire, photos) depuis le détail de commande livrée
+- [x] Composant `RatingStars` (lecture / saisie)
+- [x] Suivi de commande (Figma 32) : « Laisser un avis » ouvre l'avis du produit (ou le choix de l'article si plusieurs, avec l'état de chaque avis) ; « Donner mon avis » / « Modifier mon avis » et état de modération sur le détail produit — ajouté
 
 ### Admin (Next.js)
-- [ ] Page Avis (modération) : `DataTable` produit, client, note, extrait, statut, actions Approve / Reject — **pas de maquette**, à dessiner dans le style des Validations
+- [x] Page Avis (modération) : `DataTable` produit, client, note, extrait, statut, actions Approve / Reject — **pas de maquette**, à dessiner dans le style des Validations
 
 ### Notes / contraintes du cdc
 - Avis soumis à modération ? `À COMPLÉTER` (par défaut : oui).
+- Choix faits (2026-09-29, session autonome) :
+  - Figma : section « Avis clients » de l'écran 22 (`15:21792`) relevée via `use_figma` (cartes : fond blanc, bordure `grey-200`, rayon 8, padding 12 ; nom 14 medium + date 14 light `grey-400` ; étoiles 18 ; commentaire 14 light `grey-500` sur 2 lignes ; « View All » bleu). Les écrans 35–37 ne sont **pas** des écrans d'avis (35–36 vides, 37 = variante des résultats). **Aucune maquette** pour « Tous les avis », « Rédiger un avis », la feuille de choix d'article ni la page admin Avis (« Feedback section » = to-do Figma) : composés avec les widgets existants, **à faire valider par le designer**.
+  - Nouvelle app `apps/reviews` : `Review` (produit, client, commande `SET_NULL`, note 1–5 avec contrainte, titre ≤ 120, commentaire ≤ 2000, `images` = chemins `reviews/…` en JSON, statut, motif de refus, `moderated_by/at` ; unique client + produit). Migration `reviews.0001`.
+  - Droit de noter : client connecté ayant une commande **livrée** contenant le produit (422 `NOT_PURCHASED`), un avis par produit (409 `ALREADY_REVIEWED`, modifiable / supprimable). `order_id` facultatif (sinon dernière commande livrée) → « Achat vérifié ».
+  - Modération : avis `pending` à la création **et à chaque modification** (sort alors de la moyenne) ; `REVIEWS_AUTO_APPROVE=true` (`.env`) publie directement si le cdc l'exclut. Alerte cloche `system` « Nouvel avis à modérer » → `/reviews?tab=pending&review=<id>`. Refus avec **motif facultatif** (visible par le client dans l'app), bascule approuvé ↔ refusé possible (422 `ALREADY_MODERATED` si même état), suppression admin ; actions journalisées `review.approve|reject|delete`. Pas de notification push au client à la modération (hors plan, à décider).
+  - `rating_avg` / `rating_count` recalculés depuis les seuls avis approuvés (arrondi 2 décimales). Les notes **fictives du seed catalogue** restent sur les produits sans avis ; `seed_dev` crée 4 clients de démo (`*@demo.lajouzi.dev`, sans mot de passe) et 24 avis sur les 6 premiers produits (1 en attente) dont la note est recalculée.
+  - Photos : 4 max (`REVIEW_MAX_IMAGES`), 2 Mo chacune (`MAX_IMAGE_UPLOAD_SIZE`), publiques dans `media/reviews/` ; en modification, de nouvelles photos **remplacent** les anciennes (`remove_images` pour les retirer). Nouvelles variables `.env` : `REVIEWS_AUTO_APPROVE`, `REVIEW_MAX_IMAGES`.
+  - Compte supprimé (Module 9) : les avis sont **conservés** (moyenne), auteur affiché « Client » (nom effacé par l'anonymisation) — à valider juridiquement avec le reste de la conservation.
+  - Endpoints : `GET/POST /api/products/<uuid>/reviews` (`?sort=newest|oldest|rating_desc|rating_asc&rating=&with_photos=` ; `meta.summary` {average, count, distribution}, `meta.mine`, `meta.can_review`), `GET/PATCH/DELETE /api/reviews/<id>` (propriétaire), admin `GET /api/admin/reviews` (`?tab=&q=&rating=&product=&sort=&export=csv`, `meta.counts`), `GET/DELETE /api/admin/reviews/<id>`, `POST …/approve`, `POST …/reject {reason?}`. `GET /api/orders/<id>` (livrée) : `review_status` / `can_review` par article.
+  - Refacto : la base des listes admin à onglets (`?tab=` + `meta.counts`) est déplacée dans `apps/core/admin_api.py` (`TabbedListAPIView`) ; `apps/orders/admin_views.py` l'utilise via un alias (comportement inchangé).
+  - Mobile : nouvelle feature `reviews` (domain / data / presentation). La section avis du détail produit est **injectée par le routeur** (`ProductDetailScreen.reviews`) pour respecter la règle « pas d'import de `presentation/` entre features » ; idem pour « Laisser un avis » du suivi (`OrderTrackingScreen.onWriteReview`). Routes `/product-reviews/:id` (publique) et `/reviews/write/:productId` (protégée). L'écran « Rédiger un avis » sert aussi à modifier / supprimer (avis existant lu dans `meta.mine`). `ApiClient.multipart` ajouté (plusieurs fichiers par champ). `RatingStars` existant réutilisé (saisie via `onChanged`). Aucune nouvelle dépendance (`image_picker` déjà présent, `pickMultiImage`).
+  - Admin : page **Avis** (entrée sidebar après Validations, icône étoile) : `DataTable` Produit / Client / Note / Avis (extrait + nb de photos, ouvre le détail) / Date / Statut / Action (Approuver, Refuser + motif facultatif), onglets avec compteurs, recherche, tri, filtre de note, export CSV ; dialogue de détail (texte, photos, commande, suppression confirmée). Traductions FR / EN.
+  - Bugs corrigés après les tests : relance infinie de « charger plus » après une erreur et erreur de pagination non effacée après un nouvel essai (liste « Tous les avis »). Le même motif de pagination existe dans `NotificationsListNotifier` / `notifications_screen.dart` (Module 10) : **non modifié** (hors périmètre), à vérifier.
+  - Infra : conteneurs `backend` et `scheduler` reconstruits, migration `reviews.0001` appliquée, `seed_dev` relancé.
 
 ---
 

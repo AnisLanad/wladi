@@ -36,9 +36,13 @@ import '../widgets/product_detail_widgets.dart';
 
 /// Détail produit (Figma 22).
 class ProductDetailScreen extends ConsumerWidget {
-  const ProductDetailScreen({super.key, required this.slug});
+  const ProductDetailScreen({super.key, required this.slug, this.reviews});
 
   final String slug;
+
+  /// Section « Avis clients » (feature `reviews`, injectée par le routeur) ;
+  /// à défaut, seul l'en-tête (moyenne + nombre d'avis) est affiché.
+  final Widget Function(ProductDetail detail)? reviews;
 
   static const deliveryTitle = 'Livraison Yalidine';
 
@@ -64,15 +68,16 @@ class ProductDetailScreen extends ConsumerWidget {
           onRetry: () => ref.invalidate(productDetailProvider(slug)),
         ),
       ),
-      data: (detail) => _ProductDetailView(detail: detail),
+      data: (detail) => _ProductDetailView(detail: detail, reviews: reviews),
     );
   }
 }
 
 class _ProductDetailView extends ConsumerWidget {
-  const _ProductDetailView({required this.detail});
+  const _ProductDetailView({required this.detail, this.reviews});
 
   final ProductDetail detail;
+  final Widget Function(ProductDetail detail)? reviews;
 
   Product get _product => detail.summary;
 
@@ -224,7 +229,7 @@ class _ProductDetailView extends ConsumerWidget {
             ),
           ),
           SliverToBoxAdapter(child: _accordions()),
-          SliverToBoxAdapter(child: _reviews()),
+          SliverToBoxAdapter(child: reviews?.call(detail) ?? _reviewsHeader()),
           if (detail.similar.isNotEmpty)
             SliverToBoxAdapter(
               child: Column(
@@ -440,36 +445,24 @@ class _ProductDetailView extends ConsumerWidget {
     );
   }
 
-  // TODO(Module 11): liste des avis clients et « Voir tout ».
-  Widget _reviews() => Padding(
+  /// En-tête « Avis clients (n) » seul (sans la feature `reviews`).
+  Widget _reviewsHeader() => Padding(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    child: Row(
       children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                'Avis clients (${_product.ratingCount})',
-                style: AppTypography.header3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            const SizedBox(width: 8),
-            RatingStars(rating: _product.ratingAvg),
-            const SizedBox(width: 4),
-            Text(
-              _product.ratingAvg.toStringAsFixed(1),
-              style: AppTypography.caption.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+        Flexible(
+          child: Text(
+            'Avis clients (${_product.ratingCount})',
+            style: AppTypography.header3,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(width: 8),
+        RatingStars(rating: _product.ratingAvg),
+        const SizedBox(width: 4),
         Text(
-          'Les avis détaillés arrivent bientôt.',
-          style: AppTypography.body2.copyWith(color: AppColors.textSecondary),
+          _product.ratingAvg.toStringAsFixed(1),
+          style: AppTypography.caption.copyWith(color: AppColors.textSecondary),
         ),
       ],
     ),

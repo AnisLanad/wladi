@@ -98,6 +98,9 @@ abstract class TimelineStep with _$TimelineStep {
 @freezed
 abstract class OrderLine with _$OrderLine {
   const factory OrderLine({
+    /// Nul si le produit a été retiré du catalogue.
+    String? productId,
+    @Default('') String productSlug,
     required String name,
     @Default('') String category,
     String? image,
@@ -106,6 +109,11 @@ abstract class OrderLine with _$OrderLine {
     required int quantity,
     required double unitPrice,
     required double lineTotal,
+
+    /// Avis du client sur ce produit (commande livrée, Module 11) :
+    /// `null` (pas d'avis), `pending`, `approved` ou `rejected`.
+    String? reviewStatus,
+    @Default(false) bool canReview,
   }) = _OrderLine;
 }
 
@@ -155,6 +163,19 @@ abstract class OrderDetail with _$OrderDetail {
   const OrderDetail._();
 
   bool get isCancelled => status == OrderStatus.cancelled;
+
+  /// Articles pouvant être notés (produit encore au catalogue), un par
+  /// produit (plusieurs variantes d'un même produit = un seul avis).
+  List<OrderLine> get reviewableLines {
+    final seen = <String>{};
+    return [
+      for (final line in items)
+        if (line.productId != null && seen.add(line.productId!)) line,
+    ];
+  }
+
+  /// Au moins un produit livré n'a pas encore été noté.
+  bool get hasPendingReviews => reviewableLines.any((line) => line.canReview);
 }
 
 /// Résultat de « Commander à nouveau » (`POST /api/orders/<id>/reorder`).

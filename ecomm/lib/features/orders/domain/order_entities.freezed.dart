@@ -848,7 +848,10 @@ as bool,
 /// @nodoc
 mixin _$OrderLine {
 
- String get name; String get category; String? get image; String? get size; String? get color; int get quantity; double get unitPrice; double get lineTotal;
+/// Nul si le produit a été retiré du catalogue.
+ String? get productId; String get productSlug; String get name; String get category; String? get image; String? get size; String? get color; int get quantity; double get unitPrice; double get lineTotal;/// Avis du client sur ce produit (commande livrée, Module 11) :
+/// `null` (pas d'avis), `pending`, `approved` ou `rejected`.
+ String? get reviewStatus; bool get canReview;
 /// Create a copy of OrderLine
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -859,16 +862,16 @@ $OrderLineCopyWith<OrderLine> get copyWith => _$OrderLineCopyWithImpl<OrderLine>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderLine&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.image, image) || other.image == image)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OrderLine&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productSlug, productSlug) || other.productSlug == productSlug)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.image, image) || other.image == image)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.reviewStatus, reviewStatus) || other.reviewStatus == reviewStatus)&&(identical(other.canReview, canReview) || other.canReview == canReview));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name,category,image,size,color,quantity,unitPrice,lineTotal);
+int get hashCode => Object.hash(runtimeType,productId,productSlug,name,category,image,size,color,quantity,unitPrice,lineTotal,reviewStatus,canReview);
 
 @override
 String toString() {
-  return 'OrderLine(name: $name, category: $category, image: $image, size: $size, color: $color, quantity: $quantity, unitPrice: $unitPrice, lineTotal: $lineTotal)';
+  return 'OrderLine(productId: $productId, productSlug: $productSlug, name: $name, category: $category, image: $image, size: $size, color: $color, quantity: $quantity, unitPrice: $unitPrice, lineTotal: $lineTotal, reviewStatus: $reviewStatus, canReview: $canReview)';
 }
 
 
@@ -879,7 +882,7 @@ abstract mixin class $OrderLineCopyWith<$Res>  {
   factory $OrderLineCopyWith(OrderLine value, $Res Function(OrderLine) _then) = _$OrderLineCopyWithImpl;
 @useResult
 $Res call({
- String name, String category, String? image, String? size, String? color, int quantity, double unitPrice, double lineTotal
+ String? productId, String productSlug, String name, String category, String? image, String? size, String? color, int quantity, double unitPrice, double lineTotal, String? reviewStatus, bool canReview
 });
 
 
@@ -896,9 +899,11 @@ class _$OrderLineCopyWithImpl<$Res>
 
 /// Create a copy of OrderLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? category = null,Object? image = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? unitPrice = null,Object? lineTotal = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? productId = freezed,Object? productSlug = null,Object? name = null,Object? category = null,Object? image = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? unitPrice = null,Object? lineTotal = null,Object? reviewStatus = freezed,Object? canReview = null,}) {
   return _then(_self.copyWith(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
+as String?,productSlug: null == productSlug ? _self.productSlug : productSlug // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String?,size: freezed == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
@@ -906,7 +911,9 @@ as String?,color: freezed == color ? _self.color : color // ignore: cast_nullabl
 as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,lineTotal: null == lineTotal ? _self.lineTotal : lineTotal // ignore: cast_nullable_to_non_nullable
-as double,
+as double,reviewStatus: freezed == reviewStatus ? _self.reviewStatus : reviewStatus // ignore: cast_nullable_to_non_nullable
+as String?,canReview: null == canReview ? _self.canReview : canReview // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -991,10 +998,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? productId,  String productSlug,  String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal,  String? reviewStatus,  bool canReview)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OrderLine() when $default != null:
-return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal);case _:
+return $default(_that.productId,_that.productSlug,_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal,_that.reviewStatus,_that.canReview);case _:
   return orElse();
 
 }
@@ -1012,10 +1019,10 @@ return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? productId,  String productSlug,  String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal,  String? reviewStatus,  bool canReview)  $default,) {final _that = this;
 switch (_that) {
 case _OrderLine():
-return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal);case _:
+return $default(_that.productId,_that.productSlug,_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal,_that.reviewStatus,_that.canReview);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1032,10 +1039,10 @@ return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? productId,  String productSlug,  String name,  String category,  String? image,  String? size,  String? color,  int quantity,  double unitPrice,  double lineTotal,  String? reviewStatus,  bool canReview)?  $default,) {final _that = this;
 switch (_that) {
 case _OrderLine() when $default != null:
-return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal);case _:
+return $default(_that.productId,_that.productSlug,_that.name,_that.category,_that.image,_that.size,_that.color,_that.quantity,_that.unitPrice,_that.lineTotal,_that.reviewStatus,_that.canReview);case _:
   return null;
 
 }
@@ -1047,9 +1054,12 @@ return $default(_that.name,_that.category,_that.image,_that.size,_that.color,_th
 
 
 class _OrderLine implements OrderLine {
-  const _OrderLine({required this.name, this.category = '', this.image, this.size, this.color, required this.quantity, required this.unitPrice, required this.lineTotal});
+  const _OrderLine({this.productId, this.productSlug = '', required this.name, this.category = '', this.image, this.size, this.color, required this.quantity, required this.unitPrice, required this.lineTotal, this.reviewStatus, this.canReview = false});
   
 
+/// Nul si le produit a été retiré du catalogue.
+@override final  String? productId;
+@override@JsonKey() final  String productSlug;
 @override final  String name;
 @override@JsonKey() final  String category;
 @override final  String? image;
@@ -1058,6 +1068,10 @@ class _OrderLine implements OrderLine {
 @override final  int quantity;
 @override final  double unitPrice;
 @override final  double lineTotal;
+/// Avis du client sur ce produit (commande livrée, Module 11) :
+/// `null` (pas d'avis), `pending`, `approved` ou `rejected`.
+@override final  String? reviewStatus;
+@override@JsonKey() final  bool canReview;
 
 /// Create a copy of OrderLine
 /// with the given fields replaced by the non-null parameter values.
@@ -1069,16 +1083,16 @@ _$OrderLineCopyWith<_OrderLine> get copyWith => __$OrderLineCopyWithImpl<_OrderL
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderLine&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.image, image) || other.image == image)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OrderLine&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.productSlug, productSlug) || other.productSlug == productSlug)&&(identical(other.name, name) || other.name == name)&&(identical(other.category, category) || other.category == category)&&(identical(other.image, image) || other.image == image)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.reviewStatus, reviewStatus) || other.reviewStatus == reviewStatus)&&(identical(other.canReview, canReview) || other.canReview == canReview));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,name,category,image,size,color,quantity,unitPrice,lineTotal);
+int get hashCode => Object.hash(runtimeType,productId,productSlug,name,category,image,size,color,quantity,unitPrice,lineTotal,reviewStatus,canReview);
 
 @override
 String toString() {
-  return 'OrderLine(name: $name, category: $category, image: $image, size: $size, color: $color, quantity: $quantity, unitPrice: $unitPrice, lineTotal: $lineTotal)';
+  return 'OrderLine(productId: $productId, productSlug: $productSlug, name: $name, category: $category, image: $image, size: $size, color: $color, quantity: $quantity, unitPrice: $unitPrice, lineTotal: $lineTotal, reviewStatus: $reviewStatus, canReview: $canReview)';
 }
 
 
@@ -1089,7 +1103,7 @@ abstract mixin class _$OrderLineCopyWith<$Res> implements $OrderLineCopyWith<$Re
   factory _$OrderLineCopyWith(_OrderLine value, $Res Function(_OrderLine) _then) = __$OrderLineCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String category, String? image, String? size, String? color, int quantity, double unitPrice, double lineTotal
+ String? productId, String productSlug, String name, String category, String? image, String? size, String? color, int quantity, double unitPrice, double lineTotal, String? reviewStatus, bool canReview
 });
 
 
@@ -1106,9 +1120,11 @@ class __$OrderLineCopyWithImpl<$Res>
 
 /// Create a copy of OrderLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? category = null,Object? image = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? unitPrice = null,Object? lineTotal = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? productId = freezed,Object? productSlug = null,Object? name = null,Object? category = null,Object? image = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? unitPrice = null,Object? lineTotal = null,Object? reviewStatus = freezed,Object? canReview = null,}) {
   return _then(_OrderLine(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+productId: freezed == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
+as String?,productSlug: null == productSlug ? _self.productSlug : productSlug // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as String?,size: freezed == size ? _self.size : size // ignore: cast_nullable_to_non_nullable
@@ -1116,7 +1132,9 @@ as String?,color: freezed == color ? _self.color : color // ignore: cast_nullabl
 as String?,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as int,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,lineTotal: null == lineTotal ? _self.lineTotal : lineTotal // ignore: cast_nullable_to_non_nullable
-as double,
+as double,reviewStatus: freezed == reviewStatus ? _self.reviewStatus : reviewStatus // ignore: cast_nullable_to_non_nullable
+as String?,canReview: null == canReview ? _self.canReview : canReview // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

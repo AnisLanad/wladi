@@ -13,6 +13,7 @@ admin_api_patterns = [
     path("", include("apps.orders.admin_urls")),
     path("", include("apps.content.admin_urls")),
     path("", include("apps.notifications.admin_urls")),
+    path("", include("apps.reviews.admin_urls")),
 ]
 
 urlpatterns = [
@@ -28,6 +29,7 @@ urlpatterns = [
     path("api/", include("apps.orders.urls")),
     path("api/", include("apps.content.urls")),
     path("api/", include("apps.notifications.urls")),
+    path("api/", include("apps.reviews.urls")),
 ]
 
 if settings.DEBUG:
