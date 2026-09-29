@@ -9,6 +9,7 @@ admin_api_patterns = [
     path("", include("apps.accounts.admin_urls")),
     path("", include("apps.backoffice.admin_urls")),
     path("", include("apps.catalog.admin_urls")),
+    path("", include("apps.shipping.admin_urls")),
 ]
 
 urlpatterns = [
@@ -19,6 +20,8 @@ urlpatterns = [
     path("api/", include("apps.catalog.urls")),
     path("api/", include("apps.favorites.urls")),
     path("api/", include("apps.cart.urls")),
+    path("api/", include("apps.shipping.urls")),
+    path("api/", include("apps.addresses.urls")),
 ]
 
 if settings.DEBUG:

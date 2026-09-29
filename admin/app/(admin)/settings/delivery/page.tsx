@@ -1,8 +1,13 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-import { ComingSoon } from "@/components/shared/states";
+import { DeliverySettingsForm } from "@/features/settings/components/delivery-settings-form";
 
-export default async function Page() {
-  const t = await getTranslations("comingSoon");
-  return <ComingSoon title={t("title")} description={t("settings_delivery")} />;
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("settings");
+  return { title: t("tabs.delivery") };
+}
+
+export default function DeliverySettingsPage() {
+  return <DeliverySettingsForm />;
 }

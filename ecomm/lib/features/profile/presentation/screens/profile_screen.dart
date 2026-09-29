@@ -12,11 +12,15 @@ class ProfileScreen extends StatelessWidget {
     this.displayName,
     this.email,
     this.onSignOut,
+    this.onOpenAddresses,
   });
 
   final String? displayName;
   final String? email;
   final Future<void> Function()? onSignOut;
+
+  /// « Mes adresses » (Module 6), fourni par le routeur.
+  final VoidCallback? onOpenAddresses;
 
   Future<void> _confirmSignOut(BuildContext context) async {
     final confirmed = await showDialog<bool>(
@@ -71,6 +75,28 @@ class ProfileScreen extends StatelessWidget {
             style: AppTypography.body1.copyWith(color: AppColors.textSecondary),
           ),
         const SizedBox(height: 32),
+        if (onOpenAddresses != null) ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(
+              Icons.location_on_outlined,
+              color: AppColors.iconPrimary,
+            ),
+            title: Text(
+              'Mes adresses',
+              style: AppTypography.body1Medium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            trailing: const Icon(
+              Icons.chevron_right,
+              color: AppColors.iconSecondary,
+            ),
+            onTap: onOpenAddresses,
+          ),
+          const Divider(height: 1),
+          const SizedBox(height: 24),
+        ],
         if (onSignOut != null)
           AppButton.secondary(
             label: 'Se déconnecter',

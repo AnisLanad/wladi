@@ -43,7 +43,8 @@
     "url": "URL invalide.",
     "hex": "Format attendu : #RRGGBB.",
     "catalogImageTooLarge": "L'image ne doit pas dépasser 5 Mo.",
-    "imageRequired": "Une image est obligatoire."
+    "imageRequired": "Une image est obligatoire.",
+    "days": "Format attendu : « 2-4 » ou « 3 » (jours ouvrés)."
   },
   "nav": {
     "main": "Navigation principale",
@@ -115,10 +116,8 @@
     "confirmations": "La file d'appels de confirmation arrive avec le module « Confirmation téléphonique ».",
     "validations": "La validation des reçus CCP arrive avec le module « Commande & Paiement ».",
     "help": "Le centre d'aide sera ajouté ultérieurement.",
-    "settings_delivery": "Les tarifs et wilayas de livraison arrivent avec le module « Adresses & Livraison ».",
     "settings_payment": "Les moyens de paiement arrivent avec le module « Paramètres boutique ».",
-    "settings_workflow": "La confirmation téléphonique et la gestion du stock arrivent avec le module « Paramètres boutique ».",
-    "settings_integrations": "Les intégrations (Yalidine, Firebase, SMS) arrivent avec le module « Paramètres boutique »."
+    "settings_workflow": "La confirmation téléphonique et la gestion du stock arrivent avec le module « Paramètres boutique »."
   },
   "settings": {
     "tabs": {
@@ -151,6 +150,67 @@
       "removeLogo": "Retirer",
       "language": "Langue",
       "saved": "Paramètres enregistrés."
+    },
+    "delivery": {
+      "loadError": "Impossible de charger les paramètres de livraison.",
+      "rates": "Tarifs de livraison",
+      "homeFee": "Livraison à domicile (DA)",
+      "stopdeskFee": "Retrait en stop-desk (DA)",
+      "freeFrom": "Livraison offerte à partir de (DA) — laisser vide pour désactiver",
+      "freeFromPlaceholder": "Ex. : 10 000",
+      "homeDays": "Délai de livraison à domicile",
+      "stopdeskDays": "Délai de retrait en stop-desk",
+      "daysHint": "En jours ouvrés, ex. 2-4",
+      "daysValue": "{days} j",
+      "excluded": "Wilayas exclues de la livraison",
+      "excludedHint": "Ces wilayas n'apparaîtront pas au moment de la commande.",
+      "addWilaya": "Ajouter une wilaya",
+      "removeWilaya": "Retirer {name} des wilayas exclues",
+      "noneExcluded": "Toutes les wilayas sont livrées.",
+      "summary": "Résumé des tarifs",
+      "summaryHome": "Domicile",
+      "summaryStopdesk": "Stop-desk",
+      "summaryFree": "Livraison offerte dès",
+      "never": "Jamais",
+      "summaryExcluded": "Wilayas exclues",
+      "lastUpdate": "Dernière mise à jour : {date}",
+      "lastUpdateBy": "Dernière mise à jour : {date} par {user}",
+      "saved": "Paramètres de livraison enregistrés."
+    },
+    "integrations": {
+      "loadError": "Impossible de charger l'intégration.",
+      "deliveryTitle": "Livraison",
+      "deliveryHint": "Transporteurs connectés à la boutique. D’autres transporteurs pourront être ajoutés.",
+      "otherTitle": "Autres intégrations",
+      "otherPending": "Notifications push et SMS",
+      "otherPendingHint": "Arrivent avec le module « Notifications ».",
+      "otherList": "Firebase Cloud Messaging (notifications push) · Fournisseur SMS (Mobilis, Twilio)",
+      "connected": "Connecté",
+      "disconnected": "Non connecté",
+      "yalidine": {
+        "title": "Yalidine Express",
+        "description": "Transporteur principal — suivi en temps réel",
+        "apiId": "Identifiant API (X-API-ID)",
+        "apiToken": "Jeton API (X-API-TOKEN)",
+        "connect": "Connecter",
+        "connecting": "Connexion…",
+        "connectedToast": "Yalidine est connecté.",
+        "test": "Tester la connexion",
+        "testing": "Test…",
+        "testOk": "Connexion à Yalidine réussie.",
+        "testFailed": "Le test de connexion a échoué.",
+        "disconnect": "Déconnecter",
+        "disconnectTitle": "Déconnecter Yalidine ?",
+        "disconnectDescription": "Les identifiants seront supprimés : les stop-desks ne seront plus proposés aux clients et les colis ne pourront plus être créés automatiquement.",
+        "disconnectedToast": "Yalidine est déconnecté.",
+        "shipments": "Colis ce mois-ci",
+        "delivered": "Livrés",
+        "returned": "Retournés",
+        "statsHint": "Statistiques du mois en cours (source : Yalidine).",
+        "statsUnavailable": "Statistiques Yalidine indisponibles pour le moment.",
+        "connectedSince": "connecté le {date} par {user}",
+        "lastError": "Dernière erreur : {error}"
+      }
     }
   },
   "profile": {

@@ -26,7 +26,7 @@
 | 3 | Catalogue (catégories, produits, recherche) + admin catalogue | 2 | ✅ |
 | 4 | Favoris | 1, 3 | ✅ |
 | 5 | Panier | 1, 3 | ✅ |
-| 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ⬜ |
+| 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ✅ |
 | 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ⬜ |
 | 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ⬜ |
 | 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ⬜ |
@@ -296,32 +296,49 @@
 ---
 
 ## Module 6 — Adresses & Livraison
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 472 ✔ dont 137 adresses / livraison, mobile 624 ✔ dont 150 adresses, admin vitest 297 ✔ dont 83 livraison / intégrations) — webhook Yalidine et création de colis branchés au Module 7/8, voir ci-dessous
 
 ### Back-end
-- [ ] Modèle `Address` (user, first_name, last_name, phone, country `DZ` fixe, wilaya, postcode, district (commune), street, is_default) — champs exacts du formulaire Figma 28
-- [ ] CRUD `GET/POST /api/addresses`, `PATCH/DELETE /api/addresses/<id>`, `POST /api/addresses/<id>/default`
-- [ ] Référentiel des 58 wilayas + communes (fixture) : `GET /api/geo/wilayas`, `GET /api/geo/communes?wilaya=`
-- [ ] Paramètres de livraison (`DeliverySettings`, singleton) : `home_delivery_fee`, `stopdesk_fee`, `free_delivery_from` (seuil, nullable), `home_delivery_days`, `stopdesk_delivery_days`, `excluded_wilayas` (liste) ; possibilité de surcharge tarifaire par wilaya (`WilayaDeliveryRate`)
-- [ ] `GET /api/shipping/quote?wilaya=&mode=home|stopdesk&subtotal=` → tarif, délai, ou 422 `WILAYA_NOT_DELIVERED` ; `GET /api/shipping/info` (public, sans wilaya : tarifs de base et délais pour l'encart du détail produit)
-- [ ] Modèle `DeliveryService` (nom, logo, actif, mode d'intégration `api|manual`) — Yalidine par défaut, autres transporteurs possibles (to-do Figma « delivery services »)
-- [ ] Intégration **Yalidine** (`apps/shipping/yalidine.py`) : stockage sécurisé de la clé API (`IntegrationSettings`), test de connexion, liste des stop-desks par wilaya, création de colis, récupération du numéro de suivi et du statut (webhook ou polling), statistiques du mois (envoyés / livrés / retournés)
-- [ ] `GET/PATCH /api/admin/settings/delivery`, `GET/PATCH /api/admin/settings/integrations/yalidine`, `POST …/yalidine/test`, `DELETE …/yalidine` (déconnexion)
+- [x] Modèle `Address` (user, first_name, last_name, phone, country `DZ` fixe, wilaya, postcode, district (commune), street, is_default) — champs exacts du formulaire Figma 28
+- [x] CRUD `GET/POST /api/addresses`, `PATCH/DELETE /api/addresses/<id>`, `POST /api/addresses/<id>/default`
+- [x] Référentiel des 58 wilayas + communes (fixture) : `GET /api/geo/wilayas`, `GET /api/geo/communes?wilaya=`
+- [x] Paramètres de livraison (`DeliverySettings`, singleton) : `home_delivery_fee`, `stopdesk_fee`, `free_delivery_from` (seuil, nullable), `home_delivery_days`, `stopdesk_delivery_days`, `excluded_wilayas` (liste) ; possibilité de surcharge tarifaire par wilaya (`WilayaDeliveryRate`)
+- [x] `GET /api/shipping/quote?wilaya=&mode=home|stopdesk&subtotal=` → tarif, délai, ou 422 `WILAYA_NOT_DELIVERED` ; `GET /api/shipping/info` (public, sans wilaya : tarifs de base et délais pour l'encart du détail produit)
+- [x] Modèle `DeliveryService` (nom, logo, actif, mode d'intégration `api|manual`) — Yalidine par défaut, autres transporteurs possibles (to-do Figma « delivery services »)
+- [x] Intégration **Yalidine** (`apps/shipping/yalidine.py`) : stockage sécurisé de la clé API (`IntegrationSettings`), test de connexion, liste des stop-desks par wilaya, création de colis, récupération du numéro de suivi et du statut (webhook ou polling), statistiques du mois (envoyés / livrés / retournés)
+- [x] `GET/PATCH /api/admin/settings/delivery`, `GET/PATCH /api/admin/settings/integrations/yalidine`, `POST …/yalidine/test`, `DELETE …/yalidine` (déconnexion)
+- [x] `GET /api/shipping/stopdesks?wilaya=` (public, bureaux Yalidine en cache 1 h, liste vide si non connecté) et `GET /api/admin/geo/wilayas` (sélecteur de l'admin, le proxy Next.js n'expose que `admin/*`) — ajoutés pour le choix du stop-desk et les chips de l'admin
 
 ### Front-end (mobile)
-- [ ] Feature `addresses` : entités, repository, `AddressesNotifier`
-- [ ] Écran Mes adresses (liste, badge « Par défaut », modifier / supprimer)
-- [ ] Écran Adresse de livraison (Figma 28) : Country/Region (Algeria, verrouillé), Contact information (First name*, Last name*, Phone +213), Address (Wilaya* select, Postcode*, District* select dépendant, Street*), toggle « Set as default address », bouton « Continue » ; wilaya exclue → message
-- [ ] Étape « Delivery & Payement » (Figma 29) : cartes radio « Livraison à domicile — 2-4 jours ouvrés · Livraison Yalidine — 600 DA » / « Retrait en bureau Yalidine — 2-3 jours ouvrés · Récupérez en stopdesk — 400 DA », note « Livraison estimée basée sur la wilaya de destination. Suivi en temps réel via l'application Yalidine. » ; choix du stop-desk si retrait
+- [x] Feature `addresses` : entités, repository, `AddressesNotifier`
+- [x] Écran Mes adresses (liste, badge « Par défaut », modifier / supprimer)
+- [x] Écran Adresse de livraison (Figma 28) : Country/Region (Algeria, verrouillé), Contact information (First name*, Last name*, Phone +213), Address (Wilaya* select, Postcode*, District* select dépendant, Street*), toggle « Set as default address », bouton « Continue » ; wilaya exclue → message
+- [x] Étape « Delivery & Payement » (Figma 29) : cartes radio « Livraison à domicile — 2-4 jours ouvrés · Livraison Yalidine — 600 DA » / « Retrait en bureau Yalidine — 2-3 jours ouvrés · Récupérez en stopdesk — 400 DA », note « Livraison estimée basée sur la wilaya de destination. Suivi en temps réel via l'application Yalidine. » ; choix du stop-desk si retrait
+- [x] Parcours « Commander » du panier (connecté) → étape livraison si une adresse existe, sinon formulaire d'adresse (Figma 28) ; adresse modifiable depuis l'étape livraison (liste en mode sélection) ; `DeliverySelection` (adresse, mode, stop-desk) conservée pour le Module 7 — ajouté pour rendre les écrans 28 / 29 accessibles
+- [x] Entrée « Mes adresses » dans l'onglet Profil ; encart livraison du détail produit branché sur `GET /api/shipping/info` (placeholder du Module 3)
 
 ### Admin (Next.js)
-- [ ] Page Settings › **Delivery** : Delivery rates (Home delivery DA, Pickup at Stopdesk DA, Free delivery from DA), délais (Home / Stopdesk, en jours), « Wilayas excluded from delivery » (chips ajout / suppression), bloc « Return of the tariffs » (dernière mise à jour, par qui), bouton Save
-- [ ] Page Settings › **Integrations** › section **Delivery** séparée des autres intégrations (to-do Figma) : carte par transporteur (Yalidine Express : API key masquée, Connect / Disconnect, statut, stats du mois Shipments / Delivered / Returned ; autres transporteurs à venir)
+- [x] Page Settings › **Delivery** : Delivery rates (Home delivery DA, Pickup at Stopdesk DA, Free delivery from DA), délais (Home / Stopdesk, en jours), « Wilayas excluded from delivery » (chips ajout / suppression), bloc « Return of the tariffs » (dernière mise à jour, par qui), bouton Save
+- [x] Page Settings › **Integrations** › section **Delivery** séparée des autres intégrations (to-do Figma) : carte par transporteur (Yalidine Express : API key masquée, Connect / Disconnect, statut, stats du mois Shipments / Delivered / Returned ; autres transporteurs à venir)
 
 ### Notes / contraintes du cdc
 - Livraison **Yalidine** (domicile ou stop-desk) confirmée par les maquettes mobile et admin.
 - Tarifs par défaut, franco de port et délais `À COMPLÉTER` (saisis dans l'admin, pas en dur).
 - Tarif unique national vs tarif par wilaya `À COMPLÉTER` (le modèle prévoit les deux).
+- Choix faits (2026-09-29, session autonome) :
+  - Apps Django `apps/shipping` (référentiel, tarifs, transporteurs, intégrations, client Yalidine) et `apps/addresses` (carnet). Référentiel : **58 wilayas / 1541 communes** chargées par la migration `shipping.0002` depuis `apps/shipping/data/algeria.json` (jeu public othmanus/algeria-cities, noms FR + AR ; pas de codes postaux → saisis par le client, 5 chiffres, préfixe non contrôlé). ⚠️ À confirmer : découpage à 58 wilayas (une réforme récente pourrait en ajouter).
+  - Valeurs par défaut (modifiables dans l'admin) : domicile **600 DA / 2-4 j**, stop-desk **400 DA / 2-3 j** (textes du Figma mobile 29 ; l'écran admin 17 affiche « 1-2 » pour le stop-desk), livraison offerte désactivée. Délais stockés en texte « 2-4 » (format de la maquette admin), validés (min ≥ 1, max ≥ min).
+  - Tarif par wilaya : modèle `WilayaDeliveryRate` (frais / délais surchargés, champ vide = national) pris en compte par le devis, éditable **dans le Django admin uniquement** (pas d'écran dans les maquettes).
+  - Wilayas exclues : masquées du sélecteur mobile (« will not appear at customer checkout »), refusées en 422 `WILAYA_NOT_DELIVERED` à la création / au changement de wilaya d'une adresse et au devis ; une adresse déjà enregistrée dont la wilaya devient exclue est signalée (`is_deliverable=false`, badge « Wilaya non livrée ») et ne peut pas être choisie pour une commande.
+  - Carnet : 20 adresses max (422 `ADDRESS_LIMIT_REACHED`), une seule par défaut (contrainte DB), la première devient défaut, suppression / retrait du défaut → promotion de la plus récente. Téléphone normalisé `+213XXXXXXXXX` (fixe 2-4, mobile 5-7).
+  - Yalidine : l'API exige **deux** identifiants (`X-API-ID` + `X-API-TOKEN`) alors que la maquette Integrations n'a qu'un champ « API key » → deux champs dans l'admin. Secrets chiffrés au repos (Fernet, nouvelle dépendance **`cryptography`** — indispensable pour ne pas stocker la clé en clair ; clé `INTEGRATIONS_ENCRYPTION_KEY` ou dérivée de `DJANGO_SECRET_KEY`), jamais renvoyés (jeton masqué). Client HTTP en bibliothèque standard (`urllib`, pas de `requests`). Stats du mois (cache 10 min) = colis créés ce mois / statut « Livré » / statuts de retour (`Retourné au vendeur`, `Retour reçu`, `Retour vers vendeur`) — libellés de statuts à vérifier sur un compte Yalidine réel. Stop-desks = `centers` Yalidine (cache 1 h) ; sans connexion Yalidine, le mobile indique que le bureau sera confirmé à l'appel.
+  - **Reporté** : `create_parcel()` et `parcel_status()` existent dans `yalidine.py` mais leur branchement (bouton « Ship » de la commande, webhook / polling du statut via le conteneur `scheduler`) dépend du modèle `Order` → Module 7 (`/ship`) et Module 8 (suivi). Aucun test contre l'API Yalidine réelle (transport simulé).
+  - Mobile : parcours « Commander » (connecté) → étape livraison si une adresse existe, sinon formulaire 28 ; l'étape 29 affiche en plus l'adresse choisie avec « Changer d'adresse » (écart assumé : la maquette ne montre pas l'adresse, nécessaire pour savoir quelle wilaya est tarifée). Seule la partie **livraison** de l'écran 29 est livrée ; « Payment methods » et la suite du parcours sont au Module 7 (« Continuer » affiche « bientôt »). Le choix est conservé dans `deliverySelectionProvider` pour le Module 7. Libellés en français (« Livraison & paiement », « Coordonnées »…), titres de section en Header 3 (18) au lieu de 16 medium (pas de style 16 dans `AppTypography`).
+  - Widgets partagés : `RadioCard` (component « RadioCard » du Figma 29, réutilisable pour le paiement), `AppTextField` étendu (`readOnly`, `onTap`, `prefixText` toujours visible « DZ +213 | »). Correctif hors module : débordement de la ligne « Avis clients (n) » du détail produit (titre rendu flexible).
+  - **Exception d'architecture** (même logique que les Modules 4-5) : `catalog/presentation` (encart livraison) lit `shippingInfoProvider` de `addresses/data`.
+  - Admin : écran Integrations = section « Livraison » (carte Yalidine : identifiants, Tester, Déconnecter avec confirmation, stats du mois) séparée de « Autres intégrations » (FCM / SMS : encart d'attente → Module 10). Bloc « Resume of the tariffs » : tarifs, délais, franco, nombre de wilayas exclues, dernière mise à jour + auteur. Nouvel endpoint `GET /api/admin/geo/wilayas`.
+  - Infra : le conteneur `backend` a été reconstruit (`docker compose up -d --build backend`) — l'image précédente datait d'avant les Modules 4-5 ; le conteneur `scheduler` n'a pas été reconstruit (à faire au prochain `docker compose up --build`).
+- Relevé Figma fait en HD (`get_design_context`) sur les écrans 28 (`15:24755`), 29 (`15:25157`), Settings Delivery (`30:13317`) et Integrations (`30:14510`) : rien à re-vérifier.
 
 ---
 

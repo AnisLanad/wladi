@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../addresses/data/addresses_repository_impl.dart';
+import '../../../addresses/domain/shipping_entities.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -37,11 +39,15 @@ class ProductDetailScreen extends ConsumerWidget {
 
   final String slug;
 
-  // TODO(Module 6): remplacer par `GET /api/shipping/info`.
   static const deliveryTitle = 'Livraison Yalidine';
-  static final deliveryLines = [
-    'Domicile ${Formatters.priceShort(600)} · '
-        'Bureau ${Formatters.priceShort(400)} · 2-4 jours ouvrés',
+
+  /// Lignes de l'encart livraison, d'après `GET /api/shipping/info`.
+  static List<String> deliveryLines(ShippingInfo info) => [
+    'Domicile ${Formatters.priceShort(info.home.fee)} · '
+        'Bureau ${Formatters.priceShort(info.stopdesk.fee)} · '
+        '${info.home.daysLabel}',
+    if (info.freeDeliveryFrom != null)
+      'Livraison offerte dès ${Formatters.priceShort(info.freeDeliveryFrom!)}',
   ];
   static const cashOnDelivery = 'Paiement à la livraison disponible';
 
@@ -344,13 +350,27 @@ class _ProductDetailView extends ConsumerWidget {
                 ProductDetailScreen.deliveryTitle,
                 style: AppTypography.body1Medium,
               ),
-              for (final line in ProductDetailScreen.deliveryLines)
-                Text(
-                  line,
-                  style: AppTypography.body2.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
+              // Tarifs saisis dans l'admin ; masqués tant qu'ils ne sont pas chargés.
+              Consumer(
+                builder: (context, ref, _) {
+                  final info = ref.watch(shippingInfoProvider).valueOrNull;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (info != null)
+                        for (final line in ProductDetailScreen.deliveryLines(
+                          info,
+                        ))
+                          Text(
+                            line,
+                            style: AppTypography.body2.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                    ],
+                  );
+                },
+              ),
               Text(
                 ProductDetailScreen.cashOnDelivery,
                 style: AppTypography.body2.copyWith(
@@ -415,9 +435,12 @@ class _ProductDetailView extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Text(
-              'Avis clients (${_product.ratingCount})',
-              style: AppTypography.header3,
+            Flexible(
+              child: Text(
+                'Avis clients (${_product.ratingCount})',
+                style: AppTypography.header3,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             const SizedBox(width: 8),
             RatingStars(rating: _product.ratingAvg),

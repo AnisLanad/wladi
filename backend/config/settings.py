@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.favorites",
     "apps.cart",
+    "apps.shipping",
+    "apps.addresses",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -123,6 +125,13 @@ MAX_IMAGE_UPLOAD_SIZE = int(os.getenv("MAX_IMAGE_UPLOAD_SIZE", str(2 * 1024 * 10
 MAX_PRODUCT_IMAGE_SIZE = int(os.getenv("MAX_PRODUCT_IMAGE_SIZE", str(5 * 1024 * 1024)))
 # Uploads multipart : les images catalogue depassent la limite Django par defaut (2,5 Mo).
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_PRODUCT_IMAGE_SIZE * 2
+
+# Cle Fernet (base64 url-safe, 32 octets) des secrets d'integration (Yalidine...) ;
+# vide = derivee de SECRET_KEY. Generer : python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+INTEGRATIONS_ENCRYPTION_KEY = os.getenv("INTEGRATIONS_ENCRYPTION_KEY", "")
+# API Yalidine (https://yalidine.app/app/dev/docs/api/) ; timeout des appels en secondes.
+YALIDINE_API_URL = os.getenv("YALIDINE_API_URL", "https://api.yalidine.app/v1/")
+YALIDINE_TIMEOUT = float(os.getenv("YALIDINE_TIMEOUT", "10"))
 
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).

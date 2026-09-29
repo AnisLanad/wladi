@@ -43,6 +43,21 @@ abstract final class ApiEndpoints {
   static String cartItem(String itemId) =>
       '/api/cart/items/${Uri.encodeComponent(itemId)}';
 
+  // adresses (Module 6) — nécessitent une session
+  static const addresses = '/api/addresses';
+
+  static String address(String id) =>
+      '/api/addresses/${Uri.encodeComponent(id)}';
+
+  static String addressDefault(String id) => '${address(id)}/default';
+
+  // référentiel et livraison (Module 6) — routes publiques
+  static const geoWilayas = '/api/geo/wilayas';
+  static const geoCommunes = '/api/geo/communes';
+  static const shippingQuote = '/api/shipping/quote';
+  static const shippingInfo = '/api/shipping/info';
+  static const shippingStopdesks = '/api/shipping/stopdesks';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

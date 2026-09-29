@@ -43,7 +43,8 @@
     "url": "Invalid URL.",
     "hex": "Expected format: #RRGGBB.",
     "catalogImageTooLarge": "The image must not exceed 5 MB.",
-    "imageRequired": "An image is required."
+    "imageRequired": "An image is required.",
+    "days": "Expected format: “2-4” or “3” (business days)."
   },
   "nav": {
     "main": "Main navigation",
@@ -115,10 +116,8 @@
     "confirmations": "The confirmation call queue comes with the “Phone confirmation” module.",
     "validations": "CCP receipt validation comes with the “Checkout & Payment” module.",
     "help": "The help center will be added later.",
-    "settings_delivery": "Delivery rates and wilayas come with the “Addresses & Delivery” module.",
     "settings_payment": "Payment methods come with the “Store settings” module.",
-    "settings_workflow": "Phone confirmation and stock management come with the “Store settings” module.",
-    "settings_integrations": "Integrations (Yalidine, Firebase, SMS) come with the “Store settings” module."
+    "settings_workflow": "Phone confirmation and stock management come with the “Store settings” module."
   },
   "settings": {
     "tabs": {
@@ -151,6 +150,67 @@
       "removeLogo": "Remove",
       "language": "Language",
       "saved": "Settings saved."
+    },
+    "delivery": {
+      "loadError": "Unable to load delivery settings.",
+      "rates": "Delivery rates",
+      "homeFee": "Home delivery (DA)",
+      "stopdeskFee": "Pickup at stop-desk (DA)",
+      "freeFrom": "Free delivery from (DA) — leave blank to disable",
+      "freeFromPlaceholder": "E.g. 10 000",
+      "homeDays": "Home delivery time",
+      "stopdeskDays": "Stop-desk pickup time",
+      "daysHint": "In business days, e.g. 2-4",
+      "daysValue": "{days} d",
+      "excluded": "Wilayas excluded from delivery",
+      "excludedHint": "These wilayas will not appear at customer checkout.",
+      "addWilaya": "Add a wilaya",
+      "removeWilaya": "Remove {name} from excluded wilayas",
+      "noneExcluded": "All wilayas are delivered.",
+      "summary": "Summary of the rates",
+      "summaryHome": "Home",
+      "summaryStopdesk": "Stop-desk",
+      "summaryFree": "Free delivery from",
+      "never": "Never",
+      "summaryExcluded": "Excluded wilayas",
+      "lastUpdate": "Last update: {date}",
+      "lastUpdateBy": "Last update: {date} by {user}",
+      "saved": "Delivery settings saved."
+    },
+    "integrations": {
+      "loadError": "Unable to load the integration.",
+      "deliveryTitle": "Delivery",
+      "deliveryHint": "Carriers connected to the store. More carriers can be added later.",
+      "otherTitle": "Other integrations",
+      "otherPending": "Push notifications and SMS",
+      "otherPendingHint": "Coming with the “Notifications” module.",
+      "otherList": "Firebase Cloud Messaging (push notifications) · SMS provider (Mobilis, Twilio)",
+      "connected": "Connected",
+      "disconnected": "Not connected",
+      "yalidine": {
+        "title": "Yalidine Express",
+        "description": "Main carrier — real-time tracking",
+        "apiId": "API ID (X-API-ID)",
+        "apiToken": "API token (X-API-TOKEN)",
+        "connect": "Connect",
+        "connecting": "Connecting…",
+        "connectedToast": "Yalidine is connected.",
+        "test": "Test connection",
+        "testing": "Testing…",
+        "testOk": "Connection to Yalidine succeeded.",
+        "testFailed": "Connection test failed.",
+        "disconnect": "Disconnect",
+        "disconnectTitle": "Disconnect Yalidine?",
+        "disconnectDescription": "The credentials will be deleted: stop-desks will no longer be offered to customers and parcels can no longer be created automatically.",
+        "disconnectedToast": "Yalidine is disconnected.",
+        "shipments": "Shipments this month",
+        "delivered": "Delivered",
+        "returned": "Returned",
+        "statsHint": "Current month statistics (source: Yalidine).",
+        "statsUnavailable": "Yalidine statistics are unavailable right now.",
+        "connectedSince": "connected on {date} by {user}",
+        "lastError": "Last error: {error}"
+      }
     }
   },
   "profile": {

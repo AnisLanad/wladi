@@ -19,3 +19,53 @@ export const generalSettingsSchema = z.object({
 
 export type GeneralSettingsInput = z.input<typeof generalSettingsSchema>;
 export type GeneralSettingsValues = z.output<typeof generalSettingsSchema>;
+
+const AMOUNT_PATTERN = /^\d{1,10}([.,]\d{1,2})?$/;
+// Délai en jours ouvrés : « 2-4 » ou « 3 ».
+export const DAYS_PATTERN = /^\d{1,2}(-\d{1,2})?$/;
+
+const amount = z
+  .string()
+  .trim()
+  .min(1, "required")
+  .refine((value) => AMOUNT_PATTERN.test(value), "price")
+  .transform((value) => value.replace(",", "."));
+
+const days = z
+  .string()
+  .trim()
+  .min(1, "required")
+  .refine((value) => {
+    if (!DAYS_PATTERN.test(value)) return false;
+    const [min, max = min] = value.split("-").map(Number);
+    return min! >= 1 && max! >= min!;
+  }, "days");
+
+export const deliverySettingsSchema = z.object({
+  home_delivery_fee: amount,
+  stopdesk_fee: amount,
+  // Vide = livraison jamais offerte.
+  free_delivery_from: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/\s/g, ""))
+    .refine(
+      (value) =>
+        value === "" || (AMOUNT_PATTERN.test(value) && Number(value.replace(",", ".")) > 0),
+      "price",
+    )
+    .transform((value) => (value === "" ? null : value.replace(",", "."))),
+  home_delivery_days: days,
+  stopdesk_delivery_days: days,
+  excluded_wilayas: z.array(z.number().int()),
+});
+
+export type DeliverySettingsInput = z.input<typeof deliverySettingsSchema>;
+export type DeliverySettingsValues = z.output<typeof deliverySettingsSchema>;
+
+export const yalidineCredentialsSchema = z.object({
+  api_id: z.string().trim().min(1, "required").max(200, "tooLong"),
+  api_token: z.string().trim().min(1, "required").max(500, "tooLong"),
+});
+
+export type YalidineCredentialsValues = z.infer<typeof yalidineCredentialsSchema>;

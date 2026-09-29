@@ -32,12 +32,17 @@ class CartScreen extends ConsumerWidget {
     super.key,
     this.isGuest = false,
     this.onLogin,
+    this.onCheckout,
     this.productCardBuilder,
   });
 
   /// Invité : affiche l'incitation à se connecter (fournie par le routeur).
   final bool isGuest;
   final VoidCallback? onLogin;
+
+  /// Connecté : ouvre le parcours de commande (fourni par le routeur) avec
+  /// le sous-total des articles cochés.
+  final void Function(double subtotal)? onCheckout;
   final ProductCardBuilder? productCardBuilder;
 
   static const comingSoonCheckout = 'La validation de commande arrive bientôt.';
@@ -109,6 +114,8 @@ class CartScreen extends ConsumerWidget {
               cart: cart,
               onCheckout: () => isGuest && onLogin != null
                   ? onLogin!()
+                  : onCheckout != null
+                  ? onCheckout!(cart.summary.subtotal)
                   : showAppSnackBar(context, comingSoonCheckout),
             ),
     );

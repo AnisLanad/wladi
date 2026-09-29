@@ -2,14 +2,21 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { api, toFormData } from "@/lib/api";
+import { api, toFormData, type Paginated } from "@/lib/api";
 
-import type { GeneralSettingsValues } from "./schemas";
-import type { StoreSettings } from "./types";
+import type {
+  DeliverySettingsValues,
+  GeneralSettingsValues,
+  YalidineCredentialsValues,
+} from "./schemas";
+import type { DeliverySettings, StoreSettings, Wilaya, YalidineIntegration } from "./types";
 
 export const settingsKeys = {
   all: ["settings"] as const,
   general: () => [...settingsKeys.all, "general"] as const,
+  delivery: () => [...settingsKeys.all, "delivery"] as const,
+  wilayas: () => [...settingsKeys.all, "wilayas"] as const,
+  yalidine: () => [...settingsKeys.all, "integrations", "yalidine"] as const,
 };
 
 export function useGeneralSettings() {
@@ -32,5 +39,73 @@ export function useUpdateGeneralSettings() {
         patch.logo instanceof File ? toFormData(patch) : patch,
       ),
     onSuccess: (data) => queryClient.setQueryData(settingsKeys.general(), data),
+  });
+}
+
+// --- Livraison (Module 6) -----------------------------------------------------
+
+export function useDeliverySettings() {
+  return useQuery({
+    queryKey: settingsKeys.delivery(),
+    queryFn: ({ signal }) =>
+      api.get<DeliverySettings>("admin/settings/delivery", undefined, signal),
+  });
+}
+
+export function useUpdateDeliverySettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: DeliverySettingsValues) =>
+      api.patch<DeliverySettings>("admin/settings/delivery", values),
+    onSuccess: (data) => {
+      queryClient.setQueryData(settingsKeys.delivery(), data);
+      void queryClient.invalidateQueries({ queryKey: settingsKeys.wilayas() });
+    },
+  });
+}
+
+/** Référentiel des 58 wilayas (sélecteur des wilayas exclues). */
+export function useWilayas() {
+  return useQuery({
+    queryKey: settingsKeys.wilayas(),
+    queryFn: ({ signal }) => api.get<Paginated<Wilaya>>("admin/geo/wilayas", undefined, signal),
+    select: (page) => page.data,
+    staleTime: 60 * 60_000,
+  });
+}
+
+// --- Intégration Yalidine ---------------------------------------------------------
+
+const YALIDINE_PATH = "admin/settings/integrations/yalidine";
+
+export function useYalidineIntegration() {
+  return useQuery({
+    queryKey: settingsKeys.yalidine(),
+    queryFn: ({ signal }) => api.get<YalidineIntegration>(YALIDINE_PATH, undefined, signal),
+  });
+}
+
+export function useConnectYalidine() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (values: YalidineCredentialsValues) =>
+      api.patch<YalidineIntegration>(YALIDINE_PATH, values),
+    onSuccess: (data) => queryClient.setQueryData(settingsKeys.yalidine(), data),
+  });
+}
+
+export function useDisconnectYalidine() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.delete<YalidineIntegration>(YALIDINE_PATH),
+    onSuccess: (data) => queryClient.setQueryData(settingsKeys.yalidine(), data),
+  });
+}
+
+export function useTestYalidine() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post<{ ok: boolean; message: string }>(`${YALIDINE_PATH}/test`, {}),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKeys.yalidine() }),
   });
 }

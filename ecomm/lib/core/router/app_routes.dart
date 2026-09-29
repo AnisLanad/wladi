@@ -33,6 +33,19 @@ abstract final class AppRoutes {
   /// Favoris (Module 4) — plein écran, accessible depuis l'en-tête.
   static const favorites = 'favorites';
 
+  /// Carnet d'adresses (Module 6) — plein écran, session requise.
+  /// `?select=1&selected=<id>` : mode sélection (renvoie l'adresse choisie).
+  static const addresses = 'addresses';
+  static const addressNew = 'address-new';
+
+  /// Paramètre `:id`.
+  static const addressEdit = 'address-edit';
+
+  /// Parcours de commande : adresse (Figma 28) → livraison (Figma 29).
+  /// Paramètre de requête `subtotal` (articles cochés du panier).
+  static const checkoutAddress = 'checkout-address';
+  static const checkoutDelivery = 'checkout-delivery';
+
   /// Écran d'attente du Module 10.
   static const notifications = 'notifications';
 
@@ -55,6 +68,11 @@ abstract final class AppRoutes {
     productDetail: '/product/:slug',
     favorites: '/favorites',
     notifications: '/notifications',
+    addresses: '/addresses',
+    addressNew: '/addresses/new',
+    addressEdit: '/addresses/:id/edit',
+    checkoutAddress: '/checkout/address',
+    checkoutDelivery: '/checkout/delivery',
   };
 
   /// Segment relatif d'une sous-route (`/search/results` → `results`).
@@ -64,7 +82,11 @@ abstract final class AppRoutes {
 
   /// Préfixes de chemins nécessitant une session (compte, commandes, ...).
   /// Le catalogue, la recherche et le panier restent accessibles en invité.
-  static const protectedPrefixes = <String>{'/profile'};
+  static const protectedPrefixes = <String>{
+    '/profile',
+    '/addresses',
+    '/checkout',
+  };
 
   static bool isProtected(String location) => protectedPrefixes.any(
     (prefix) => location == prefix || location.startsWith('$prefix/'),

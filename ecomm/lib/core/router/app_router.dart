@@ -3,6 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/addresses/domain/address_entities.dart';
+import '../../features/addresses/presentation/providers/addresses_providers.dart';
+import '../../features/addresses/presentation/providers/delivery_selection_provider.dart';
+import '../../features/addresses/presentation/screens/address_form_screen.dart';
+import '../../features/addresses/presentation/screens/addresses_screen.dart';
+import '../../features/addresses/presentation/screens/delivery_screen.dart';
 import '../../features/auth/domain/auth_status.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
@@ -25,6 +31,7 @@ import '../../features/catalog/presentation/screens/search_screen.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../shared/widgets/app_snackbar.dart';
 import '../presentation/splash_screen.dart';
 import 'app_routes.dart';
 import 'main_shell.dart';
@@ -149,6 +156,43 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.path(AppRoutes.notifications),
         builder: (context, state) => const NotificationsScreen(),
       ),
+      GoRoute(
+        name: AppRoutes.addresses,
+        path: AppRoutes.path(AppRoutes.addresses),
+        builder: (context, state) => AddressesScreen(
+          selectMode: state.uri.queryParameters['select'] == '1',
+          selectedId: state.uri.queryParameters['selected'],
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.addressNew,
+        path: AppRoutes.path(AppRoutes.addressNew),
+        builder: (context, state) => const AddressFormScreen(),
+      ),
+      GoRoute(
+        name: AppRoutes.addressEdit,
+        path: AppRoutes.path(AppRoutes.addressEdit),
+        builder: (context, state) =>
+            AddressFormScreen(addressId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        name: AppRoutes.checkoutAddress,
+        path: AppRoutes.path(AppRoutes.checkoutAddress),
+        builder: (context, state) => _CheckoutAddressStep(
+          subtotal: state.uri.queryParameters['subtotal'],
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.checkoutDelivery,
+        path: AppRoutes.path(AppRoutes.checkoutDelivery),
+        builder: (context, state) => DeliveryScreen(
+          subtotal: double.tryParse(
+            state.uri.queryParameters['subtotal'] ?? '',
+          ),
+          // Récapitulatif et paiement : Module 7.
+          onContinue: () => showAppSnackBar(context, comingSoonSummary),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => Consumer(
           builder: (context, ref, _) => MainShell(
@@ -238,8 +282,55 @@ class _CartTab extends StatelessWidget {
         AppRoutes.login,
         queryParameters: {'from': AppRoutes.path(AppRoutes.cart)},
       ),
+      onCheckout: (subtotal) => _startCheckout(context, ref, subtotal),
       productCardBuilder: (product) => CatalogProductCard(product: product),
     ),
+  );
+}
+
+/// Message affiché à la fin de l'étape livraison tant que le Module 7
+/// (récapitulatif, paiement) n'est pas livré.
+const comingSoonSummary =
+    'Le récapitulatif et le paiement de la commande arrivent bientôt.';
+
+/// « Commander » : étape livraison si le client a déjà une adresse, sinon
+/// saisie de l'adresse (Figma 28).
+Future<void> _startCheckout(
+  BuildContext context,
+  WidgetRef ref,
+  double subtotal,
+) async {
+  final query = {'subtotal': subtotal.toStringAsFixed(2)};
+  List<Address> addresses;
+  try {
+    addresses = await ref.read(addressesProvider.future);
+  } catch (_) {
+    addresses = const [];
+  }
+  if (!context.mounted) return;
+  ref.read(deliverySelectionProvider.notifier).reset();
+  context.pushNamed(
+    addresses.isEmpty ? AppRoutes.checkoutAddress : AppRoutes.checkoutDelivery,
+    queryParameters: query,
+  );
+}
+
+/// Étape 1 du parcours : l'adresse enregistrée devient celle de la commande.
+class _CheckoutAddressStep extends ConsumerWidget {
+  const _CheckoutAddressStep({this.subtotal});
+
+  final String? subtotal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AddressFormScreen(
+    forCheckout: true,
+    onSaved: (address) {
+      ref.read(deliverySelectionProvider.notifier).selectAddress(address.id);
+      context.pushReplacementNamed(
+        AppRoutes.checkoutDelivery,
+        queryParameters: AppRoutes.query({'subtotal': subtotal}),
+      );
+    },
   );
 }
 
@@ -254,6 +345,7 @@ class _ProfileTab extends StatelessWidget {
         displayName: user?.fullName,
         email: user?.email,
         onSignOut: () => ref.read(authProvider.notifier).signOut(),
+        onOpenAddresses: () => context.pushNamed(AppRoutes.addresses),
       );
     },
   );

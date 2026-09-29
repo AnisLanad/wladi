@@ -1,6 +1,8 @@
 import 'package:ecomm/core/storage/preferences.dart';
 import 'package:ecomm/core/storage/token_storage.dart';
 import 'package:ecomm/core/theme/app_theme.dart';
+import 'package:ecomm/features/addresses/data/addresses_repository_impl.dart';
+import 'package:ecomm/features/addresses/domain/shipping_entities.dart';
 import 'package:ecomm/features/catalog/data/catalog_repository_impl.dart';
 import 'package:ecomm/features/catalog/domain/catalog_repository.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +15,24 @@ import 'fake_catalog_repository.dart';
 
 class MockTokenStorage extends Mock implements TokenStorage {}
 
-/// Surcharges communes : préférences en mémoire, stockage de jetons mocké et
-/// catalogue en mémoire (aucun appel réseau depuis l'accueil).
+/// Tarifs nationaux de test (encart livraison du détail produit).
+const testShippingInfo = ShippingInfo(
+  home: ShippingOption(
+    mode: DeliveryMode.home,
+    fee: 600,
+    baseFee: 600,
+    deliveryDays: '2-4',
+  ),
+  stopdesk: ShippingOption(
+    mode: DeliveryMode.stopdesk,
+    fee: 400,
+    baseFee: 400,
+    deliveryDays: '2-3',
+  ),
+);
+
+/// Surcharges communes : préférences en mémoire, stockage de jetons mocké,
+/// catalogue et tarifs de livraison en mémoire (aucun appel réseau).
 Future<List<Override>> baseOverrides({
   TokenStorage? tokenStorage,
   Map<String, Object> preferences = const {},
@@ -27,6 +45,7 @@ Future<List<Override>> baseOverrides({
     catalogRepositoryProvider.overrideWithValue(
       catalogRepository ?? FakeCatalogRepository(),
     ),
+    shippingInfoProvider.overrideWith((ref) async => testShippingInfo),
     if (tokenStorage != null)
       tokenStorageProvider.overrideWithValue(tokenStorage),
   ];

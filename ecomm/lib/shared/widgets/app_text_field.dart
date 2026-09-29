@@ -30,6 +30,9 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.validator,
     this.focusNode,
+    this.readOnly = false,
+    this.onTap,
+    this.prefixText,
   });
 
   final TextEditingController? controller;
@@ -54,6 +57,13 @@ class AppTextField extends StatefulWidget {
   final FormFieldValidator<String>? validator;
   final FocusNode? focusNode;
 
+  /// Champ de sélection (wilaya, commune) : ouvre [onTap] au lieu du clavier.
+  final bool readOnly;
+  final VoidCallback? onTap;
+
+  /// Préfixe fixe affiché dans le champ (« DZ +213 | »).
+  final String? prefixText;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -74,6 +84,8 @@ class _AppTextFieldState extends State<AppTextField> {
       controller: widget.controller,
       focusNode: widget.focusNode,
       enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
       obscureText: _obscured,
       keyboardType: widget.keyboardType,
       textInputAction: widget.textInputAction,
@@ -108,9 +120,23 @@ class _AppTextFieldState extends State<AppTextField> {
           horizontal: 16,
           vertical: 14,
         ),
-        prefixIcon: widget.prefixIcon == null
+        // Préfixe toujours visible (le `prefixText` natif n'apparaît qu'au focus).
+        prefixIcon: widget.prefixText != null
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+                child: Text(
+                  widget.prefixText!,
+                  style: AppTypography.body1.copyWith(
+                    color: AppColors.inputPlaceholder,
+                  ),
+                ),
+              )
+            : widget.prefixIcon == null
             ? null
             : Icon(widget.prefixIcon, size: 20, color: AppColors.iconSecondary),
+        prefixIconConstraints: widget.prefixText != null
+            ? const BoxConstraints(minWidth: 0, minHeight: 0)
+            : null,
         suffixIcon: widget.obscureText ? _visibilityToggle() : widget.suffix,
         border: _border(AppColors.inputBorder),
         enabledBorder: _border(AppColors.inputBorder),
