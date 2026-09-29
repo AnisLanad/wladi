@@ -25,7 +25,7 @@
 | 2 | Socle Admin (Next.js, desktop) | 1 | ✅ |
 | 3 | Catalogue (catégories, produits, recherche) + admin catalogue | 2 | ✅ |
 | 4 | Favoris | 1, 3 | ✅ |
-| 5 | Panier | 1, 3 | ⬜ |
+| 5 | Panier | 1, 3 | ✅ |
 | 6 | Adresses & Livraison (Yalidine, settings Delivery) | 1, 2 | ⬜ |
 | 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ⬜ |
 | 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ⬜ |
@@ -253,30 +253,45 @@
 ---
 
 ## Module 5 — Panier
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 335 ✔ dont 57 panier, mobile 474 ✔ dont 97 panier, admin vitest 214 ✔ — aucun écran admin dans ce module) — bouton « Filter » de la maquette non implémenté, voir ci-dessous
 
 ### Back-end
-- [ ] Modèles `Cart` (user unique, updated_at), `CartItem` (cart, product, variant, quantity, unit_price snapshot)
-- [ ] `GET /api/cart` (items + sous-total + remises + total), `POST /api/cart/items` (product + variant `{size, color}` + quantité ; ajout rapide depuis le « + » des cartes avec variante par défaut), `PATCH /api/cart/items/<id>` (quantité, `selected`), `DELETE /api/cart/items/<id>`, `DELETE /api/cart`
-- [ ] Sélection partielle : champ `selected` par item ; le total et le checkout ne portent que sur les items cochés (« Checkout(1) » sur la maquette) ; `POST /api/orders` reçoit `item_ids`
-- [ ] `GET /api/cart/recommendations` (« You might also like » sous le panier)
-- [ ] Règles : quantité ≥ 1, ≤ stock disponible (sauf `allow_backorder`), ≤ `max_qty_per_order` ; prix recalculés côté serveur à chaque lecture ; produit non publié → item marqué `unavailable`
-- [ ] Fusion du panier invité (`POST /api/cart/merge` avec la liste locale) à la connexion
+- [x] Modèles `Cart` (user unique, updated_at), `CartItem` (cart, product, variant, quantity, unit_price snapshot)
+- [x] `GET /api/cart` (items + sous-total + remises + total), `POST /api/cart/items` (product + variant `{size, color}` + quantité ; ajout rapide depuis le « + » des cartes avec variante par défaut), `PATCH /api/cart/items/<id>` (quantité, `selected`), `DELETE /api/cart/items/<id>`, `DELETE /api/cart`
+- [x] Sélection partielle : champ `selected` par item ; le total et le checkout ne portent que sur les items cochés (« Checkout(1) » sur la maquette) ; `POST /api/orders` reçoit `item_ids` (côté commande : Module 7)
+- [x] `PATCH /api/cart` (`{selected}` : bouton « All » de la maquette, tout cocher / décocher) — ajouté d'après Figma 27
+- [x] `POST /api/cart/preview` (public) : évalue le panier local d'un invité (prix, stock, statuts, totaux serveur) sans le stocker — ajouté pour que l'invité voie les mêmes prix / blocages que le connecté
+- [x] `GET /api/cart/recommendations` (« You might also like » sous le panier)
+- [x] Règles : quantité ≥ 1, ≤ stock disponible (sauf `allow_backorder`), ≤ `max_qty_per_order` ; prix recalculés côté serveur à chaque lecture ; produit non publié → item marqué `unavailable`
+- [x] Fusion du panier invité (`POST /api/cart/merge` avec la liste locale) à la connexion
 
 ### Front-end (mobile)
-- [ ] Feature `cart` : entités `Cart`, `CartItem`, repository local (invité) + distant
-- [ ] `CartNotifier` : ajout / retrait / quantité avec mise à jour optimiste, badge compteur sur la bottom nav
-- [ ] Écran Panier (Figma 27, component set `cart cards`) : titre « Cart (n) », bandeau invité « Login to synchronize your shopping cart · Login », items avec **case à cocher**, image, nom, Size / Color, prix, stepper quantité, icône corbeille ; section « You might also like » ; barre sticky : total des items cochés + bouton « Checkout (n) » ; état vide
-- [ ] Le code promo se saisit à l'étape Récap commande (Module 7), pas dans le panier
-- [ ] Bottom-sheet « Ajouté au panier » (confirmation + « Voir le panier »)
-- [ ] Articles indisponibles / stock insuffisant : mise en évidence et blocage du checkout
+- [x] Feature `cart` : entités `Cart`, `CartItem`, repository local (invité) + distant
+- [x] `CartNotifier` : ajout / retrait / quantité avec mise à jour optimiste, badge compteur sur la bottom nav
+- [x] Écran Panier (Figma 27, component set `cart cards`) : titre « Cart (n) », bandeau invité « Login to synchronize your shopping cart · Login », items avec **case à cocher**, image, nom, Size / Color, prix, stepper quantité, icône corbeille ; section « You might also like » ; barre sticky : total des items cochés + bouton « Checkout (n) » ; état vide
+- [x] Le code promo se saisit à l'étape Récap commande (Module 7), pas dans le panier (aucun champ promo dans l'écran Panier ; `summary.discount` = 0 en attendant le Module 12)
+- [x] Bottom-sheet « Ajouté au panier » (confirmation + « Voir le panier »)
+- [x] Articles indisponibles / stock insuffisant : mise en évidence et blocage du checkout
+- [x] Branchement du « + » des cartes produit (ajout rapide, variante par défaut) et du bouton « Ajouter au panier » du détail produit (variante choisie + quantité) ; badge du nombre de lignes sur l'onglet Panier
 
 ### Admin (Next.js)
 - Aucun écran.
 
 ### Notes / contraintes du cdc
-- Quantité max par article `À COMPLÉTER`.
+- Quantité max par article `À COMPLÉTER` → en attendant : champ `StoreSettings.max_qty_per_order` (défaut **10**, par ligne de panier), édition prévue dans Settings (Module 9).
 - Panier persistant côté serveur pour les connectés, local pour les invités.
+- Choix faits (2026-09-29, session autonome) :
+  - Contrat unique : toutes les routes du panier renvoient `{items: [...], summary: {count, quantity, selected_count, subtotal, savings, discount, total, currency, max_qty_per_order, has_issues, can_checkout}}` ; `DELETE /api/cart/items/<id>` renvoie aussi le panier (200) pour éviter un aller-retour, `DELETE /api/cart` répond 204.
+  - Statut de ligne calculé à chaque lecture : `available | unavailable` (produit non publié) `| out_of_stock | insufficient_stock` (quantité > stock ou > max par article) ; `subtotal` / `total` = lignes **cochées et disponibles** ; `can_checkout` faux dès qu'une ligne cochée n'est pas commandable. `savings` = économie sur les prix barrés (information), `discount` réservé aux codes promo (Module 12).
+  - Prix : l'instantané `unit_price` est mis à jour à la lecture ; `price_changed` + `previous_price` signalent un changement de prix une fois (affiché « Prix mis à jour » sur la ligne).
+  - Erreurs 422 avec codes `PRODUCT_UNAVAILABLE`, `OUT_OF_STOCK`, `INSUFFICIENT_STOCK` (`details.available`), `MAX_QUANTITY_EXCEEDED` (`details.max_quantity`), `INVALID_VARIANT` ; `ApiError` accepte désormais un `details` optionnel. Produit inconnu / non publié à l'ajout → 404 (comme les favoris). Diminuer une quantité reste toujours possible (résorber une ligne en excès).
+  - Ajout sans variante (« + » des cartes) : variante par défaut = première en stock, sinon première. Même ligne (produit + variante) → quantités cumulées. Fusion invité : quantités additionnées puis **plafonnées** (stock, max par article), produits inconnus / non publiés / en rupture ignorés (max 100 lignes).
+  - Recommandations : meilleures ventes des catégories (et catégories sœurs) du panier, complétées par les meilleures ventes du catalogue, sans les produits déjà au panier ; publique (`?product_ids=`), connecté sans paramètre → panier serveur.
+  - Mobile : le panier invité est stocké en `shared_preferences` (`cart.guest_items`) et évalué par `POST /api/cart/preview` ; les produits disparus sont purgés du stockage local. Les écritures du `CartNotifier` sont sérialisées (file d'attente) ; quantité / sélection / retrait / « Tout » optimistes avec rollback, ajout optimiste seulement si la ligne existe déjà.
+  - « Commander (n) » : invité → écran de connexion (retour au panier) ; connecté → message « bientôt » jusqu'au Module 7.
+  - Tests non couverts (signalés par `test-writer`) : badge du panier dans `MainShell` (nécessite un `StatefulNavigationShell`) ; `QuantityStepper.compact` testé seulement via `CartLineCard`.
+  - **Exception d'architecture** (même que Module 4) : `catalog/presentation` importe `cart/presentation/cart_actions.dart` (« + » et « Ajouter au panier ») et `cart/data` importe `auth/presentation/providers` ; à l'inverse, les cartes « Vous aimerez aussi » du panier sont injectées par le routeur (`productCardBuilder`) pour que `cart` n'importe pas la présentation du catalogue.
+- Relevé Figma HD fait sur l'écran 27 (`15:24314`) : titre « Cart(2) » centré 24 regular, bandeau invité `bg/main/subtle`, bouton pilule « All », cartes 120×142 coins 8, case ronde 20 px `text/main`, stepper `NumberButton` coins 8 bordure `text/secondary`, corbeille rouge, section « You might also like » en grille 2 colonnes (gap 6), barre basse total 18 bold + bouton noir « Checkout(1) ». Écarts assumés : libellés en français (« Panier (n) », « Tout », « Commander (n) ») ; le bouton **« Filter »** de la maquette n'a pas été implémenté (usage non spécifié pour un panier — à préciser avec le designer) ; la maquette n'affiche pas la bottom nav alors que le Panier est un onglet (conservée) ; typographie Light 300 du Figma rendue en Regular (pas de graisse Light dans `AppTypography`).
 
 ---
 

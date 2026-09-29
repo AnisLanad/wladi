@@ -19,6 +19,8 @@ import '../../features/catalog/presentation/screens/category_screen.dart';
 import '../../features/catalog/presentation/screens/home_screen.dart';
 import '../../features/catalog/presentation/screens/product_detail_screen.dart';
 import '../../features/catalog/presentation/screens/results_screen.dart';
+import '../../features/catalog/presentation/widgets/catalog_product_card.dart';
+import '../../features/cart/presentation/providers/cart_provider.dart';
 import '../../features/catalog/presentation/screens/search_screen.dart';
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -148,8 +150,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const NotificationsScreen(),
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => Consumer(
+          builder: (context, ref, _) => MainShell(
+            navigationShell: navigationShell,
+            cartCount: ref.watch(cartCountProvider),
+          ),
+        ),
         branches: [
           _tab(AppRoutes.home, const HomeScreen()),
           _tab(
@@ -218,7 +224,8 @@ String? _requireQuery(GoRouterState state, List<String> keys) {
 }
 
 // Les onglets reçoivent l'état de session du routeur : les features cart /
-// profile n'importent pas la présentation de la feature auth.
+// profile n'importent pas la présentation de la feature auth (ni le panier
+// celle du catalogue : ses cartes « Vous aimerez aussi » sont injectées).
 
 class _CartTab extends StatelessWidget {
   const _CartTab();
@@ -231,6 +238,7 @@ class _CartTab extends StatelessWidget {
         AppRoutes.login,
         queryParameters: {'from': AppRoutes.path(AppRoutes.cart)},
       ),
+      productCardBuilder: (product) => CatalogProductCard(product: product),
     ),
   );
 }

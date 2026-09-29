@@ -33,6 +33,16 @@ abstract final class ApiEndpoints {
   static String favorite(String productId) =>
       '/api/favorites/${Uri.encodeComponent(productId)}';
 
+  // panier (Module 5) — `preview` et `recommendations` sont publiques
+  static const cart = '/api/cart';
+  static const cartItems = '/api/cart/items';
+  static const cartMerge = '/api/cart/merge';
+  static const cartPreview = '/api/cart/preview';
+  static const cartRecommendations = '/api/cart/recommendations';
+
+  static String cartItem(String itemId) =>
+      '/api/cart/items/${Uri.encodeComponent(itemId)}';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

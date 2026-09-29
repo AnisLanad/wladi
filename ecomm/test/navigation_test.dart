@@ -46,7 +46,7 @@ void main() {
     await tester.tap(find.text('Panier').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Cet écran arrive bientôt.'), findsOneWidget);
+    expect(find.text('Votre panier est vide'), findsOneWidget);
     expect(find.widgetWithText(AppBar, 'Panier'), findsOneWidget);
   });
 

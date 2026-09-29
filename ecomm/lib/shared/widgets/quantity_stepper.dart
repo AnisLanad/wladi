@@ -4,16 +4,26 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_typography.dart';
 
-/// Sélecteur de quantité « − 1 + » (détail produit, panier).
+/// Sélecteur de quantité « − 1 + » : pilule (détail produit) ou
+/// [QuantityStepper.compact] (`NumberButton` des cartes panier : coins 8,
+/// bordure `text/secondary`).
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
     super.key,
     required this.value,
     this.onIncrement,
     this.onDecrement,
-  });
+  }) : compact = false;
+
+  const QuantityStepper.compact({
+    super.key,
+    required this.value,
+    this.onIncrement,
+    this.onDecrement,
+  }) : compact = true;
 
   final int value;
+  final bool compact;
 
   /// null → bouton désactivé.
   final VoidCallback? onIncrement;
@@ -21,10 +31,15 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    height: 48,
+    height: compact ? 40 : 48,
     decoration: BoxDecoration(
-      border: Border.all(color: AppColors.borderSecondary),
-      borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+      color: compact ? AppColors.bgSurface : null,
+      border: Border.all(
+        color: compact ? AppColors.textSecondary : AppColors.borderSecondary,
+      ),
+      borderRadius: BorderRadius.circular(
+        compact ? AppTheme.radiusSm : AppTheme.radiusPill,
+      ),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
@@ -35,6 +50,7 @@ class QuantityStepper extends StatelessWidget {
           icon: const Icon(Icons.remove, size: 18),
           color: AppColors.iconPrimary,
           disabledColor: AppColors.iconDisabled,
+          visualDensity: compact ? VisualDensity.compact : null,
         ),
         SizedBox(
           width: 24,
@@ -50,6 +66,7 @@ class QuantityStepper extends StatelessWidget {
           icon: const Icon(Icons.add, size: 18),
           color: AppColors.iconPrimary,
           disabledColor: AppColors.iconDisabled,
+          visualDensity: compact ? VisualDensity.compact : null,
         ),
       ],
     ),

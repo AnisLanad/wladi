@@ -7,7 +7,6 @@ import '../domain/product_query.dart';
 
 /// Messages des fonctionnalités livrées par des modules ultérieurs.
 abstract final class ComingSoon {
-  static const cart = 'L’ajout au panier arrive bientôt.';
   static const imageSearch = 'Recherche par image bientôt disponible';
 }
 

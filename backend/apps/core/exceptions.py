@@ -47,10 +47,11 @@ class ApiError(APIException):
     `error_code` remplace le code standard deduit du statut HTTP.
     """
 
-    def __init__(self, message, *, status_code, error_code):
+    def __init__(self, message, *, status_code, error_code, details=None):
         super().__init__(detail=message)
         self.status_code = status_code
         self.error_code = error_code
+        self.details = details
 
 
 def error_response(code, message, status_code, details=None):
@@ -103,7 +104,9 @@ def api_exception_handler(exc, context):
 
     detail = response.data.get("detail") if isinstance(response.data, dict) else None
     if detail is not None:
-        return error_response(code, str(detail), response.status_code)
+        return error_response(
+            code, str(detail), response.status_code, details=getattr(exc, "details", None)
+        )
 
     return error_response(
         code,

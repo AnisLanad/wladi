@@ -6,9 +6,18 @@ import '../theme/app_colors.dart';
 /// Squelette avec la bottom nav des maquettes :
 /// Home · Category · Search · Cart · Profile.
 class MainShell extends StatelessWidget {
-  const MainShell({super.key, required this.navigationShell});
+  const MainShell({
+    super.key,
+    required this.navigationShell,
+    this.cartCount = 0,
+  });
 
   final StatefulNavigationShell navigationShell;
+
+  /// Nombre de lignes du panier (badge de l'onglet Panier, masqué à 0).
+  final int cartCount;
+
+  static const cartIndex = 3;
 
   static const destinations = [
     NavigationDestination(
@@ -30,6 +39,23 @@ class MainShell extends StatelessWidget {
     ),
   ];
 
+  NavigationDestination _cartDestination() {
+    final base = destinations[cartIndex];
+    if (cartCount <= 0) return base;
+    Widget badged(Widget icon) => Badge(
+      label: Text(cartCount > 99 ? '99+' : '$cartCount'),
+      backgroundColor: AppColors.bgMain,
+      textColor: AppColors.textInverse,
+      child: icon,
+    );
+    return NavigationDestination(
+      icon: badged(base.icon),
+      selectedIcon: badged(base.selectedIcon ?? base.icon),
+      label: base.label,
+      tooltip: 'Panier, $cartCount article${cartCount > 1 ? 's' : ''}',
+    );
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     body: navigationShell,
@@ -44,7 +70,10 @@ class MainShell extends StatelessWidget {
           // Re-taper l'onglet actif revient à sa racine.
           initialLocation: index == navigationShell.currentIndex,
         ),
-        destinations: destinations,
+        destinations: [
+          for (var i = 0; i < destinations.length; i++)
+            i == cartIndex ? _cartDestination() : destinations[i],
+        ],
       ),
     ),
   );

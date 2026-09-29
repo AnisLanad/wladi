@@ -18,6 +18,7 @@ import '../../../../shared/widgets/quantity_stepper.dart';
 import '../../../../shared/widgets/rating_stars.dart';
 import '../../../../shared/widgets/selectable_chip.dart';
 import '../../../../shared/widgets/skeleton.dart';
+import '../../../cart/presentation/cart_actions.dart';
 import '../../../favorites/presentation/favorite_actions.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../domain/catalog_entities.dart';
@@ -500,7 +501,7 @@ class _BottomBar extends ConsumerWidget {
     final canIncrement =
         canOrder && (maxQuantity == null || selection.quantity < maxQuantity);
 
-    void addToCart() {
+    void submit() {
       if (!detail.isSelectionComplete(
         size: selection.size,
         color: selection.color,
@@ -512,8 +513,15 @@ class _BottomBar extends ConsumerWidget {
         );
         return;
       }
-      // TODO(Module 5): ajouter au panier (variante + quantité).
-      context.showComingSoon(ComingSoon.cart);
+      addToCart(
+        context,
+        ref,
+        productId: detail.summary.id,
+        variantId: detail
+            .findVariant(size: selection.size, color: selection.color)
+            ?.id,
+        quantity: selection.quantity,
+      );
     }
 
     final label = !canOrder
@@ -545,7 +553,7 @@ class _BottomBar extends ConsumerWidget {
                 child: AppButton(
                   label: label,
                   trailingIcon: canOrder ? Icons.add : null,
-                  onPressed: canOrder ? addToCart : null,
+                  onPressed: canOrder ? submit : null,
                 ),
               ),
             ],

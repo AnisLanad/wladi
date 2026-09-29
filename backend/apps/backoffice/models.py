@@ -31,6 +31,10 @@ class StoreSettings(TimeStampedModel):
     logo = models.ImageField("logo", upload_to="store/", blank=True)
     # Seuil « stock faible » des produits (edite dans Settings > Workflow, Module 8).
     critical_stock_threshold = models.PositiveIntegerField("seuil de stock critique", default=5)
+    # Quantite maximale d'un meme article (ligne de panier / de commande), Module 5.
+    max_qty_per_order = models.PositiveIntegerField(
+        "quantite max par article", default=10
+    )
 
     class Meta:
         verbose_name = "parametres boutique"

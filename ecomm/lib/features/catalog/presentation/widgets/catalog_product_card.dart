@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/widgets/product_card.dart';
+import '../../../cart/presentation/cart_actions.dart';
 import '../../../favorites/presentation/favorite_actions.dart';
 import '../../../favorites/presentation/providers/favorites_provider.dart';
 import '../../domain/catalog_entities.dart';
 import '../catalog_navigation.dart';
 
 /// [ProductCard] branchée sur un [Product] du catalogue : ouvre le détail,
-/// bascule le favori (Module 4). Ajout rapide au panier : message « bientôt »
-/// jusqu'au Module 5.
+/// bascule le favori (Module 4), ajout rapide au panier par le « + » (Module 5).
 class CatalogProductCard extends ConsumerWidget {
   const CatalogProductCard({super.key, required this.product});
 
@@ -33,8 +33,10 @@ class CatalogProductCard extends ConsumerWidget {
     isOutOfStock: product.isOutOfStock,
     onTap: () => context.openProduct(product.slug),
     onFavoriteTap: () => toggleFavorite(context, ref, product.id),
-    // TODO(Module 5): ajout rapide au panier.
-    onAddTap: () => context.showComingSoon(ComingSoon.cart),
+    // Ajout rapide : le serveur choisit la variante par défaut.
+    onAddTap: product.isOutOfStock
+        ? null
+        : () => addToCart(context, ref, productId: product.id),
   );
 }
 
