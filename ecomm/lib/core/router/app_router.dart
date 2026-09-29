@@ -37,6 +37,8 @@ import '../../features/checkout/presentation/widgets/payment_methods_section.dar
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/checkout/data/checkout_repository_impl.dart';
 import '../../features/checkout/presentation/widgets/cancel_order_sheet.dart';
+import '../../features/notifications/domain/notification_entities.dart';
+import '../../features/notifications/presentation/providers/push_controller.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/orders/domain/order_entities.dart';
 import '../../features/orders/presentation/providers/orders_providers.dart';
@@ -263,7 +265,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRoutes.notifications,
         path: AppRoutes.path(AppRoutes.notifications),
-        builder: (context, state) => const NotificationsScreen(),
+        builder: (context, state) => NotificationsScreen(
+          onOpenTarget: (target) => openNotificationTarget(context, target),
+        ),
       ),
       GoRoute(
         name: AppRoutes.addresses,
@@ -558,6 +562,43 @@ class _CheckoutSummaryStep extends ConsumerWidget {
   }
 }
 
+/// Deep-link d'une notification (écran Notifications, push touché).
+void openNotificationTarget(BuildContext context, NotificationTarget target) {
+  switch (target) {
+    case OrderTarget(:final orderId):
+      context.pushNamed(
+        AppRoutes.orderTracking,
+        pathParameters: {'id': orderId},
+      );
+    case ProductTarget(:final slug):
+      context.pushNamed(
+        AppRoutes.productDetail,
+        pathParameters: {'slug': slug},
+      );
+    case CategoryTarget():
+      context.goNamed(AppRoutes.category);
+    case HomeTarget():
+      context.goNamed(AppRoutes.home);
+  }
+}
+
+/// Même deep-link sans `BuildContext` (notification touchée hors écran).
+void openNotificationTargetWith(GoRouter router, NotificationTarget target) {
+  switch (target) {
+    case OrderTarget(:final orderId):
+      router.pushNamed(
+        AppRoutes.orderTracking,
+        pathParameters: {'id': orderId},
+      );
+    case ProductTarget(:final slug):
+      router.pushNamed(AppRoutes.productDetail, pathParameters: {'slug': slug});
+    case CategoryTarget():
+      router.goNamed(AppRoutes.category);
+    case HomeTarget():
+      router.goNamed(AppRoutes.home);
+  }
+}
+
 /// Ouvre une page de contenu administrable (CGU, confidentialité...).
 void openContentPage(BuildContext context, String slug) =>
     context.pushNamed(AppRoutes.contentPage, pathParameters: {'slug': slug});
@@ -611,6 +652,8 @@ class _SettingsStep extends ConsumerWidget {
     String? message,
   }) async {
     await ref.read(searchHistoryProvider.notifier).clear();
+    // Avant la révocation de la session : l'appareil ne reçoit plus de push.
+    await ref.read(pushControllerProvider.notifier).unregister();
     await endSession();
     if (!context.mounted) return;
     context.goNamed(AppRoutes.home);

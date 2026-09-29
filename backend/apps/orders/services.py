@@ -29,6 +29,7 @@ from apps.catalog import services as catalog_services
 from apps.catalog.models import Product, ProductVariant
 from apps.core.emails import send_email
 from apps.core.exceptions import ApiError
+from apps.notifications import services as notification_services
 from apps.shipping import services as shipping_services
 from apps.shipping.models import DeliveryMode
 from apps.shipping.yalidine import YalidineError
@@ -444,6 +445,7 @@ def place_order(user, data, *, request=None):
             stock_deducted=deducted,
         )
     add_history(order, OrderStatus.RECEIVED, actor=user)
+    notification_services.on_order_event(order, OrderStatus.RECEIVED)
     if WorkflowSettings.load().auto_confirmation:
         # Settings > Workflow : confirmation sans appel (deconseille).
         order = change_status(order, OrderStatus.CONFIRMED, note="Confirmation automatique")
@@ -573,6 +575,8 @@ def change_status(order, new_status, *, actor=None, note="", request=None):
         fields.append("payment_status")
     order.save(update_fields=fields)
     add_history(order, new_status, actor=actor, note=note)
+    # Push / SMS transactionnels (modeles actifs du statut), apres commit.
+    notification_services.on_order_event(order, new_status)
     if actor is not None and actor != order.user:
         log_admin_action(
             actor, f"order.status.{new_status}", target=order,
@@ -621,6 +625,7 @@ def cancel_order(order, *, reason, note="", actor=None, by_customer=False, reque
     label = cancel_reason_label(reason)
     history_note = " — ".join(part for part in (label, note) if part)
     add_history(order, OrderStatus.CANCELLED, actor=actor, note=history_note)
+    notification_services.on_order_event(order, OrderStatus.CANCELLED)
     if not by_customer and actor is not None:
         log_admin_action(
             actor, "order.cancel", target=order,
@@ -720,6 +725,7 @@ def approve_receipt(receipt, *, actor, request=None):
     order.save(update_fields=["payment_status", "updated_at"])
     log_admin_action(actor, "receipt.approve", target=order, request=request)
     transaction.on_commit(lambda: send_receipt_result(receipt))
+    notification_services.on_order_event(order, "receipt_approved")
     return receipt
 
 
@@ -739,8 +745,8 @@ def reject_receipt(receipt, *, actor, reason, request=None):
     log_admin_action(
         actor, "receipt.reject", target=order, changes={"reason": reason}, request=request
     )
-    # Notification push au client : Module 10 ; email des maintenant.
     transaction.on_commit(lambda: send_receipt_result(receipt))
+    notification_services.on_order_event(order, "receipt_rejected")
     return receipt
 
 

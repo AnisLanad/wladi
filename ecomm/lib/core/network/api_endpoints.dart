@@ -85,6 +85,17 @@ abstract final class ApiEndpoints {
   static String contentPage(String slug) =>
       '/api/content/${Uri.encodeComponent(slug)}';
 
+  // notifications (Module 10) — session requise
+  static const devices = '/api/devices';
+  static const notifications = '/api/notifications';
+  static const notificationsReadAll = '/api/notifications/read-all';
+  static const notificationsUnreadCount = '/api/notifications/unread-count';
+
+  static String device(String token) =>
+      '/api/devices/${Uri.encodeComponent(token)}';
+
+  static String notificationRead(int id) => '/api/notifications/$id/read';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

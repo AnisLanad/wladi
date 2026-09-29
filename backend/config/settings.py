@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.addresses",
     "apps.orders",
     "apps.content",
+    "apps.notifications",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -142,6 +143,12 @@ YALIDINE_TRACKING_URL = os.getenv(
 )
 # Intervalle minimal (min) entre deux synchronisations du statut d'un colis (polling).
 YALIDINE_SYNC_MINUTES = int(os.getenv("YALIDINE_SYNC_MINUTES", "30"))
+
+# Notifications (Module 10) : FCM HTTP v1 et fournisseur SMS optionnel.
+FCM_TIMEOUT = float(os.getenv("FCM_TIMEOUT", "10"))
+# Canal Android cree par l'app (MainActivity) pour les notifications push.
+FCM_ANDROID_CHANNEL_ID = os.getenv("FCM_ANDROID_CHANNEL_ID", "lajouzi_default")
+SMS_TIMEOUT = float(os.getenv("SMS_TIMEOUT", "10"))
 
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).

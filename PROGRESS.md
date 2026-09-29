@@ -30,7 +30,7 @@
 | 7 | Commande & Paiement (checkout, validation des reçus, admin Orders) | 5, 6 | ✅ |
 | 8 | Confirmation téléphonique, Stock & Suivi des commandes | 7 | ✅ |
 | 9 | Profil & Paramètres (mobile) + Paramètres boutique (admin) | 1, 2 | ✅ |
-| 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ⬜ |
+| 10 | Notifications (push, transactionnelles, campagnes) | 8, 9 | ✅ |
 | 11 | Avis & Notes produits | 3, 8 | ⬜ |
 | 12 | Promotions & Codes promo | 5, 7 | ⬜ |
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ⬜ |
@@ -493,32 +493,45 @@
 ---
 
 ## Module 10 — Notifications (push, transactionnelles, campagnes)
-**Statut :** ⬜ Non commencé
+**Statut :** ✅ Terminé (tests `test-writer` : back 916 ✔ dont 108 notifications / campagnes / intégrations, mobile 996 ✔ dont 80 notifications / push, admin vitest 698 ✔ dont 113 push / modèles / intégrations FCM-SMS) — projet Firebase, APNs et essais sur appareil réel à faire par l'humain, voir ci-dessous
 
 ### Back-end
-- [ ] Modèles `DeviceToken` (user, token, platform, updated_at), `Notification` (user, title, body, type, data jsonb, read_at, created_at)
-- [ ] `POST /api/devices`, `DELETE /api/devices/<token>`
-- [ ] `GET /api/notifications`, `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count`
-- [ ] Intégration **Firebase Cloud Messaging** (clé serveur stockée dans `IntegrationSettings`, test de connexion) ; fournisseur **SMS** optionnel (abstraction + adaptateur choisi parmi les options de la maquette, `À COMPLÉTER`)
-- [ ] Modèle `NotificationTemplate` (trigger = statut de commande ou événement : `received, confirmed, preparing, shipped, out_for_delivery, delivered, cancelled, receipt_approved, receipt_rejected`, canal `push|sms|email`, message FR/EN avec variables `{order_id}`, `{client_name}`, `{tracking_number}`, is_active) ; envoi automatique sur transition de statut (Module 8) en respectant les préférences utilisateur
-- [ ] Modèle `PushCampaign` (title ≤ 50, body ≤ 120, audience `all|by_wilaya|by_category_interest|active_30d|inactive_30d` + paramètres, language, scheduled_at, sent_at, recipients_count, status `draft|scheduled|sent`) ; `GET/POST /api/admin/campaigns`, `POST /api/admin/campaigns/<id>/send`, `GET /api/admin/campaigns/<id>/preview-count` ; tâche périodique pour les envois planifiés
-- [ ] CRUD `/api/admin/notification-templates` (+ toggle actif)
+- [x] Modèles `DeviceToken` (user, token, platform, updated_at), `Notification` (user, title, body, type, data jsonb, read_at, created_at)
+- [x] `POST /api/devices`, `DELETE /api/devices/<token>`
+- [x] `GET /api/notifications`, `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count`
+- [x] Intégration **Firebase Cloud Messaging** (clé serveur stockée dans `IntegrationSettings`, test de connexion) ; fournisseur **SMS** optionnel (abstraction + adaptateur choisi parmi les options de la maquette, `À COMPLÉTER`)
+- [x] Modèle `NotificationTemplate` (trigger = statut de commande ou événement : `received, confirmed, preparing, shipped, out_for_delivery, delivered, cancelled, receipt_approved, receipt_rejected`, canal `push|sms|email`, message FR/EN avec variables `{order_id}`, `{client_name}`, `{tracking_number}`, is_active) ; envoi automatique sur transition de statut (Module 8) en respectant les préférences utilisateur
+- [x] Modèle `PushCampaign` (title ≤ 50, body ≤ 120, audience `all|by_wilaya|by_category_interest|active_30d|inactive_30d` + paramètres, language, scheduled_at, sent_at, recipients_count, status `draft|scheduled|sent`) ; `GET/POST /api/admin/campaigns`, `POST /api/admin/campaigns/<id>/send`, `GET /api/admin/campaigns/<id>/preview-count` ; tâche périodique pour les envois planifiés
+- [x] CRUD `/api/admin/notification-templates` (+ toggle actif)
 
 ### Front-end (mobile)
-- [ ] Intégration `firebase_messaging` (permissions iOS, canal Android, foreground / background / terminated)
-- [ ] Deep-links depuis une notification (commande, produit, promo) via go_router
-- [ ] Écran Notifications (component set `Notification card` ; accès par la cloche de l'accueil et le menu Profil — écran à venir, to-do Figma) : liste, non lues en surbrillance, marquer tout comme lu, état vide
-- [ ] Badge non lues sur l'icône
+- [x] Intégration `firebase_messaging` (permissions iOS, canal Android, foreground / background / terminated)
+- [x] Deep-links depuis une notification (commande, produit, promo) via go_router
+- [x] Écran Notifications (component set `Notification card` ; accès par la cloche de l'accueil et le menu Profil — écran à venir, to-do Figma) : liste, non lues en surbrillance, marquer tout comme lu, état vide
+- [x] Badge non lues sur l'icône
 
 ### Admin (Next.js)
-- [ ] Page **Notifications › Push notifications** : Target audience (radios All users / By region / By category interest / Active users (30 d) / Inactive (30 d) + sélecteur secondaire), Message content (Title 0/50, Body 0/120 avec compteurs), Interface language, Send now / Schedule send + date-heure ; panneau **Preview** (rendu de la notification) et **Send summary** (Recipients, Segment, Sent) ; bouton « Send notification » avec confirmation
-- [ ] Page **Notifications › Transactional templates** : `DataTable` colonnes Status (badge), Message (aperçu tronqué), Active (toggle), Action (éditer) ; dialog d'édition (message FR/EN, variables disponibles, canal)
-- [ ] Page Settings › **Integrations** : cartes Firebase Cloud Messaging (server key, Connect / Disconnect, statut) et SMS provider (optional) (choix du fournisseur, identifiants)
-- [ ] Cloche admin : liste des alertes (commandes à confirmer, reçus en attente, ruptures), marquer comme lu
+- [x] Page **Notifications › Push notifications** : Target audience (radios All users / By region / By category interest / Active users (30 d) / Inactive (30 d) + sélecteur secondaire), Message content (Title 0/50, Body 0/120 avec compteurs), Interface language, Send now / Schedule send + date-heure ; panneau **Preview** (rendu de la notification) et **Send summary** (Recipients, Segment, Sent) ; bouton « Send notification » avec confirmation
+- [x] Page **Notifications › Transactional templates** : `DataTable` colonnes Status (badge), Message (aperçu tronqué), Active (toggle), Action (éditer) ; dialog d'édition (message FR/EN, variables disponibles, canal)
+- [x] Page Settings › **Integrations** : cartes Firebase Cloud Messaging (server key, Connect / Disconnect, statut) et SMS provider (optional) (choix du fournisseur, identifiants)
+- [x] Cloche admin : liste des alertes (commandes à confirmer, reçus en attente, ruptures), marquer comme lu
+- [x] Carte « Campagnes récentes » sous le formulaire push (statut, destinataires / push remis, annulation d'un envoi programmé) et entrée « Notifications » dans la sidebar — ajoutées : la maquette n'offre ni suivi des envois ni accès à la page
 
 ### Notes / contraintes du cdc
 - Canaux confirmés par les maquettes : push (FCM) et SMS optionnel ; email transactionnel `À COMPLÉTER`.
 - Fournisseur SMS `À COMPLÉTER` (la maquette liste plusieurs options).
+- Choix faits (2026-09-29, session autonome) :
+  - Figma : Push notifications (`31:15196`) et Transactional templates (`31:16534`) relevés en HD via `get_design_context` ; Settings › Integrations (`30:14510`) déjà relevé au Module 6. **Aucune maquette** pour l'écran Notifications mobile ni pour le component set mobile « Notification card » (non relevé, quota préservé) : écran composé avec les widgets existants (`NotificationCard` : icône du type, titre, message, date relative, fond `bgMainSubtle` + pastille si non lue), **à faire valider par le designer / re-vérifier sur Figma**.
+  - Écarts assumés avec le plan, alignés sur la maquette : titre ≤ **65** et message ≤ **178** caractères (compteurs « 0/65 », « 0/178 » ; le plan disait 50 / 120) ; audience « **New (< 30d)** » ajoutée (`new_30d`), « Inactifs (30 j) » conservé. La carte « Interface Language » de la maquette ne contient que l'envoi : elle devient « Langue et envoi » (langue Toutes / FR / EN = filtre sur la langue de communication du client, puis Envoyer maintenant / Programmer + date-heure). Aperçu : fond `bg/inverse`, carré `bg/main` (couleurs de la maquette non tokenisées) ; « Souk · maintenant » → « <nom de la boutique> · maintenant ». La sidebar des maquettes n'a pas d'entrée Notifications : ajoutée (icône cloche) après Validations.
+  - Nouvelle app `apps/notifications` : `DeviceToken` (jeton unique, réattribué si un autre compte se connecte sur l'appareil), `Notification` (boîte de réception, `data` = cible du deep-link `{type: order|product|category|promo, …}`), `NotificationTemplate` (unique `trigger` + `channel`, titre / message FR + EN, variables `{order_id}` (= numéro `CMD-…`), `{client_name}`, `{tracking_number}`, `{total}`, `{reason}` ; variable inconnue → 400), `PushCampaign` (`draft|scheduled|sent|cancelled`, `recipients_count`, `pushed_count`). Migration de données : 9 modèles **push** actifs (un par événement), textes FR / EN **provisoires à relire**. SMS : aucun modèle par défaut (à créer dans l'admin).
+  - Canaux des modèles : **push et SMS** uniquement. Les emails transactionnels du Module 7 (commande reçue, reçu validé / refusé) restent codés en dur ; un canal email administrable est `À COMPLÉTER` (cdc) — évite les doublons d'email.
+  - Envoi transactionnel : `apps.orders.services` appelle `notifications.services.on_order_event()` (après commit) à chaque transition (`change_status`, y compris synchro Yalidine et confirmation automatique), annulation, reçu approuvé / refusé et création (`received`). La notification est **toujours** ajoutée à la boîte de réception de l'app ; le push n'est envoyé que si `notify_push` (défaut oui) et le SMS si `notify_sms` (défaut non) + fournisseur connecté + téléphone. Langue = `UserPreferences.language` (message EN vide → FR). Une erreur d'envoi ne casse jamais le flux de commande (journalisée).
+  - **FCM** : l'API « legacy » (clé serveur) de la maquette est fermée par Google ; intégration **HTTP v1** avec le JSON d'un **compte de service** (collé ou importé dans Settings › Integrations), jeton OAuth2 obtenu par un JWT RS256 signé avec `cryptography` (déjà dépendance) — aucune nouvelle dépendance Python. Secret chiffré dans `shipping.IntegrationSettings` (nouveaux fournisseurs `fcm`, `sms`, migration `shipping.0003`), test = obtention d'un jeton OAuth. Jetons d'appareil `UNREGISTERED` / `INVALID_ARGUMENT` supprimés automatiquement. Envoi des campagnes **synchrone** (à déporter dans une file au-delà de quelques milliers d'appareils). Nouvelles variables `.env` : `FCM_TIMEOUT`, `FCM_ANDROID_CHANNEL_ID` (`lajouzi_default`), `SMS_TIMEOUT`.
+  - **SMS** : abstraction `SmsProvider` + adaptateur **Twilio** (API REST publique). Les opérateurs algériens (Mobilis…) n'ont pas d'API publique documentée : adaptateur `À COMPLÉTER` quand le client aura un contrat. Aucun appel réel testé (transport simulé).
+  - Campagnes : audience = clients actifs, non supprimés, `notify_push` ≠ faux ; `by_wilaya` = wilaya d'une adresse **ou** d'une commande ; `by_category_interest` = favori ou commande dans la catégorie (sous-catégories incluses ; l'admin ne propose que les catégories racines) ; actifs 30 j = connexion ou session vue dans les 30 j ; nouveaux = inscrits depuis 30 j. Estimation en direct `GET /api/admin/campaigns/audience-count`. « Envoyer maintenant » = création + `POST …/send` ; « Programmer » = `scheduled`, envoyée par la commande `send_scheduled_campaigns` (ajoutée à la boucle du conteneur `scheduler`), annulable. Sans FCM connecté, l'envoi crée seulement les notifications in-app (avertissement dans l'admin).
+  - Endpoints : `POST /api/devices`, `DELETE /api/devices/<token>`, `GET /api/notifications` (`meta.unread`), `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count` ; admin `GET/POST /api/admin/campaigns`, `GET/PATCH/DELETE /api/admin/campaigns/<id>`, `POST …/send`, `POST …/cancel`, `GET …/preview-count`, `GET /api/admin/campaigns/audience-count`, CRUD `/api/admin/notification-templates` (+ `meta.variables`), `GET/PATCH/DELETE /api/admin/settings/integrations/{fcm,sms}` + `POST …/test`. La suppression de compte (Module 9) efface aussi appareils et notifications.
+  - Mobile : nouvelles dépendances **`firebase_core`** et **`firebase_messaging`** (indispensables au push). Options Firebase passées par `--dart-define` (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, vides dans `env/*.json`) : sans elles le push est désactivé et l'app fonctionne (boîte de réception seule) — pas de `google-services.json`. `PushService` (interface) + `FirebasePushService` ; `PushController` enregistre le jeton à la connexion / au renouvellement, le retire avant la déconnexion (et `deleteToken()` si la session expire), rafraîchit badge et liste au premier plan (bannière « Voir »), ouvre le deep-link au tap (arrière-plan / lancement). Canal Android `lajouzi_default` créé dans `MainActivity.kt` et déclaré canal FCM par défaut. **iOS : cible minimale relevée à 15.0** (exigence Firebase), `UIBackgroundModes/remote-notification` ajouté ; reste à faire par l'humain : capacité *Push Notifications* + clé APNs dans Firebase, `pod install`, création du projet Firebase (apps Android / iOS). **Non testé sur appareil réel.**
+  - `/notifications` est désormais une route protégée. Deep-links : commande → suivi (Figma 32), produit → détail, catégorie → onglet Catégories, promo → accueil. **Exception d'architecture** (comme aux Modules 4-6) : `catalog/presentation` (cloche de l'en-tête) lit `unreadNotificationsProvider` de `notifications/data` ; pastille via le nouveau widget partagé `BadgedIcon`.
 
 ---
 

@@ -28,9 +28,12 @@ import {
 import { yalidineCredentialsSchema, type YalidineCredentialsValues } from "../schemas";
 import type { YalidineIntegration } from "../types";
 
+import { FcmCard, SmsCard } from "./messaging-integrations";
+
 /**
  * Settings › Integrations (Figma « Admin orders - 20 ») : la section
- * « Livraison » (transporteurs) est séparée des autres intégrations (to-do Figma).
+ * « Livraison » (transporteurs) est séparée des autres intégrations (to-do Figma) :
+ * notifications push (FCM) et SMS (Module 10).
  */
 export function IntegrationsSettings() {
   const t = useTranslations("settings.integrations");
@@ -46,12 +49,14 @@ export function IntegrationsSettings() {
         <YalidineCard />
       </section>
       <section className="flex flex-col gap-4" aria-labelledby="integrations-other">
-        <h2 id="integrations-other" className="text-body-1 font-medium text-primary">
-          {t("otherTitle")}
-        </h2>
-        <SectionCard title={t("otherPending")} description={t("otherPendingHint")}>
-          <p className="text-body-3 text-secondary">{t("otherList")}</p>
-        </SectionCard>
+        <div className="flex flex-col gap-1">
+          <h2 id="integrations-other" className="text-body-1 font-medium text-primary">
+            {t("otherTitle")}
+          </h2>
+          <p className="text-body-3 text-secondary">{t("otherHint")}</p>
+        </div>
+        <FcmCard />
+        <SmsCard />
       </section>
     </div>
   );

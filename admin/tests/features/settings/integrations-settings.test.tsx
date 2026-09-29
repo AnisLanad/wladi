@@ -52,7 +52,7 @@ describe("IntegrationsSettings - non connecté", () => {
     expect(screen.getByLabelText(/Identifiant API/)).toHaveValue("");
     expect(screen.getByLabelText(/Jeton API/)).toHaveAttribute("type", "password");
     expect(screen.getByRole("button", { name: "Connecter" })).toBeInTheDocument();
-    expect(screen.getByText("Notifications push et SMS")).toBeInTheDocument();
+    expect(screen.getByText("Autres intégrations")).toBeInTheDocument();
   });
 
   it("skeleton pendant le chargement", () => {
@@ -66,8 +66,11 @@ describe("IntegrationsSettings - non connecté", () => {
       http.get(YAL, () => HttpResponse.json(apiError("SERVER_ERROR", "Erreur."), { status: 500 })),
     );
     renderIntegrations();
-    expect(await screen.findByText("Impossible de charger l'intégration.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+    // Les cartes FCM / SMS (Module 10), sans réponse simulée ici, sont aussi en erreur.
+    expect(
+      (await screen.findAllByText("Impossible de charger l'intégration."))[0],
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Réessayer" }).length).toBeGreaterThan(0);
   });
 
   it("champs vides : erreurs de validation, aucun appel", async () => {
@@ -100,7 +103,9 @@ describe("IntegrationsSettings - non connecté", () => {
     fireEvent.change(await screen.findByLabelText(/Identifiant API/), {
       target: { value: "ID-123" },
     });
-    fireEvent.change(screen.getByLabelText(/Jeton API/), { target: { value: "TOKEN-SECRET-9876" } });
+    fireEvent.change(screen.getByLabelText(/Jeton API/), {
+      target: { value: "TOKEN-SECRET-9876" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Connecter" }));
 
     await waitFor(() => expect(screen.getByText("Yalidine est connecté.")).toBeInTheDocument());
@@ -162,10 +167,14 @@ describe("IntegrationsSettings - non connecté", () => {
 
   it("affiche la dernière erreur enregistrée", async () => {
     server.use(
-      http.get(YAL, () => HttpResponse.json({ ...DISCONNECTED, last_error: "Erreur Yalidine (500)." })),
+      http.get(YAL, () =>
+        HttpResponse.json({ ...DISCONNECTED, last_error: "Erreur Yalidine (500)." }),
+      ),
     );
     renderIntegrations();
-    expect(await screen.findByRole("alert")).toHaveTextContent("Dernière erreur : Erreur Yalidine (500).");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Dernière erreur : Erreur Yalidine (500).",
+    );
   });
 });
 
@@ -237,7 +246,9 @@ describe("IntegrationsSettings - connecté", () => {
     );
     renderIntegrations();
     fireEvent.click(await screen.findByRole("button", { name: "Tester la connexion" }));
-    expect(await screen.findByText(/Dernière erreur : Erreur Yalidine \(503\)\./)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/Dernière erreur : Erreur Yalidine \(503\)\./),
+    ).toBeInTheDocument();
   });
 
   it("Déconnecter : dialogue de confirmation puis DELETE", async () => {

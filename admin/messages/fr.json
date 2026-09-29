@@ -51,7 +51,11 @@
     "minutes": "Nombre de minutes entre 1 et 1440.",
     "attempts": "Nombre entier entre 1 et 20.",
     "hoursOrZero": "Nombre d'heures entre 0 et 720 (0 = désactivé).",
-    "slug": "Minuscules, chiffres et tirets uniquement."
+    "slug": "Minuscules, chiffres et tirets uniquement.",
+    "wilayaRequired": "Choisissez au moins une wilaya.",
+    "categoryRequired": "Choisissez au moins une catégorie.",
+    "templateVariable": "Variable inconnue : utilisez '{order_id}', '{client_name}', '{tracking_number}', '{total}' ou '{reason}'.",
+    "serviceAccount": "JSON de compte de service invalide (clé « private_key » attendue)."
   },
   "nav": {
     "main": "Navigation principale",
@@ -61,6 +65,7 @@
     "orders": "Commandes",
     "confirmations": "Confirmations",
     "validations": "Validations",
+    "notifications": "Notifications",
     "help": "Aide",
     "settings": "Paramètres",
     "profile": "Mon profil",
@@ -98,7 +103,150 @@
     "title": "Notifications",
     "markAllRead": "Tout marquer comme lu",
     "empty": "Aucune notification.",
-    "error": "Impossible de charger les notifications."
+    "error": "Impossible de charger les notifications.",
+    "nav": {
+      "label": "Sections des notifications",
+      "push": "Notifications push",
+      "templates": "Modèles transactionnels"
+    },
+    "audiences": {
+      "all": "Tous les utilisateurs",
+      "by_wilaya": "Par région",
+      "by_category_interest": "Par intérêt catégorie",
+      "active_30d": "Actifs (30 j)",
+      "inactive_30d": "Inactifs (30 j)",
+      "new_30d": "Nouveaux (< 30 j)"
+    },
+    "campaignStatus": {
+      "draft": "Brouillon",
+      "scheduled": "Programmée",
+      "sent": "Envoyée",
+      "cancelled": "Annulée"
+    },
+    "channels": {
+      "push": "Push",
+      "sms": "SMS"
+    },
+    "triggers": {
+      "received": "Reçue",
+      "confirmed": "Confirmée",
+      "preparing": "En préparation",
+      "shipped": "Expédiée",
+      "out_for_delivery": "En livraison",
+      "delivered": "Livrée",
+      "cancelled": "Annulée",
+      "receipt_approved": "Reçu approuvé",
+      "receipt_rejected": "Reçu refusé"
+    },
+    "push": {
+      "audience": "Audience cible",
+      "estimate": "Estimation : {value}",
+      "estimating": "Estimation…",
+      "users": "{count, plural, =0 {aucun utilisateur} one {{formatted} utilisateur} other {{formatted} utilisateurs}}",
+      "addWilaya": "Ajouter une wilaya",
+      "selectedWilayas": "Wilayas ciblées",
+      "removeWilaya": "Retirer {name}",
+      "categories": "Catégories ciblées",
+      "categoriesHint": "Clients ayant mis en favori ou commandé un produit de ces catégories (sous-catégories incluses).",
+      "fcmMissing": "Firebase n'est pas connecté : la notification apparaîtra uniquement dans l'application, sans push.",
+      "fcmMissingLink": "Connecter Firebase",
+      "content": "Contenu du message",
+      "titleLabel": "Titre ({count}/{max} caractères)",
+      "titlePlaceholder": "Ventes flash — jusqu'à -30 % ce week-end !",
+      "bodyLabel": "Message ({count}/{max} caractères)",
+      "bodyPlaceholder": "Découvrez notre sélection de produits en promotion. Offre valable jusqu'à dimanche soir.",
+      "languageAndSend": "Langue et envoi",
+      "language": "Langue de l'interface",
+      "languageHint": "Langue de l'interface des destinataires (préférence de l'application).",
+      "languages": {
+        "all": "Toutes",
+        "fr": "Français",
+        "en": "English"
+      },
+      "sendMode": "Mode d'envoi",
+      "sendNow": "Envoyer maintenant",
+      "schedule": "Programmer l'envoi",
+      "scheduledAt": "Date et heure d'envoi",
+      "submit": "Envoyer la notification",
+      "submitSchedule": "Programmer la notification",
+      "preview": "Aperçu",
+      "previewTitle": "Titre de la notification",
+      "previewBody": "Corps du message…",
+      "previewMeta": "{store} · maintenant",
+      "summary": "Résumé de l'envoi",
+      "recipients": "Destinataires",
+      "segment": "Segment",
+      "send": "Envoi",
+      "immediate": "Immédiat",
+      "scheduled": "Programmé",
+      "devices": "{count, plural, =0 {Aucun appareil enregistré} one {# appareil enregistré} other {# appareils enregistrés}} pour ce segment.",
+      "confirmTitle": "Envoyer la notification ?",
+      "confirmScheduleTitle": "Programmer la notification ?",
+      "confirmDescription": "Segment « {segment} » : {value}. Cette action ne peut pas être annulée une fois envoyée.",
+      "sending": "Envoi…",
+      "sentToast": "Notification envoyée à {count, plural, =0 {aucun utilisateur} one {# utilisateur} other {# utilisateurs}} ({pushed} push remis).",
+      "scheduledToast": "Notification programmée le {date}.",
+      "sendError": "L'envoi de la notification a échoué."
+    },
+    "history": {
+      "title": "Campagnes récentes",
+      "description": "Envois passés et programmés.",
+      "empty": "Aucune campagne pour le moment.",
+      "columns": {
+        "title": "Message",
+        "audience": "Audience",
+        "status": "Statut",
+        "date": "Date",
+        "recipients": "Destinataires"
+      },
+      "delivered": "{recipients} · {pushed} push",
+      "cancel": "Annuler l'envoi",
+      "cancelTitle": "Annuler l'envoi programmé ?",
+      "cancelDescription": "La campagne « {title} » ne sera pas envoyée.",
+      "cancelled": "Envoi annulé."
+    },
+    "templates": {
+      "hint": "Messages envoyés automatiquement au client à chaque étape de sa commande, dans la langue choisie dans l'application.",
+      "channelFilter": "Filtrer par canal",
+      "add": "Nouveau modèle",
+      "empty": "Aucun modèle.",
+      "columns": {
+        "status": "Statut",
+        "message": "Message",
+        "active": "Actif",
+        "action": "Action"
+      },
+      "toggle": "Activer le modèle {trigger} ({channel})",
+      "editLabel": "Modifier le modèle {trigger} ({channel})",
+      "activated": "Modèle activé.",
+      "deactivated": "Modèle désactivé.",
+      "createTitle": "Nouveau modèle",
+      "editTitle": "Modèle « {trigger} » · {channel}",
+      "dialogHint": "Les variables entre accolades sont remplacées à l'envoi.",
+      "fields": {
+        "trigger": "Événement",
+        "channel": "Canal",
+        "titleFr": "Titre (FR)",
+        "titleEn": "Titre (EN)",
+        "messageFr": "Message (FR)",
+        "messageEn": "Message (EN)",
+        "active": "Modèle actif"
+      },
+      "messageEnHint": "Laissé vide : le message français est envoyé.",
+      "variables": "Variables :",
+      "variableHints": {
+        "order_id": "Numéro de commande",
+        "client_name": "Prénom du client",
+        "tracking_number": "Numéro de suivi Yalidine",
+        "total": "Montant total",
+        "reason": "Motif (annulation, refus du reçu)"
+      },
+      "preview": "Aperçu",
+      "saved": "Modèle enregistré.",
+      "deleteTitle": "Supprimer ce modèle ?",
+      "deleteDescription": "Plus aucun message ne sera envoyé sur ce canal pour cet événement.",
+      "deleted": "Modèle supprimé."
+    }
   },
   "table": {
     "selectAll": "Tout sélectionner",
@@ -186,9 +334,6 @@
       "deliveryTitle": "Livraison",
       "deliveryHint": "Transporteurs connectés à la boutique. D’autres transporteurs pourront être ajoutés.",
       "otherTitle": "Autres intégrations",
-      "otherPending": "Notifications push et SMS",
-      "otherPendingHint": "Arrivent avec le module « Notifications ».",
-      "otherList": "Firebase Cloud Messaging (notifications push) · Fournisseur SMS (Mobilis, Twilio)",
       "connected": "Connecté",
       "disconnected": "Non connecté",
       "yalidine": {
@@ -214,6 +359,44 @@
         "statsUnavailable": "Statistiques Yalidine indisponibles pour le moment.",
         "connectedSince": "connecté le {date} par {user}",
         "lastError": "Dernière erreur : {error}"
+      },
+      "otherHint": "Notifications push de l'application et SMS transactionnels.",
+      "connectedSinceShort": "Connecté le {date} par {user}",
+      "lastError": "Dernière erreur : {error}",
+      "test": "Tester la connexion",
+      "testing": "Test…",
+      "testOk": "Connexion à {name} réussie.",
+      "testFailed": "Le test de connexion a échoué.",
+      "disconnect": "Déconnecter",
+      "disconnectTitle": "Déconnecter {name} ?",
+      "disconnectedToast": "{name} est déconnecté.",
+      "fcm": {
+        "title": "Firebase Cloud Messaging",
+        "description": "Notifications push de l'application mobile",
+        "serviceAccount": "Compte de service (JSON)",
+        "serviceAccountHint": "Console Firebase › Paramètres du projet › Comptes de service › Générer une nouvelle clé privée. La clé est chiffrée et ne sera plus affichée.",
+        "importFile": "Importer le fichier JSON",
+        "connect": "Connecter",
+        "connecting": "Connexion…",
+        "connectedToast": "Firebase est connecté.",
+        "projectId": "Projet Firebase",
+        "clientEmail": "Compte de service",
+        "devices": "{count, plural, =0 {Aucun appareil enregistré} one {{formatted} appareil enregistré} other {{formatted} appareils enregistrés}}.",
+        "disconnectDescription": "Les notifications push ne seront plus envoyées : elles resteront visibles dans l'application."
+      },
+      "sms": {
+        "title": "Fournisseur SMS (optionnel)",
+        "description": "SMS transactionnels aux clients qui les ont acceptés",
+        "provider": "Fournisseur",
+        "providerHint": "Autres opérateurs (Mobilis…) : à venir.",
+        "sender": "Expéditeur",
+        "senderHint": "Numéro ou nom d'expéditeur validé chez le fournisseur.",
+        "accountSid": "Identifiant du compte (Account SID)",
+        "authToken": "Jeton d'authentification",
+        "connect": "Connecter",
+        "connecting": "Connexion…",
+        "connectedToast": "Le fournisseur SMS est connecté.",
+        "disconnectDescription": "Les SMS transactionnels ne seront plus envoyés."
       }
     },
     "payment": {

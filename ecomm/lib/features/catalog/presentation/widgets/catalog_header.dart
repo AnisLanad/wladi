@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../shared/widgets/badged_icon.dart';
 
 /// En-tête Accueil / Catégories : dégradé bleu clair, cœur (favoris),
 /// logo, cloche (notifications) puis barre de recherche.
@@ -13,12 +14,16 @@ class CatalogHeader extends StatelessWidget {
     required this.onNotifications,
     required this.onSearch,
     required this.onImageSearch,
+    this.unreadNotifications = 0,
   });
 
   final VoidCallback onFavorites;
   final VoidCallback onNotifications;
   final VoidCallback onSearch;
   final VoidCallback onImageSearch;
+
+  /// Pastille de la cloche (notifications non lues, Module 10).
+  final int unreadNotifications;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -51,9 +56,14 @@ class CatalogHeader extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Notifications',
+                  tooltip: unreadNotifications > 0
+                      ? 'Notifications ($unreadNotifications non lues)'
+                      : 'Notifications',
                   onPressed: onNotifications,
-                  icon: const Icon(Icons.notifications_none_rounded),
+                  icon: BadgedIcon(
+                    icon: Icons.notifications_none_rounded,
+                    count: unreadNotifications,
+                  ),
                   color: AppColors.iconPrimary,
                 ),
               ],

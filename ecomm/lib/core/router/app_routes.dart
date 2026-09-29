@@ -60,7 +60,7 @@ abstract final class AppRoutes {
   static const orders = 'orders';
   static const orderTracking = 'order-tracking';
 
-  /// Écran d'attente du Module 10.
+  /// Boîte de réception des notifications (Module 10) — session requise.
   static const notifications = 'notifications';
 
   /// Onboarding de première ouverture (Module 9) — `?from=` : destination.
@@ -129,6 +129,7 @@ abstract final class AppRoutes {
     '/checkout',
     '/orders',
     '/contact',
+    '/notifications',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

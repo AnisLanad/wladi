@@ -466,7 +466,10 @@ def delete_customer_account(user, *, password):
         )
 
     avatar = _stored_avatar_name(user.avatar_url)
-    for model_label in ("addresses.Address", "favorites.Favorite"):
+    for model_label in (
+        "addresses.Address", "favorites.Favorite",
+        "notifications.DeviceToken", "notifications.Notification",
+    ):
         apps.get_model(model_label).objects.filter(user=user).delete()
     apps.get_model("cart", "Cart").objects.filter(user=user).delete()
     UserPreferences.objects.filter(user=user).delete()

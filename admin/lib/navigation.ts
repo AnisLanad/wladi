@@ -1,4 +1,5 @@
 import {
+  Bell,
   CircleHelp,
   ClipboardCheck,
   House,
@@ -20,6 +21,8 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/orders", labelKey: "orders", icon: ShoppingCart },
   { href: "/confirmations", labelKey: "confirmations", icon: PhoneCall },
   { href: "/validations", labelKey: "validations", icon: ClipboardCheck },
+  // Absent de la sidebar des maquettes : seul accès aux pages Notifications (Figma 21 / 23).
+  { href: "/notifications", labelKey: "notifications", icon: Bell },
 ];
 
 export const FOOTER_NAV: NavItem[] = [
@@ -34,6 +37,7 @@ export const SECTION_TITLES: Record<string, NavKey> = {
   orders: "orders",
   confirmations: "confirmations",
   validations: "validations",
+  notifications: "notifications",
   help: "help",
   settings: "settings",
   profile: "profile",

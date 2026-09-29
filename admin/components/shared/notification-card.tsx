@@ -16,6 +16,7 @@ const KIND_ICONS: Record<AdminNotificationKind, { icon: LucideIcon; className: s
   new_order: { icon: Phone, className: "text-icon-success" },
   pending_receipt: { icon: FileText, className: "text-icon-warning" },
   stock_alert: { icon: Package, className: "text-icon-primary" },
+  confirmation: { icon: Phone, className: "text-icon-warning" },
   weekly_report: { icon: TrendingUp, className: "text-icon-main" },
   system: { icon: Bell, className: "text-icon-secondary" },
 };

@@ -55,6 +55,34 @@ export type YalidineIntegration = {
   stats: { shipments: number; delivered: number; returned: number } | null;
 };
 
+type IntegrationBase = {
+  is_connected: boolean;
+  connected_at: string | null;
+  connected_by: string | null;
+  last_checked_at: string | null;
+  last_error: string;
+};
+
+/** `GET /api/admin/settings/integrations/fcm` (compte de service jamais renvoyé). */
+export type FcmIntegration = IntegrationBase & {
+  provider: "fcm";
+  name: string;
+  project_id: string;
+  client_email: string;
+  devices_count: number;
+};
+
+export type SmsProviderInfo = { code: string; name: string; fields: string[] };
+
+/** `GET /api/admin/settings/integrations/sms` (secrets masqués). */
+export type SmsIntegration = IntegrationBase & {
+  provider: "sms";
+  name: string;
+  sms_provider: string;
+  credentials: Record<string, string>;
+  providers: SmsProviderInfo[];
+};
+
 /** `GET /api/admin/settings/workflow` (confirmation téléphonique + stock). */
 export type WorkflowSettings = {
   auto_confirmation: boolean;

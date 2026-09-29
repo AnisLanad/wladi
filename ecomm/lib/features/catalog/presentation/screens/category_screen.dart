@@ -14,6 +14,7 @@ import '../catalog_navigation.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/catalog_header.dart';
 import '../widgets/home_widgets.dart';
+import '../../../notifications/data/unread_notifications_provider.dart';
 
 /// Onglet « Catégories » (Figma 21) : bandeau promo, sidebar des catégories
 /// racines (+ entrées « Marques » et « Nouveautés »), grille des
@@ -39,6 +40,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
           CatalogHeader(
             onFavorites: () => context.pushNamed(AppRoutes.favorites),
             onNotifications: () => context.pushNamed(AppRoutes.notifications),
+            unreadNotifications: ref.watch(unreadNotificationsProvider),
             onSearch: () => context.goNamed(AppRoutes.search),
             onImageSearch: () => context.showComingSoon(ComingSoon.imageSearch),
           ),

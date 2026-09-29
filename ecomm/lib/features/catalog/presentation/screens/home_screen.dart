@@ -16,6 +16,7 @@ import '../widgets/catalog_header.dart';
 import '../widgets/catalog_product_card.dart';
 import '../widgets/home_widgets.dart';
 import '../widgets/paginated_product_grid.dart';
+import '../../../notifications/data/unread_notifications_provider.dart';
 
 /// Onglet « Accueil » (Figma 20).
 class HomeScreen extends ConsumerWidget {
@@ -53,9 +54,9 @@ class HomeScreen extends ConsumerWidget {
               child: CatalogHeader(
                 // TODO(Module 4): écran Favoris réel.
                 onFavorites: () => context.pushNamed(AppRoutes.favorites),
-                // TODO(Module 10): écran Notifications réel.
                 onNotifications: () =>
                     context.pushNamed(AppRoutes.notifications),
+                unreadNotifications: ref.watch(unreadNotificationsProvider),
                 onSearch: () => context.goNamed(AppRoutes.search),
                 onImageSearch: () =>
                     context.showComingSoon(ComingSoon.imageSearch),

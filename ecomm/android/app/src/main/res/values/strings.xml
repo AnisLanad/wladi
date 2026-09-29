@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Canal des notifications push (identique à FCM_ANDROID_CHANNEL_ID côté API). -->
+    <string name="default_notification_channel_id" translatable="false">lajouzi_default</string>
+    <string name="default_notification_channel_name">Commandes et offres</string>
+</resources>

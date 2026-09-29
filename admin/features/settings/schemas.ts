@@ -70,6 +70,32 @@ export const yalidineCredentialsSchema = z.object({
 
 export type YalidineCredentialsValues = z.infer<typeof yalidineCredentialsSchema>;
 
+/** Contenu du JSON du compte de service Firebase (Paramètres du projet › Comptes de service). */
+export const fcmCredentialsSchema = z.object({
+  service_account: z
+    .string()
+    .trim()
+    .min(1, "required")
+    .max(10_000, "tooLong")
+    .refine((value) => {
+      try {
+        const parsed: unknown = JSON.parse(value);
+        return typeof parsed === "object" && parsed !== null && "private_key" in parsed;
+      } catch {
+        return false;
+      }
+    }, "serviceAccount"),
+});
+export type FcmCredentialsValues = z.infer<typeof fcmCredentialsSchema>;
+
+export const smsCredentialsSchema = z.object({
+  provider: z.string().min(1, "required"),
+  account_sid: z.string().trim().min(1, "required").max(100, "tooLong"),
+  auth_token: z.string().trim().min(1, "required").max(200, "tooLong"),
+  sender: z.string().trim().min(1, "required").max(30, "tooLong"),
+});
+export type SmsCredentialsValues = z.infer<typeof smsCredentialsSchema>;
+
 export const paymentSettingsSchema = z
   .object({
     cod_enabled: z.boolean(),

@@ -8,13 +8,17 @@ import type { PaymentSettings } from "@/features/orders/types";
 
 import type {
   DeliverySettingsValues,
+  FcmCredentialsValues,
   GeneralSettingsValues,
   PaymentSettingsValues,
+  SmsCredentialsValues,
   WorkflowSettingsValues,
   YalidineCredentialsValues,
 } from "./schemas";
 import type {
   DeliverySettings,
+  FcmIntegration,
+  SmsIntegration,
   StoreSettings,
   Wilaya,
   WorkflowSettings,
@@ -29,6 +33,8 @@ export const settingsKeys = {
   workflow: () => [...settingsKeys.all, "workflow"] as const,
   wilayas: () => [...settingsKeys.all, "wilayas"] as const,
   yalidine: () => [...settingsKeys.all, "integrations", "yalidine"] as const,
+  fcm: () => [...settingsKeys.all, "integrations", "fcm"] as const,
+  sms: () => [...settingsKeys.all, "integrations", "sms"] as const,
 };
 
 export function useGeneralSettings() {
@@ -121,6 +127,51 @@ export function useTestYalidine() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKeys.yalidine() }),
   });
 }
+
+// --- Intégrations FCM / SMS (Module 10) ------------------------------------------
+
+const FCM_PATH = "admin/settings/integrations/fcm";
+const SMS_PATH = "admin/settings/integrations/sms";
+
+export function useFcmIntegration() {
+  return useQuery({
+    queryKey: settingsKeys.fcm(),
+    queryFn: ({ signal }) => api.get<FcmIntegration>(FCM_PATH, undefined, signal),
+  });
+}
+
+export function useSmsIntegration() {
+  return useQuery({
+    queryKey: settingsKeys.sms(),
+    queryFn: ({ signal }) => api.get<SmsIntegration>(SMS_PATH, undefined, signal),
+  });
+}
+
+/** Connexion (`PATCH`), déconnexion (`DELETE`) et test (`POST …/test`) d'une intégration. */
+function useIntegrationMutations<TStatus, TValues>(path: string, key: readonly unknown[]) {
+  const queryClient = useQueryClient();
+  const setStatus = (data: TStatus) => queryClient.setQueryData(key, data);
+  return {
+    connect: useMutation({
+      mutationFn: (values: TValues) => api.patch<TStatus>(path, values),
+      onSuccess: setStatus,
+    }),
+    disconnect: useMutation({
+      mutationFn: () => api.delete<TStatus>(path),
+      onSuccess: setStatus,
+    }),
+    test: useMutation({
+      mutationFn: () => api.post<TStatus & { ok: boolean }>(`${path}/test`, {}),
+      onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    }),
+  };
+}
+
+export const useFcmMutations = () =>
+  useIntegrationMutations<FcmIntegration, FcmCredentialsValues>(FCM_PATH, settingsKeys.fcm());
+
+export const useSmsMutations = () =>
+  useIntegrationMutations<SmsIntegration, SmsCredentialsValues>(SMS_PATH, settingsKeys.sms());
 
 // --- Paiement (Module 7) ------------------------------------------------------
 
