@@ -65,4 +65,6 @@ curl -fsS "https://$SERVER_NAME/api/health" && echo
 if [ -n "$ADMIN_SERVER_NAME" ]; then
   code="$(curl -sS -o /dev/null -w '%{http_code}' "https://$ADMIN_SERVER_NAME/login" || true)"
   echo "admin https://$ADMIN_SERVER_NAME/login -> $code"
+  # Sans session, /dashboard doit rediriger vers le domaine public (jamais vers localhost).
+  echo "admin /dashboard -> $(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "https://$ADMIN_SERVER_NAME/dashboard" || true)"
 fi

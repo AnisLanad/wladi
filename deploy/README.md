@@ -76,9 +76,10 @@ Navigateur ──443/TLS──▶ nginx (zz-lajouzi-admin) ──▶ 127.0.0.1:8
 ### Cohabitation avec les autres applications de l'hôte
 
 Le VPS héberge aussi l'API « rigelny » (`/srv/rigelny`, port `8000`, nom de domaine du VPS) et des apps pm2 (`3000`, `3001`, `4001`).
+Constaté le 2026-12-19 : la pile Docker « yalivri » (`/srv/yalivri`, ports `8020` / `8021`) et le site nginx `zidny` y tournent aussi.
 Rien de tout cela n'est modifié. Règles pour que ça reste vrai :
 
-- Lajouzi n'écoute que sur `127.0.0.1:8010` / `8011` (`BACKEND_PORT`, `BACKEND_PORT_B`) et `127.0.0.1:8030` (`ADMIN_PORT`), dans son propre projet compose (`lajouzi-*`). Les ports `8020` / `8021` sont pris par une autre application.
+- Lajouzi n'écoute que sur `127.0.0.1:8010` / `8011` (`BACKEND_PORT`, `BACKEND_PORT_B`) et `127.0.0.1:8030` (`ADMIN_PORT`), dans son propre projet compose (`lajouzi-*`). Les ports `8020` / `8021` sont pris par yalivri.
 - Le VPS est vite saturé par les constructions d'images : `lajouzi update` ne construit l'image du backend qu'une fois (les 4 services la partagent).
 - Les zones nginx sont préfixées `lajouzi_` (l'espace de noms est partagé entre sites) et le site s'appelle `zz-lajouzi`
   pour passer **après** les sites existants : le serveur nginx « par défaut » de l'hôte reste celui qui l'était.
