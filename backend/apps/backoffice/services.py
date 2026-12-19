@@ -62,13 +62,18 @@ def log_admin_action(actor, action, *, target=None, changes=None, request=None):
     )
 
 
+def store_timezone():
+    """Fuseau de la boutique (Parametres > General), Africa/Algiers si absent ou invalide."""
+    try:
+        return ZoneInfo(StoreSettings.load().timezone or "Africa/Algiers")
+    except (ZoneInfoNotFoundError, ValueError):
+        return ZoneInfo("Africa/Algiers")
+
+
 def day_bounds(date_from, date_to):
     """`[debut du jour date_from, lendemain de date_to[` dans le fuseau de la boutique ;
     une date absente ou invalide donne `None`."""
-    try:
-        tz = ZoneInfo(StoreSettings.load().timezone or "Africa/Algiers")
-    except (ZoneInfoNotFoundError, ValueError):
-        tz = ZoneInfo("Africa/Algiers")
+    tz = store_timezone()
 
     def parse(value, shift=0):
         try:

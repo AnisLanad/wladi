@@ -12,6 +12,7 @@ import '../../domain/catalog_entities.dart';
 import '../../domain/product_query.dart';
 import '../catalog_navigation.dart';
 import '../providers/catalog_providers.dart';
+import '../providers/image_search_providers.dart';
 import '../widgets/catalog_header.dart';
 import '../widgets/home_widgets.dart';
 import '../../../notifications/data/unread_notifications_provider.dart';
@@ -33,6 +34,10 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(categoriesProvider);
+    final onImageSearch =
+        ref.watch(imageSearchEnabledProvider).valueOrNull ?? false
+        ? context.openImageSearch
+        : null;
 
     return Scaffold(
       body: Column(
@@ -42,7 +47,7 @@ class _CategoryScreenState extends ConsumerState<CategoryScreen> {
             onNotifications: () => context.pushNamed(AppRoutes.notifications),
             unreadNotifications: ref.watch(unreadNotificationsProvider),
             onSearch: () => context.goNamed(AppRoutes.search),
-            onImageSearch: () => context.showComingSoon(ComingSoon.imageSearch),
+            onImageSearch: onImageSearch,
           ),
           if (catalog.valueOrNull?.promoStrip case final strip?)
             PromoStripBanner(

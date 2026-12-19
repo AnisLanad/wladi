@@ -48,7 +48,10 @@ void main() {
     test('429 quota : code conservé', () {
       final failure = mapToFailure(
         _bad(429, {
-          'error': {'code': 'TRYON_QUOTA_EXCEEDED', 'message': 'Plus d\'essais'},
+          'error': {
+            'code': 'TRYON_QUOTA_EXCEEDED',
+            'message': 'Plus d\'essais',
+          },
         }),
       );
       expect(failure, isA<TooManyRequestsFailure>());

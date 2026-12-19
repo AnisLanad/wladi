@@ -62,7 +62,9 @@
     "endAfterStart": "The end must be after the start.",
     "productsRequired": "Select at least one product.",
     "tryonLimit": "Whole number between 1 and 100.",
-    "tryonBudget": "Amount between 0.01 and 1000 $ (2 decimals max.)."
+    "tryonBudget": "Amount between 0.01 and 1000 $ (2 decimals max.).",
+    "imageSearchUserLimit": "Whole number between 1 and 500.",
+    "imageSearchDailyLimit": "Whole number between 1 and 100,000."
   },
   "nav": {
     "main": "Main navigation",
@@ -361,7 +363,8 @@
       "payment": "Payment",
       "workflow": "Workflow",
       "integrations": "Integrations",
-      "tryon": "AI try-on"
+      "tryon": "AI try-on",
+      "image-search": "Image search"
     },
     "general": {
       "loadError": "Unable to load settings.",
@@ -625,6 +628,76 @@
       "recent": "Latest renders",
       "recentEmpty": "No render yet.",
       "renderMeta": "Mannequin {mannequin} · {cost} · seen {hits} times"
+    },
+    "imageSearch": {
+      "loadError": "Unable to load image search settings.",
+      "statsError": "Unable to load image search activity.",
+      "saved": "Image search settings saved.",
+      "title": "Image search",
+      "description": "The camera icon in the app's search bar: customers take a photo of an item and see similar products. Each new photo is analysed by OpenRouter (≈ $0.0001); the same photo sent again within 10 minutes is free. Photos are not stored.",
+      "enabled": "Enable image search",
+      "enabledDescription": "When disabled, the icon disappears from the app and no search is accepted. Catalogue indexing keeps running.",
+      "notConfigured": "OpenRouter key missing: add OPENROUTER_API_KEY to the server .env file, then restart the API and the scheduler.",
+      "indexing": "Catalogue indexing in progress: the icon will appear in the app as soon as the first photos are ready (a few minutes).",
+      "fields": {
+        "daily_user_limit": "Searches per customer per day",
+        "daily_search_limit": "Daily search cap (all customers)"
+      },
+      "hints": {
+        "daily_user_limit": "Re-sent photos and failures are not counted.",
+        "daily_search_limit": "Beyond this, searches are refused until the next day.",
+        "maxCost": "Maximum spend ≈ {cost} per day at the current cost."
+      },
+      "service": "Service status",
+      "status": "Feature",
+      "statusOn": "Available",
+      "statusOff": "Unavailable",
+      "apiKey": "OpenRouter key",
+      "apiKeyOk": "Configured",
+      "apiKeyMissing": "Missing",
+      "searchesToday": "Billed searches today",
+      "ofLimit": "{count} / {limit}",
+      "model": "Model",
+      "fallbackModel": "Fallback model",
+      "indexedAt": "Last indexing",
+      "usd": "${amount}",
+      "kpi": {
+        "searches": "Searches today",
+        "matchRate": "Similar items found",
+        "costToday": "Today's cost",
+        "credits": "OpenRouter credit"
+      },
+      "periods": "Activity",
+      "metric": "Metric",
+      "today": "Today",
+      "last30Days": "30 days",
+      "rows": {
+        "searches": "Searches",
+        "paid": "Billed",
+        "cacheHits": "Photo already seen",
+        "approximate": "Close matches only",
+        "noMatch": "No result",
+        "failed": "Failures",
+        "users": "Customers",
+        "cost": "Search cost",
+        "indexCost": "Indexing cost",
+        "latency": "Average duration"
+      },
+      "seconds": "{value} s",
+      "index": {
+        "title": "Catalogue index",
+        "description": "Photos of published products are analysed automatically every minute (new products, changed photos).",
+        "empty": "No model configured.",
+        "progress": "{model} indexing",
+        "counts": "{indexed} / {total} photos indexed · {pending} pending · {failed} failed",
+        "retryFailed": "{count, plural, =0 {Retry failures} one {Retry # failure} other {Retry # failures}}",
+        "reindexAll": "Reindex everything",
+        "confirmTitle": "Reindex the whole catalogue?",
+        "confirmDescription": "Every photo will be analysed again in the background (≈ $0.0002 per photo). Search stays available meanwhile. Not needed after a model or photo change: that is automatic.",
+        "retried": "{count, plural, =0 {No photo to retry.} one {# photo queued again.} other {# photos queued again.}}",
+        "queued": "{count, plural, =0 {No photo to reindex.} one {# photo will be reindexed.} other {# photos will be reindexed.}}",
+        "error": "Reindexing could not be started."
+      }
     }
   },
   "profile": {

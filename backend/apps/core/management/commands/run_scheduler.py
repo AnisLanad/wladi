@@ -23,6 +23,7 @@ SCHEDULER_COMMANDS = (
     "send_scheduled_campaigns",
     "apply_promotions",
     "send_weekly_report",
+    "index_product_images",
 )
 
 

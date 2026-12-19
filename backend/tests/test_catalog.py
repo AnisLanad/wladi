@@ -556,11 +556,12 @@ def test_search_suggestions_empty_q_returns_empty(api_client):
 
 
 @pytest.mark.django_db
-def test_search_image_not_implemented(api_client):
+def test_search_image_requires_account(api_client):
+    """Recherche par image (Module 16, tests detailles dans test_imagesearch.py) : l'ancien
+    stub 501 du catalogue est remplace ; reservee aux comptes connectes."""
     response = api_client.post("/api/search/image")
 
-    assert response.status_code == status.HTTP_501_NOT_IMPLEMENTED
-    assert response.json()["error"]["code"] == "NOT_IMPLEMENTED"
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 # --- GET /api/home -------------------------------------------------------------

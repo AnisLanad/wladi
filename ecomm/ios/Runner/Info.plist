@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Prendre en photo votre reçu de paiement.</string>
+	<string>Prendre en photo un article à rechercher ou votre reçu de paiement.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choisir la photo de votre reçu de paiement.</string>
+	<string>Choisir la photo d’un article à rechercher ou de votre reçu de paiement.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

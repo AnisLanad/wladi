@@ -62,7 +62,9 @@
     "endAfterStart": "La fin doit être postérieure au début.",
     "productsRequired": "Choisissez au moins un produit.",
     "tryonLimit": "Nombre entier entre 1 et 100.",
-    "tryonBudget": "Montant entre 0,01 et 1000 $ (2 décimales max.)."
+    "tryonBudget": "Montant entre 0,01 et 1000 $ (2 décimales max.).",
+    "imageSearchUserLimit": "Nombre entier entre 1 et 500.",
+    "imageSearchDailyLimit": "Nombre entier entre 1 et 100 000."
   },
   "nav": {
     "main": "Navigation principale",
@@ -361,7 +363,8 @@
       "payment": "Paiement",
       "workflow": "Workflow",
       "integrations": "Intégrations",
-      "tryon": "Essayage IA"
+      "tryon": "Essayage IA",
+      "image-search": "Recherche par image"
     },
     "general": {
       "loadError": "Impossible de charger les paramètres.",
@@ -625,6 +628,76 @@
       "recent": "Derniers rendus",
       "recentEmpty": "Aucun rendu pour l'instant.",
       "renderMeta": "Mannequin {mannequin} · {cost} · vu {hits} fois"
+    },
+    "imageSearch": {
+      "loadError": "Impossible de charger les paramètres de la recherche par image.",
+      "statsError": "Impossible de charger l'activité de la recherche par image.",
+      "saved": "Paramètres de la recherche par image enregistrés.",
+      "title": "Recherche par image",
+      "description": "L'icône appareil photo de la barre de recherche de l'app : le client photographie un article et voit les produits qui lui ressemblent. Chaque nouvelle photo est analysée par OpenRouter (≈ 0,0001 $) ; la même photo renvoyée dans les 10 minutes est gratuite. Les photos ne sont pas conservées.",
+      "enabled": "Activer la recherche par image",
+      "enabledDescription": "Désactivée, l'icône disparaît de l'app et aucune recherche n'est acceptée. L'indexation du catalogue continue.",
+      "notConfigured": "Clé OpenRouter absente : ajoutez OPENROUTER_API_KEY dans le fichier .env du serveur puis redémarrez l'API et le scheduler.",
+      "indexing": "Catalogue en cours d'indexation : l'icône apparaîtra dans l'app dès que les premières photos seront prêtes (quelques minutes).",
+      "fields": {
+        "daily_user_limit": "Recherches par client et par jour",
+        "daily_search_limit": "Plafond de recherches par jour (tous clients)"
+      },
+      "hints": {
+        "daily_user_limit": "La même photo renvoyée et les échecs ne sont pas décomptés.",
+        "daily_search_limit": "Au-delà, les recherches sont refusées jusqu'au lendemain.",
+        "maxCost": "Dépense maximale ≈ {cost} par jour au coût actuel."
+      },
+      "service": "État du service",
+      "status": "Fonction",
+      "statusOn": "Disponible",
+      "statusOff": "Indisponible",
+      "apiKey": "Clé OpenRouter",
+      "apiKeyOk": "Configurée",
+      "apiKeyMissing": "Absente",
+      "searchesToday": "Recherches facturées aujourd'hui",
+      "ofLimit": "{count} / {limit}",
+      "model": "Modèle",
+      "fallbackModel": "Modèle de secours",
+      "indexedAt": "Dernière indexation",
+      "usd": "{amount} $",
+      "kpi": {
+        "searches": "Recherches aujourd'hui",
+        "matchRate": "Articles ressemblants trouvés",
+        "costToday": "Coût du jour",
+        "credits": "Crédit OpenRouter"
+      },
+      "periods": "Activité",
+      "metric": "Indicateur",
+      "today": "Aujourd'hui",
+      "last30Days": "30 jours",
+      "rows": {
+        "searches": "Recherches",
+        "paid": "Facturées",
+        "cacheHits": "Photo déjà vue",
+        "approximate": "Proches seulement",
+        "noMatch": "Aucun résultat",
+        "failed": "Échecs",
+        "users": "Clients",
+        "cost": "Coût des recherches",
+        "indexCost": "Coût d'indexation",
+        "latency": "Durée moyenne"
+      },
+      "seconds": "{value} s",
+      "index": {
+        "title": "Index du catalogue",
+        "description": "Les photos des produits publiés sont analysées automatiquement chaque minute (nouveaux produits, photos modifiées).",
+        "empty": "Aucun modèle configuré.",
+        "progress": "Indexation {model}",
+        "counts": "{indexed} / {total} photos indexées · {pending} en attente · {failed} en échec",
+        "retryFailed": "{count, plural, =0 {Réessayer les échecs} one {Réessayer # échec} other {Réessayer # échecs}}",
+        "reindexAll": "Tout réindexer",
+        "confirmTitle": "Réindexer tout le catalogue ?",
+        "confirmDescription": "Toutes les photos seront analysées à nouveau en tâche de fond (coût ≈ 0,0002 $ par photo). La recherche reste disponible pendant l'opération. Inutile après un changement de modèle ou de photo : c'est automatique.",
+        "retried": "{count, plural, =0 {Aucune photo à réessayer.} one {# photo remise en file.} other {# photos remises en file.}}",
+        "queued": "{count, plural, =0 {Aucune photo à réindexer.} one {# photo sera réindexée.} other {# photos seront réindexées.}}",
+        "error": "La réindexation n'a pas pu être lancée."
+      }
     }
   },
   "profile": {

@@ -37,6 +37,7 @@
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ✅ |
 | 14 | Onboarding Wladi & profils enfants (inscription par étapes, enfants, centres d'intérêt) | 1, 3, 9, 10 | ✅ |
 | 15 | Essayage virtuel IA (tenue du panier sur un mannequin, OpenRouter) | 3, 5, 9, 14 | ✅ |
+| 16 | Recherche par image (icône appareil photo de la barre de recherche, OpenRouter) | 2, 3 | ✅ |
 
 ---
 
@@ -184,7 +185,7 @@
 - [x] `GET /api/categories` (arbre 2 niveaux avec images), `GET /api/categories/<slug>/products` ; entrées virtuelles « Brands » et « New in » de la sidebar Catégories (`GET /api/brands`, `?sort=newest`)
 - [x] `GET /api/products` (uniquement `published` ; pagination ; filtres `category`, `brand`, `min_price`, `max_price`, `size`, `color`, `fit`, `season`, `min_rating`, `in_stock` ; tri `newest|price_asc|price_desc|popular|rating` ; réponse avec `total` pour « 3403 results found » et `sold_count`, `rating_avg`, `rating_count`, `discount_percent`, `is_favorite`)
 - [x] `GET /api/products/filters?category=` → facettes disponibles (marques, tailles, couleurs, fit, saison, bornes de prix) pour le tiroir Filtres
-- [ ] ⏸ Recherche par image (« Search by image », icône caméra dans la barre de recherche) : `POST /api/search/image` — **phase 2**, prestataire `À COMPLÉTER` ; en attendant l'endpoint répond 501 `NOT_IMPLEMENTED` et le bouton affiche « bientôt disponible ». Ne bloque pas le module.
+- [x] ~~⏸ Recherche par image (« Search by image », icône caméra dans la barre de recherche) : `POST /api/search/image` — phase 2~~ → réalisée au **Module 16** (2026-12-19)
 - [x] `GET /api/products/<slug>` (détail + images + attributs + variantes + produits similaires)
 - [x] `GET /api/search?q=` (suggestions produits + catégories) ; recherche full-text Postgres (config `simple`, index GIN) aussi disponible sur `GET /api/products?q=` (tri `relevance`)
 - [x] `GET /api/home?tab=all|women|men|electronics|jewelry` (bannières, catégories mises en avant (10 icônes), « New products », « Daily deals », « Best sellers », « Discover » paginé) + modèle `Banner` (image, titre, sous-titre, lien) et `PromoStrip` (bandeau texte « Back to school discount, up to 50% off »)
@@ -743,6 +744,32 @@ Demande du client : l'app devient **Wladi** (parents qui équipent leurs enfants
 - Un appel abandonné après délai dépassé est **quand même facturé** par OpenRouter (constaté sur les 3 appels Nano Banana bloqués, ≈ 0,14 $) : le worker compte alors le coût estimé dans le plafond du jour.
 - La couleur de la variante choisie n'est pas appliquée (les photos ne sont pas liées aux variantes) : le rendu suit la photo de référence ; un avertissement « aperçu généré par IA » est affiché.
 - Données envoyées à OpenRouter : uniquement les photos produits et le mannequin (aucune donnée personnelle).
+
+
+## Module 16 — Recherche par image (icône appareil photo de la barre de recherche)
+**Statut :** ✅ Terminé (2026-12-19 ; tests : back +154 / suite 1634, mobile +83 / suite 1447, admin +64 / suite 1151 ; parcours réel app → API vérifié sur base isolée) — demande client (tâche « phase 2 » du Module 2), **aucun écran Figma** dédié (icône et bouton « Search by image » présents sur les écrans 20 / 23 ; écran de résultats « hors maquette » construit avec le design system, à faire valider)
+
+### Back-end
+- [x] App `apps/imagesearch` : `ImageSearchSettings` (singleton : `enabled`, `daily_user_limit`, `daily_search_limit`), `ProductImageEmbedding` (vecteur float32 normalisé par image produit et par modèle, fichier source pour réindexer si l'image change, essais / erreur), `ImageSearchLog` (journal par recherche : statut, nb de résultats, meilleur score, coût, latence, hit de cache ; **aucune photo conservée**)
+- [x] Client embeddings OpenRouter (`POST /api/v1/embeddings`, images en data URI, lots, routage `data_collection: deny`) : erreurs réessayables vs définitives comme `apps/tryon`
+- [x] Indexation : commande `index_product_images` lancée chaque minute par le `scheduler` (images des produits **publiés** sans vecteur à jour, lots de 16, modèle principal + modèle de repli, 3 essais max par image, verrou anti-doublon, alertes admin crédit / clé, purge des journaux > 90 j) ; `--all` pour l'indexation initiale
+- [x] Recherche : photo validée (≤ 8 Mo, JPEG / PNG / WebP), orientation EXIF appliquée, réduite à 512 px et **métadonnées supprimées** avant envoi ; vecteur mis en cache 10 min (même photo = gratuit) ; similarité cosinus numpy sur une matrice en mémoire (reconstruite quand l'index change), score produit = meilleure de ses photos, seuil absolu + marge sous le meilleur score calibrés par modèle, second palier « articles les plus proches » (annoncés comme tels) sous le seuil, produits publiés uniquement ; repli sur le second modèle si le premier est indisponible (8 s max par appel pour tenir sous le délai de 20 s de l'app ; modèle en panne relégué en second pendant 60 s ; indexation par lots avec un délai de 45 s)
+- [x] `GET /api/search/image/config` (public : activé, taille max, quota restant du client connecté), `POST /api/search/image` (connecté ; `{data, meta: {total, match, category, quota}}` ; 400 photo invalide, 429 quota, 503 désactivé / plafond / service indisponible) ; throttle DRF `image_search` ; l'ancien stub 501 du catalogue est retiré
+- [x] Garde-fous : quota quotidien par client et plafond quotidien global de recherches (réglables dans l'admin, hits de cache non décomptés), interrupteur global, alerte admin quand le plafond est atteint
+- [x] Admin API : `GET/PATCH /api/admin/image-search/settings` (journal d'audit ; coût moyen observé d'une recherche, pour la dépense maximale affichée), `GET /api/admin/image-search/stats` (recherches / clients / sans résultat / échecs / coût du jour et 30 j, état de l'index par modèle), `POST /api/admin/image-search/reindex` (échecs seulement, ou tout le catalogue : vecteurs marqués périmés mais toujours servis pendant la reconstruction ; journal d'audit)
+
+### Front-end (mobile)
+- [x] Sélection de photo partagée : `core/media/photo_picker.dart` (appareil photo / galerie, photo réduite à 1280 px, JPEG 85 %) + `shared/widgets/photo_source_sheet.dart`
+- [x] Feature `catalog` (propriétaire de la barre de recherche) : config + recherche dans le repository, entités freezed, `ImageSearchController` Riverpod (réponse d'une recherche remplacée ou d'un écran quitté ignorée) ; route nommée plein écran `/image-search` (session requise : invité → connexion ; hors de `/search`, branche publique du shell)
+- [x] Écran Recherche par image : choix de la photo (appareil photo / galerie), aperçu, attente, grille « Articles ressemblants », lien « Voir plus dans <catégorie> », bandeau « Aucun article identique » quand seuls des articles proches sont trouvés, quota restant, états vide / erreur (quota, service coupé, photo illisible, accès photos refusé, hors ligne) ; textes de permission iOS caméra / photos rendus génériques (reçu de paiement + recherche) ; icône caméra et bouton « Rechercher par image » branchés sur les écrans Accueil, Catégorie, Résultats et Recherche, **masqués** si la fonction est désactivée
+
+### Admin (Next.js)
+- [x] Paramètres › **Recherche par image** : activer / désactiver, quota quotidien par client, plafond quotidien de recherches (dépense maximale estimée) ; état du service (clé, modèles, dernière indexation, recherches facturées du jour) ; état de l'index par modèle (barre de progression, indexées / en attente / en échec, « Réessayer les échecs », « Tout réindexer » avec confirmation) ; statistiques (recherches, clients, sans résultat, coût du jour / 30 j) ; traductions FR / EN / AR
+
+### Notes / contraintes du cdc
+- Choix validés par le client (2026-12-19) : photo envoyée à OpenRouter (réduite, sans métadonnées, jamais stockée, fournisseurs sans collecte de données) ; **comptes connectés uniquement** ; réglages complets dans l'admin.
+- Choix du modèle (banc d'essai du 2026-12-19, catalogue de démo enfants : 88 photos produits, 48 photos « téléphone » simulées, 12 photos hors catalogue d'articles vendus, 11 photos sans rapport ; ≈ 0,075 $ dépensés) : **Cohere embed-5-fast** (≈ 0,0001 $ / image, 0,6–1,3 s) : bonne catégorie pour 90 % des photos du catalogue et 92 % des photos hors catalogue, séparation photos pertinentes / sans rapport AUC 0,99 ; repli **Voyage Multimodal 3.5** (autre fournisseur, AUC 0,95) ; écartés : Cohere embed-5-pro (catégorie 85 %, 1,5× le prix), Gemini Embedding 2 (80 %, AUC 0,86), Amazon Titan Image (AUC 0,74 : ne sait pas dire « rien de ressemblant »), Nemotron 3.5 Embed 1B (25 %). Seuil Cohere 0,40 + marge 0,15 : aucune photo sans rapport ne renvoie de résultat.
+- Coût : indexation ≈ 0,0001 $ par image et par modèle (une seule fois par image), recherche ≈ 0,0001 $ ; 10 000 recherches ≈ 1 $.
 
 
 ## Publication Google Play (hors modules, 2026-11-11)

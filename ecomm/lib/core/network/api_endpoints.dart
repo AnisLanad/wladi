@@ -23,6 +23,10 @@ abstract final class ApiEndpoints {
   static const productFilters = '/api/products/filters';
   static const search = '/api/search';
 
+  /// Recherche par image (Module 16) : config publique, recherche (connecté).
+  static const imageSearch = '/api/search/image';
+  static const imageSearchConfig = '/api/search/image/config';
+
   static String product(String slug) =>
       '/api/products/${Uri.encodeComponent(slug)}';
 

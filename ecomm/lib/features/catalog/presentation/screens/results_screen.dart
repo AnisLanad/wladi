@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/product_query.dart';
 import '../catalog_navigation.dart';
+import '../providers/image_search_providers.dart';
 import '../providers/product_list_provider.dart';
 import '../providers/search_providers.dart';
 import '../widgets/catalog_header.dart';
@@ -66,6 +67,10 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final list = ref.watch(productListProvider(_query));
+    final onImageSearch =
+        ref.watch(imageSearchEnabledProvider).valueOrNull ?? false
+        ? context.openImageSearch
+        : null;
     final total = list.valueOrNull?.total;
     final filterCount = _query.activeFilterCount;
 
@@ -89,8 +94,7 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                       controller: _controller,
                       hint: widget.title ?? 'Rechercher un produit…',
                       onSubmitted: _submit,
-                      onImageSearch: () =>
-                          context.showComingSoon(ComingSoon.imageSearch),
+                      onImageSearch: onImageSearch,
                     ),
                   ),
                 ],

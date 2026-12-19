@@ -101,6 +101,10 @@ abstract final class AppRoutes {
   /// routeur).
   static const tryOn = 'try-on';
 
+  /// Recherche par image (icône appareil photo de la barre de recherche,
+  /// Module 16) — plein écran, session requise.
+  static const imageSearch = 'image-search';
+
   static const help = 'help';
   static const contentPage = 'content-page';
 
@@ -150,6 +154,7 @@ abstract final class AppRoutes {
     myChildren: '/profile/children',
     myInterests: '/profile/interests',
     tryOn: '/try-on',
+    imageSearch: '/image-search',
     help: '/help',
     contentPage: '/pages/:slug',
   };
@@ -171,6 +176,7 @@ abstract final class AppRoutes {
     '/reviews',
     '/setup',
     '/try-on',
+    '/image-search',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

@@ -13,6 +13,7 @@ export const SETTINGS_TABS = [
   "workflow",
   "integrations",
   "tryon",
+  "image-search",
 ] as const;
 
 /** Onglets des paramètres (maquettes Settings 16–20). */

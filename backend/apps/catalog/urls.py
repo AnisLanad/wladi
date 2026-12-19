@@ -15,5 +15,4 @@ urlpatterns = [
     path("products/filters", views.ProductFiltersView.as_view(), name="product-filters"),
     path("products/<slug:slug>", views.ProductDetailView.as_view(), name="product-detail"),
     path("search", views.SearchSuggestionView.as_view(), name="search"),
-    path("search/image", views.ImageSearchView.as_view(), name="search-image"),
 ]

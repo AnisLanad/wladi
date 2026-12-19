@@ -11,6 +11,7 @@ import '../../domain/catalog_entities.dart';
 import '../../domain/product_query.dart';
 import '../catalog_navigation.dart';
 import '../providers/catalog_providers.dart';
+import '../providers/image_search_providers.dart';
 import '../providers/product_list_provider.dart';
 import '../widgets/catalog_header.dart';
 import '../widgets/catalog_product_card.dart';
@@ -30,6 +31,10 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final onImageSearch =
+        ref.watch(imageSearchEnabledProvider).valueOrNull ?? false
+        ? context.openImageSearch
+        : null;
     final tab = ref.watch(homeTabProvider);
     final feed = ref.watch(homeFeedProvider(tab));
     // Les onglets sont identiques pour tous les flux : on garde ceux de
@@ -58,8 +63,7 @@ class HomeScreen extends ConsumerWidget {
                     context.pushNamed(AppRoutes.notifications),
                 unreadNotifications: ref.watch(unreadNotificationsProvider),
                 onSearch: () => context.goNamed(AppRoutes.search),
-                onImageSearch: () =>
-                    context.showComingSoon(ComingSoon.imageSearch),
+                onImageSearch: onImageSearch,
               ),
             ),
             if (tabs.isNotEmpty)

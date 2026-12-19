@@ -14,14 +14,17 @@ class CatalogHeader extends StatelessWidget {
     required this.onFavorites,
     required this.onNotifications,
     required this.onSearch,
-    required this.onImageSearch,
+    this.onImageSearch,
     this.unreadNotifications = 0,
   });
 
   final VoidCallback onFavorites;
   final VoidCallback onNotifications;
   final VoidCallback onSearch;
-  final VoidCallback onImageSearch;
+
+  /// Recherche par image (Module 16) ; `null` masque l'icône appareil photo
+  /// (fonction désactivée par l'administrateur).
+  final VoidCallback? onImageSearch;
 
   /// Pastille de la cloche (notifications non lues, Module 10).
   final int unreadNotifications;
@@ -81,7 +84,8 @@ class CatalogHeader extends StatelessWidget {
 /// Barre de recherche des maquettes : caméra | texte | loupe.
 ///
 /// En lecture seule si [controller] est null (un tap ouvre la recherche),
-/// éditable sinon.
+/// éditable sinon. L'icône appareil photo n'apparaît que si
+/// [onImageSearch] est fourni.
 class CatalogSearchBar extends StatelessWidget {
   const CatalogSearchBar({
     super.key,
@@ -141,14 +145,21 @@ class CatalogSearchBar extends StatelessWidget {
           height: 44,
           child: Row(
             children: [
-              IconButton(
-                tooltip: 'Recherche par image',
-                onPressed: onImageSearch,
-                icon: const Icon(Icons.photo_camera_outlined, size: 20),
-                color: AppColors.iconSecondary,
-              ),
-              Container(width: 1, height: 18, color: AppColors.borderSecondary),
-              const SizedBox(width: 8),
+              if (onImageSearch != null) ...[
+                IconButton(
+                  tooltip: 'Recherche par image',
+                  onPressed: onImageSearch,
+                  icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                  color: AppColors.iconSecondary,
+                ),
+                Container(
+                  width: 1,
+                  height: 18,
+                  color: AppColors.borderSecondary,
+                ),
+                const SizedBox(width: 8),
+              ] else
+                const SizedBox(width: 16),
               Expanded(child: field),
               if (onClear != null)
                 IconButton(

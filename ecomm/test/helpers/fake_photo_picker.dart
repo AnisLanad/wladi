@@ -1,0 +1,96 @@
+import 'dart:typed_data';
+
+import 'package:ecomm/core/media/photo_picker.dart';
+
+/// PNG 1x1 valide (aperçu `Image.memory` des tests).
+final testPngBytes = Uint8List.fromList(const [
+  0x89,
+  0x50,
+  0x4e,
+  0x47,
+  0x0d,
+  0x0a,
+  0x1a,
+  0x0a,
+  0x00,
+  0x00,
+  0x00,
+  0x0d,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1f,
+  0x15,
+  0xc4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0d,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9c,
+  0x63,
+  0xf8,
+  0xcf,
+  0xc0,
+  0xf0,
+  0x1f,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0xff,
+  0x89,
+  0x99,
+  0x3d,
+  0x1d,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4e,
+  0x44,
+  0xae,
+  0x42,
+  0x60,
+  0x82,
+]);
+
+/// Sélecteur de photo scripté : renvoie [photo], lève [error], ou délègue à
+/// [onPick].
+class FakePhotoPicker implements PhotoPicker {
+  FakePhotoPicker({this.photo, this.error, this.onPick});
+
+  PickedPhoto? photo;
+  Object? error;
+  Future<PickedPhoto?> Function(PhotoSource source)? onPick;
+  final sources = <PhotoSource>[];
+
+  @override
+  Future<PickedPhoto?> pick(PhotoSource source) async {
+    sources.add(source);
+    if (onPick != null) return onPick!(source);
+    if (error case final Object failure) throw failure;
+    return photo;
+  }
+}

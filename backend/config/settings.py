@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "apps.dashboard",
     "apps.kids",
     "apps.tryon",
+    "apps.imagesearch",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -198,6 +199,21 @@ TRYON_WORKER_POLL_SECONDS = float(os.getenv("TRYON_WORKER_POLL_SECONDS", "1"))
 # Rendus non reutilises depuis N jours : supprimes (fichier + ligne).
 TRYON_RETENTION_DAYS = int(os.getenv("TRYON_RETENTION_DAYS", "90"))
 
+# Recherche par image (Module 16) : embeddings OpenRouter (meme cle). Modeles choisis par le
+# banc d'essai du 2026-12-19 (cf. PROGRESS.md, Module 16) ; repli vide = desactive.
+IMAGE_SEARCH_MODEL = os.getenv("IMAGE_SEARCH_MODEL", "cohere/embed-5-fast")
+IMAGE_SEARCH_FALLBACK_MODEL = os.getenv("IMAGE_SEARCH_FALLBACK_MODEL",
+                                        "mongodb/voyage-multimodal-3.5")
+# Delai max. d'un appel (secondes) ; une photo est vectorisee en ~1 s.
+# Par appel ; principal + repli doivent tenir sous le delai de l'app mobile (20 s).
+IMAGE_SEARCH_TIMEOUT = float(os.getenv("IMAGE_SEARCH_TIMEOUT", "8"))
+# Taille max. de la photo envoyee par le client (octets) ; l'app la reduit avant envoi.
+IMAGE_SEARCH_MAX_UPLOAD_SIZE = int(os.getenv("IMAGE_SEARCH_MAX_UPLOAD_SIZE", str(8 * 1024 * 1024)))
+# Photos produits vectorisees par appel lors de l'indexation.
+IMAGE_SEARCH_INDEX_BATCH = int(os.getenv("IMAGE_SEARCH_INDEX_BATCH", "16"))
+# Journal des recherches conserve N jours (statistiques).
+IMAGE_SEARCH_RETENTION_DAYS = int(os.getenv("IMAGE_SEARCH_RETENTION_DAYS", "90"))
+
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).
 STORAGES = {
@@ -242,6 +258,7 @@ REST_FRAMEWORK = {
         "auth_otp": os.getenv("THROTTLE_AUTH_OTP", "10/min"),
         "support_contact": os.getenv("THROTTLE_SUPPORT_CONTACT", "10/hour"),
         "tryon": os.getenv("THROTTLE_TRYON", "20/min"),
+        "image_search": os.getenv("THROTTLE_IMAGE_SEARCH", "10/min"),
     },
 }
 

@@ -136,8 +136,9 @@ services:
       resources:
         limits: { memory: 768M }
 
-  # Taches periodiques (publication planifiee, recus, confirmations, Yalidine, campagnes, promos, rapport) :
-  # un seul processus Django qui boucle (`run_scheduler`) au lieu de 7 demarrages de manage.py par minute.
+  # Taches periodiques (publication planifiee, recus, confirmations, Yalidine, campagnes, promos, rapport,
+  # indexation des photos pour la recherche par image) : un seul processus Django qui boucle
+  # (`run_scheduler`) au lieu de plusieurs demarrages de manage.py par minute.
   scheduler:
     <<: *backend
     command: ["python", "manage.py", "run_scheduler", "--interval", "${SCHEDULER_INTERVAL:-60}"]

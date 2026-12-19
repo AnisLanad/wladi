@@ -12,6 +12,7 @@ import '../../../../shared/widgets/loader.dart';
 import '../../domain/catalog_entities.dart';
 import '../../domain/product_query.dart';
 import '../catalog_navigation.dart';
+import '../providers/image_search_providers.dart';
 import '../providers/product_list_provider.dart';
 import '../providers/search_providers.dart';
 import '../widgets/catalog_header.dart';
@@ -62,6 +63,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final term = ref.watch(searchQueryProvider);
+    final onImageSearch =
+        ref.watch(imageSearchEnabledProvider).valueOrNull ?? false
+        ? context.openImageSearch
+        : null;
 
     return Scaffold(
       body: SafeArea(
@@ -90,8 +95,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             .onChanged,
                         onSubmitted: _submit,
                         onClear: value.text.isEmpty ? null : _clear,
-                        onImageSearch: () =>
-                            context.showComingSoon(ComingSoon.imageSearch),
+                        onImageSearch: onImageSearch,
                       ),
                     ),
                   ),
@@ -99,16 +103,17 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               ),
             ),
             Expanded(child: term.isEmpty ? _idle() : _suggestions(term)),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: AppButton.secondary(
-                label: 'Rechercher par image',
-                icon: Icons.photo_camera_outlined,
-                size: AppButtonSize.small,
-                expand: false,
-                onPressed: () => context.showComingSoon(ComingSoon.imageSearch),
+            if (onImageSearch != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: AppButton.secondary(
+                  label: 'Rechercher par image',
+                  icon: Icons.photo_camera_outlined,
+                  size: AppButtonSize.small,
+                  expand: false,
+                  onPressed: onImageSearch,
+                ),
               ),
-            ),
           ],
         ),
       ),

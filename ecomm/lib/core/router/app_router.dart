@@ -23,6 +23,7 @@ import '../../features/catalog/domain/product_query.dart';
 import '../../features/catalog/presentation/screens/brands_screen.dart';
 import '../../features/catalog/presentation/screens/category_screen.dart';
 import '../../features/catalog/presentation/screens/home_screen.dart';
+import '../../features/catalog/presentation/screens/image_search_screen.dart';
 import '../../features/catalog/presentation/screens/product_detail_screen.dart';
 import '../../features/catalog/presentation/screens/results_screen.dart';
 import '../../features/catalog/presentation/catalog_navigation.dart';
@@ -415,6 +416,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: AppRoutes.tryOn,
         path: AppRoutes.path(AppRoutes.tryOn),
         builder: (context, state) => const _TryOnRoute(),
+      ),
+      GoRoute(
+        name: AppRoutes.imageSearch,
+        path: AppRoutes.path(AppRoutes.imageSearch),
+        builder: (context, state) => const ImageSearchScreen(),
       ),
       GoRoute(
         name: AppRoutes.favorites,

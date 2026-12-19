@@ -13,12 +13,14 @@ def _clear_cache():
 
 @pytest.fixture(autouse=True)
 def _no_real_openrouter(monkeypatch, settings):
-    """Essayage virtuel (Module 15) : aucun test n'appelle OpenRouter (cle reelle dans .env).
+    """Essayage virtuel (Module 15), recherche par image (Module 16) : aucun test n'appelle
+    OpenRouter (cle reelle dans .env).
 
-    Cle factice + transport par defaut qui echoue : un test qui oublie d'injecter un faux
-    transport (`OpenRouterClient(transport=...)`) echoue au lieu de depenser du credit.
+    Cle factice + transport par defaut qui echoue (`apps.core.openrouter`, partage par tous
+    les clients) : un test qui oublie d'injecter un faux transport echoue au lieu de
+    depenser du credit.
     """
-    from apps.tryon import openrouter
+    from apps.core import openrouter
 
     settings.OPENROUTER_API_KEY = "test-openrouter-key"
     settings.OPENROUTER_API_URL = "https://openrouter.invalid/api/v1/"

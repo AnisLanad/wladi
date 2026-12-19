@@ -1,12 +1,11 @@
 """Endpoints publics du catalogue (accessibles sans compte : mode invite)."""
 from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status
+from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.exceptions import ApiError
 from apps.favorites.services import favorite_product_ids
 from apps.kids.services import recommended_products
 
@@ -144,17 +143,6 @@ class SearchSuggestionView(PublicMixin, APIView):
             "products": ProductListSerializer(products, many=True, context=context).data,
             "categories": CategoryRefSerializer(categories, many=True, context=context).data,
         })
-
-
-class ImageSearchView(PublicMixin, APIView):
-    """POST /api/search/image — phase 2 (prestataire a choisir)."""
-
-    def post(self, request):
-        raise ApiError(
-            "La recherche par image sera bientôt disponible.",
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            error_code="NOT_IMPLEMENTED",
-        )
 
 
 class HomeView(PublicMixin, APIView):

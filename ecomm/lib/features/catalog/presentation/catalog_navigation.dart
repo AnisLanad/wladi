@@ -5,13 +5,12 @@ import '../../../core/router/app_routes.dart';
 import '../../../shared/widgets/app_snackbar.dart';
 import '../domain/product_query.dart';
 
-/// Messages des fonctionnalités livrées par des modules ultérieurs.
-abstract final class ComingSoon {
-  static const imageSearch = 'Recherche par image bientôt disponible';
-}
-
 /// Navigation du catalogue (routes nommées de `core/router`).
 extension CatalogNavigation on BuildContext {
+  /// Recherche par image (Module 16) ; un invité passe d'abord par la
+  /// connexion (route protégée).
+  void openImageSearch() => pushNamed(AppRoutes.imageSearch);
+
   void openProduct(String slug) =>
       pushNamed(AppRoutes.productDetail, pathParameters: {'slug': slug});
 
