@@ -75,8 +75,9 @@ Navigateur ──443/TLS──▶ nginx (zz-lajouzi-admin) ──▶ 127.0.0.1:8
 
 ### Cohabitation avec les autres applications de l'hôte
 
-Le VPS héberge aussi la pile Docker « yalivri » (`/srv/yalivri`, ports locaux `8020` / `8021`) et le site nginx `zidny`
-(constaté le 2026-12-19 ; l'ancienne API « rigelny » n'y est plus). Vérifier les ports pris avec `ss -ltn` avant d'en choisir un.
+Le VPS héberge aussi (constaté le 2026-12-19) la pile Docker « yalivri » (`/srv/yalivri`, ports locaux `8020` / `8021`) et les apps pm2
+de « zidny » (`3000`, `3001`, `4001`, site nginx `zidny`). L'ancienne API « rigelny » (port `8000`) n'y est plus.
+Vérifier les ports pris avec `ss -ltn` avant d'en choisir un.
 Rien de tout cela n'est modifié. Règles pour que ça reste vrai :
 
 - Lajouzi n'écoute que sur `127.0.0.1:8010` / `8011` (`BACKEND_PORT`, `BACKEND_PORT_B`) et `127.0.0.1:8030` (`ADMIN_PORT`), dans son propre projet compose (`lajouzi-*`). Les ports `8020` / `8021` sont pris par yalivri.
