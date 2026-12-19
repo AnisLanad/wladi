@@ -3,3 +3,4 @@ nginx/site.conf
 nginx/site.http.conf
 .env
 .admin-credentials
+nginx/admin.conf

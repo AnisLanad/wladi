@@ -6,6 +6,7 @@
 #                                                       |-- redis (cache)      } interne uniquement
 #                                                       |-- scheduler (taches periodiques, un seul processus Django)
 #                                                       `-- tryon-worker (essayage virtuel IA, file en base)
+#   nginx (hote, TLS, domaine admin) --> 127.0.0.1:${ADMIN_PORT} --> admin (Next.js, reseau de l'hote)
 #
 # Tout ce qui est persistant est un dossier local (bind mount) => migrer = copier /srv/lajouzi :
 #   ./data/postgres  donnees Postgres      ./media  fichiers envoyes      ./static  collectstatic (servi par nginx)
@@ -165,6 +166,31 @@ services:
       disable: true
     depends_on:
       backend: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 384M }
+
+  # Admin Next.js (back-office, admin/Dockerfile). L'image linux/amd64 est construite sur le poste
+  # de travail et envoyee par deploy/deploy.sh (npm ci + next build satureraient ce VPS partage),
+  # puis demarree a part par `lajouzi update` : un souci d'admin ne bloque jamais le backend.
+  # Reseau de l'hote, ecoute sur 127.0.0.1 uniquement (nginx -> nginx/admin.conf). Le domaine de
+  # l'API y est resolu en 127.0.0.1 : les appels serveur passent par le nginx local (TLS valide,
+  # bascule entre les 2 instances, aucune dependance DNS) et sont exemptes des limites par IP.
+  admin:
+    image: lajouzi-admin:prod
+    pull_policy: never
+    network_mode: host
+    extra_hosts:
+      - "${SERVER_NAME}:127.0.0.1"
+    environment:
+      HOSTNAME: 127.0.0.1
+      PORT: ${ADMIN_PORT:-8030}
+    restart: unless-stopped
+    stop_grace_period: 10s
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    tmpfs: [/tmp]
+    logging: *logging
     deploy:
       resources:
         limits: { memory: 384M }

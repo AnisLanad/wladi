@@ -2,9 +2,23 @@
 # Reverse proxy TLS vers gunicorn (127.0.0.1:__BACKEND_PORT__). /static et /media servis directement par nginx.
 # Noms de zones prefixes "lajouzi_" : l'espace de noms nginx est partage avec les autres sites de l'hote.
 
-limit_req_zone $binary_remote_addr zone=lajouzi_api:10m rate=30r/s;
-limit_req_zone $binary_remote_addr zone=lajouzi_auth:10m rate=5r/s;
-limit_conn_zone $binary_remote_addr zone=lajouzi_conn:10m;
+# Limites par IP du client. Cle vide (= non limitee) pour les appels locaux (127.0.0.1) : ce sont
+# ceux du serveur de l'admin Next.js (service `admin`), dont chaque utilisateur est deja limite sur
+# son IP reelle par admin.conf.template ; sans cela, tous les admins partageraient un seul quota
+# (et fail2ban, jail nginx-limit-req, finirait par bannir l'admin entier).
+# Zones nommees lajouzi_ip_* : nginx refuse de recharger une zone existante dont la cle change.
+geo $lajouzi_local {
+    default   0;
+    127.0.0.1 1;
+    ::1       1;
+}
+map $lajouzi_local $lajouzi_client {
+    0 $binary_remote_addr;
+    1 "";
+}
+limit_req_zone  $lajouzi_client zone=lajouzi_ip_api:10m  rate=30r/s;
+limit_req_zone  $lajouzi_client zone=lajouzi_ip_auth:10m rate=5r/s;
+limit_conn_zone $lajouzi_client zone=lajouzi_ip_conn:10m;
 
 # Deux instances gunicorn : repartition de charge + bascule immediate si l'une redemarre.
 # keepalive_timeout (60 s) < keep-alive gunicorn (75 s) : pas de connexion reutilisee apres fermeture cote serveur.
@@ -54,7 +68,7 @@ server {
     client_max_body_size 25m;        # images catalogue (5 Mo), recus de paiement, photos d'avis
     client_body_timeout 30s;
     send_timeout 30s;
-    limit_conn lajouzi_conn 40;
+    limit_conn lajouzi_ip_conn 40;
 
     access_log /var/log/nginx/lajouzi.access.log;
     error_log  /var/log/nginx/lajouzi.error.log warn;
@@ -97,18 +111,18 @@ server {
 
     # Authentification (login, inscription, OTP) : limite stricte par IP.
     location ~ ^/api/(auth|admin/auth)/ {
-        limit_req zone=lajouzi_auth burst=10 nodelay;
+        limit_req zone=lajouzi_ip_auth burst=10 nodelay;
         include __APP_DIR__/nginx/proxy.conf;
     }
 
     location /api/ {
-        limit_req zone=lajouzi_api burst=60 nodelay;
+        limit_req zone=lajouzi_ip_api burst=60 nodelay;
         include __APP_DIR__/nginx/proxy.conf;
     }
 
     # Django admin (depannage uniquement).
     location /admin/ {
-        limit_req zone=lajouzi_auth burst=20 nodelay;
+        limit_req zone=lajouzi_ip_auth burst=20 nodelay;
         include __APP_DIR__/nginx/proxy.conf;
     }
 

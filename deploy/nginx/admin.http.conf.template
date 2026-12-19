@@ -1,0 +1,9 @@
+# Admin Next.js : configuration temporaire (HTTP seul) le temps d'obtenir son premier certificat.
+# Fichier distinct de site.conf : le site de l'API reste en service pendant ce temps.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __ADMIN_SERVER_NAME__;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 503; }
+}

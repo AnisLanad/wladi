@@ -223,7 +223,7 @@ cd admin && npm run test:e2e
 
 Sur émulateur Android, l'API locale est joignable via `http://10.0.2.2:3000`.
 
-Déploiement du back sur le VPS (Docker + nginx + TLS, scripts `deploy/`) : voir `deploy/README.md` (`./deploy/deploy.sh` pousse le code, `lajouzi <cmd>` sur l'hôte).
+Déploiement du back sur le VPS (Docker + nginx + TLS, scripts `deploy/`) : voir `deploy/README.md` (`./deploy/deploy.sh` pousse le code du back et l'image de l'admin Next.js, construite en local avec Docker ; `lajouzi <cmd>` sur l'hôte). Admin en prod : `https://admin.lajouzi.149.202.4.0.sslip.io`.
 
 ## 9. Définition de « terminé » pour une tâche
 

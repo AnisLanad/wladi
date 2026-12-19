@@ -1,0 +1,15 @@
+# Contexte de build Docker (admin/Dockerfile) : ni dépendances locales, ni builds, ni secrets, ni tests.
+node_modules
+.next
+.env*
+.vercel
+.git
+tests
+e2e
+playwright-report
+test-results
+coverage
+tsconfig.tsbuildinfo
+Dockerfile
+.dockerignore
+*.md

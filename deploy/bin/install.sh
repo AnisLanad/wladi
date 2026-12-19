@@ -98,6 +98,9 @@ if [ ! -f "$ENV_FILE" ]; then
 fi
 envset APP_UID "$APP_UID"
 envset APP_GID "$APP_GID"
+# Admin Next.js : domaine transmis par deploy.sh (deploy.env), port loopback libre sur l'hote.
+[ -z "${ADMIN_SERVER_NAME:-}" ] || envset ADMIN_SERVER_NAME "$ADMIN_SERVER_NAME"
+[ -n "$(envget ADMIN_PORT)" ] || envset ADMIN_PORT 8030
 SERVER_NAME="$(envget SERVER_NAME)"; [ -n "$SERVER_NAME" ] || die "SERVER_NAME absent du .env"
 BACKEND_PORT="$(envget BACKEND_PORT)"; BACKEND_PORT="${BACKEND_PORT:-8010}"
 [ -n "$(envget BACKEND_PORT_B)" ] || envset BACKEND_PORT_B 8011
@@ -118,22 +121,21 @@ if command -v ufw >/dev/null 2>&1; then
   fi
 fi
 
-# --- 6. nginx + certificat TLS ----------------------------------------------------
-render() { sed -e "s|__SERVER_NAME__|$SERVER_NAME|g" -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__BACKEND_PORT__|$BACKEND_PORT|g" -e "s|__BACKEND_PORT_B__|$BACKEND_PORT_B|g" "$1" > "$2"; }
+# --- 6. nginx + certificats TLS ---------------------------------------------------
 cert_dir="/etc/letsencrypt/live/$SERVER_NAME"
 if [ ! -f "$cert_dir/fullchain.pem" ]; then
   log "pas encore de certificat pour $SERVER_NAME : configuration HTTP temporaire + certbot"
-  render nginx/site.http.conf.template nginx/site.conf
+  render_template site.http.conf.template site.conf
   ln -sfn "$APP_DIR/nginx/site.conf" "$SITE_LINK"
-  nginx -t && systemctl reload nginx
-  certbot certonly --webroot -w /var/www/certbot -d "$SERVER_NAME" --non-interactive --agree-tos --key-type ecdsa \
-    ${CERTBOT_EMAIL:+-m "$CERTBOT_EMAIL"} ${CERTBOT_EMAIL:---register-unsafely-without-email} \
+  nginx_reload
+  issue_cert "$SERVER_NAME" \
     || die "certbot a echoue : verifier que $SERVER_NAME pointe bien vers cette machine (port 80 ouvert)."
 fi
-render nginx/site.conf.template nginx/site.conf
-ln -sfn "$APP_DIR/nginx/site.conf" "$SITE_LINK"
-nginx -t && systemctl reload nginx
+# Site de l'API + site de l'admin (certificat demande au premier passage ; un echec ne bloque pas l'API).
+render_nginx --issue-cert
 log "nginx : site $SERVER_NAME -> 127.0.0.1:$BACKEND_PORT + 127.0.0.1:$BACKEND_PORT_B"
+ADMIN_SERVER_NAME="$(envget ADMIN_SERVER_NAME)"
+[ ! -L "$ADMIN_SITE_LINK" ] || log "nginx : site $ADMIN_SERVER_NAME -> 127.0.0.1:$(admin_port) (admin Next.js)"
 
 # Recharge nginx apres chaque renouvellement de certificat (valable pour tous les sites de l'hote).
 hook=/etc/letsencrypt/renewal-hooks/deploy/reload-nginx.sh
@@ -160,3 +162,4 @@ if ! compose exec -T backend python manage.py shell -c "import sys; from django.
 fi
 
 log "termine. API : https://$SERVER_NAME/api/health   Django admin : https://$SERVER_NAME/admin/"
+[ ! -L "$ADMIN_SITE_LINK" ] || log "admin Next.js : https://$ADMIN_SERVER_NAME/login"
