@@ -72,7 +72,7 @@ lib/
       presentation/         # screens/, widgets/, providers/ (Riverpod)
 ```
 
-- Une feature par module de `PROGRESS.md` : `auth`, `catalog`, `favorites`, `cart`, `addresses`, `checkout`, `orders`, `profile`, `notifications`, `reviews`, `promotions`.
+- Une feature par module de `PROGRESS.md` : `auth`, `catalog`, `favorites`, `cart`, `addresses`, `checkout`, `orders`, `profile`, `notifications`, `reviews`, `promotions`, `kids`, `tryon`.
 - Une feature n'importe **jamais** la `presentation/` d'une autre feature. Le partage passe par `domain/` (entités, interfaces) ou par `shared/`.
 
 ### Stack et choix imposés

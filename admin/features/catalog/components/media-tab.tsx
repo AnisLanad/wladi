@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 
 import { useDeleteImage, useReorderImages, useUploadImages } from "../hooks";
 import type { AdminProduct, ProductImage } from "../types";
+import { TryOnPanel } from "./tryon-panel";
 
 /** Limite de fichiers par requête côté API. */
 const BATCH_SIZE = 20;
@@ -222,6 +223,8 @@ export function MediaTab({ product }: { product: AdminProduct }) {
           </>
         )}
       </section>
+
+      <TryOnPanel product={product} />
     </div>
   );
 }

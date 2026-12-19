@@ -2,6 +2,14 @@
 export const AGE_RANGES = ["0-2", "3-5", "6-9", "10-13", "14-18"] as const;
 export type AgeRange = (typeof AGE_RANGES)[number];
 
+/** Types de pièce de l'essayage virtuel (Module 15). */
+export const TRYON_SLOTS = ["top", "bottom", "full_body", "outerwear", "shoes"] as const;
+export type TryOnSlot = (typeof TRYON_SLOTS)[number];
+
+/** `auto` : déduit du nom / de la catégorie ; `none` : jamais essayable ; sinon type imposé. */
+export const TRYON_MODES = ["auto", "none", ...TRYON_SLOTS] as const;
+export type TryOnMode = (typeof TRYON_MODES)[number];
+
 export const AUDIENCES = ["unisex", "boy", "girl"] as const;
 export type Audience = (typeof AUDIENCES)[number];
 
@@ -100,6 +108,13 @@ export type AdminProduct = Omit<AdminProductRow, "category"> & {
   variants: ProductVariant[];
   completion: Completion;
   is_low_stock: boolean;
+  tryon_mode: TryOnMode;
+  /** Photo utilisée pour l'essayage ; `null` : image principale. */
+  tryon_image: number | null;
+  /** Type retenu (`null` : non essayable, ex. sans image). */
+  tryon_slot: TryOnSlot | null;
+  /** Type que donnerait le mode `auto`. */
+  tryon_suggested_slot: TryOnSlot | null;
 };
 
 /** Corps de `POST` / `PATCH /api/admin/products[/<id>]`. */
@@ -118,6 +133,8 @@ export type ProductWrite = Partial<{
   season: string;
   age_ranges: AgeRange[];
   audience: Audience;
+  tryon_mode: TryOnMode;
+  tryon_image: number | null;
 }>;
 
 export type VariantWrite = {
@@ -141,6 +158,9 @@ export type AdminCategory = {
   position: number;
   is_active: boolean;
   is_featured: boolean;
+  tryon_mode: TryOnMode;
+  /** Type de pièce des produits de la catégorie (héritage du parent compris). */
+  tryon_slot: TryOnSlot | null;
   product_count: number;
   children_count: number;
   created_at: string;

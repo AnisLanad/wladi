@@ -49,6 +49,10 @@ abstract class CartLine with _$CartLine {
     required int maxQuantity,
     @Default(false) bool isBackorder,
     int? backorderLeadTime,
+
+    /// Type de pièce pour l'essayage virtuel (`top`, `bottom`...), `null` si
+    /// l'article ne peut pas être essayé sur le mannequin (Module 15).
+    String? tryonSlot,
   }) = _CartLine;
 
   const CartLine._();
@@ -59,6 +63,9 @@ abstract class CartLine with _$CartLine {
   bool get isOrderable => status == CartLineStatus.available;
 
   bool get canIncrement => isOrderable && quantity < maxQuantity;
+
+  /// Essayable sur le mannequin (produit encore publié).
+  bool get canTryOn => tryonSlot != null && status != CartLineStatus.unavailable;
 
   static String lineKey(String productId, int? variantId) =>
       '$productId:${variantId ?? '-'}';

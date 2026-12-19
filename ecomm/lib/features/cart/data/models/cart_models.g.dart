@@ -14,6 +14,7 @@ _CartProductModel _$CartProductModelFromJson(Map<String, dynamic> json) =>
       category: json['category'] as Map<String, dynamic>?,
       thumbnail: json['thumbnail'] as String?,
       compareAtPrice: _moneyOrNull(json['compare_at_price']),
+      tryonSlot: json['tryon_slot'] as String?,
     );
 
 Map<String, dynamic> _$CartProductModelToJson(_CartProductModel instance) =>
@@ -24,6 +25,7 @@ Map<String, dynamic> _$CartProductModelToJson(_CartProductModel instance) =>
       'category': instance.category,
       'thumbnail': instance.thumbnail,
       'compare_at_price': instance.compareAtPrice,
+      'tryon_slot': instance.tryonSlot,
     };
 
 _CartLineModel _$CartLineModelFromJson(Map<String, dynamic> json) =>

@@ -106,6 +106,10 @@ describe("toProductInfoValues / toProductWrite", () => {
     variants: [],
     completion: { percent: 40, items: {} as never, missing: [] },
     is_low_stock: false,
+    tryon_mode: "auto",
+    tryon_image: null,
+    tryon_slot: null,
+    tryon_suggested_slot: null,
   };
 
   it("price à 0 devient une chaîne vide (pas encore de prix)", () => {
@@ -263,6 +267,8 @@ describe("categorySchema / bannerSchema", () => {
         position: "0",
         is_active: true,
         is_featured: false,
+        tryon_mode: "auto",
+        tryon_slot: null,
       }).success,
     ).toBe(false);
   });

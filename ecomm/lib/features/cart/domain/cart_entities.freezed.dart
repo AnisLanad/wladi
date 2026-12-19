@@ -16,7 +16,9 @@ mixin _$CartLine {
 
 /// Identifiant serveur ; `null` pour le panier local d'un invité.
  String? get id; String get productId; String get slug; String get name; String? get categoryName; String? get thumbnailUrl; double? get compareAtPrice; int? get variantId; String? get size; String? get color; int get quantity; bool get selected; double get unitPrice; double get lineTotal; bool get priceChanged; double? get previousPrice; CartLineStatus get status;/// `null` : pas de limite de stock (précommande).
- int? get availableStock; int get maxQuantity; bool get isBackorder; int? get backorderLeadTime;
+ int? get availableStock; int get maxQuantity; bool get isBackorder; int? get backorderLeadTime;/// Type de pièce pour l'essayage virtuel (`top`, `bottom`...), `null` si
+/// l'article ne peut pas être essayé sur le mannequin (Module 15).
+ String? get tryonSlot;
 /// Create a copy of CartLine
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,16 +29,16 @@ $CartLineCopyWith<CartLine> get copyWith => _$CartLineCopyWithImpl<CartLine>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.variantId, variantId) || other.variantId == variantId)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.priceChanged, priceChanged) || other.priceChanged == priceChanged)&&(identical(other.previousPrice, previousPrice) || other.previousPrice == previousPrice)&&(identical(other.status, status) || other.status == status)&&(identical(other.availableStock, availableStock) || other.availableStock == availableStock)&&(identical(other.maxQuantity, maxQuantity) || other.maxQuantity == maxQuantity)&&(identical(other.isBackorder, isBackorder) || other.isBackorder == isBackorder)&&(identical(other.backorderLeadTime, backorderLeadTime) || other.backorderLeadTime == backorderLeadTime));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.variantId, variantId) || other.variantId == variantId)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.priceChanged, priceChanged) || other.priceChanged == priceChanged)&&(identical(other.previousPrice, previousPrice) || other.previousPrice == previousPrice)&&(identical(other.status, status) || other.status == status)&&(identical(other.availableStock, availableStock) || other.availableStock == availableStock)&&(identical(other.maxQuantity, maxQuantity) || other.maxQuantity == maxQuantity)&&(identical(other.isBackorder, isBackorder) || other.isBackorder == isBackorder)&&(identical(other.backorderLeadTime, backorderLeadTime) || other.backorderLeadTime == backorderLeadTime)&&(identical(other.tryonSlot, tryonSlot) || other.tryonSlot == tryonSlot));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,productId,slug,name,categoryName,thumbnailUrl,compareAtPrice,variantId,size,color,quantity,selected,unitPrice,lineTotal,priceChanged,previousPrice,status,availableStock,maxQuantity,isBackorder,backorderLeadTime]);
+int get hashCode => Object.hashAll([runtimeType,id,productId,slug,name,categoryName,thumbnailUrl,compareAtPrice,variantId,size,color,quantity,selected,unitPrice,lineTotal,priceChanged,previousPrice,status,availableStock,maxQuantity,isBackorder,backorderLeadTime,tryonSlot]);
 
 @override
 String toString() {
-  return 'CartLine(id: $id, productId: $productId, slug: $slug, name: $name, categoryName: $categoryName, thumbnailUrl: $thumbnailUrl, compareAtPrice: $compareAtPrice, variantId: $variantId, size: $size, color: $color, quantity: $quantity, selected: $selected, unitPrice: $unitPrice, lineTotal: $lineTotal, priceChanged: $priceChanged, previousPrice: $previousPrice, status: $status, availableStock: $availableStock, maxQuantity: $maxQuantity, isBackorder: $isBackorder, backorderLeadTime: $backorderLeadTime)';
+  return 'CartLine(id: $id, productId: $productId, slug: $slug, name: $name, categoryName: $categoryName, thumbnailUrl: $thumbnailUrl, compareAtPrice: $compareAtPrice, variantId: $variantId, size: $size, color: $color, quantity: $quantity, selected: $selected, unitPrice: $unitPrice, lineTotal: $lineTotal, priceChanged: $priceChanged, previousPrice: $previousPrice, status: $status, availableStock: $availableStock, maxQuantity: $maxQuantity, isBackorder: $isBackorder, backorderLeadTime: $backorderLeadTime, tryonSlot: $tryonSlot)';
 }
 
 
@@ -47,7 +49,7 @@ abstract mixin class $CartLineCopyWith<$Res>  {
   factory $CartLineCopyWith(CartLine value, $Res Function(CartLine) _then) = _$CartLineCopyWithImpl;
 @useResult
 $Res call({
- String? id, String productId, String slug, String name, String? categoryName, String? thumbnailUrl, double? compareAtPrice, int? variantId, String? size, String? color, int quantity, bool selected, double unitPrice, double lineTotal, bool priceChanged, double? previousPrice, CartLineStatus status, int? availableStock, int maxQuantity, bool isBackorder, int? backorderLeadTime
+ String? id, String productId, String slug, String name, String? categoryName, String? thumbnailUrl, double? compareAtPrice, int? variantId, String? size, String? color, int quantity, bool selected, double unitPrice, double lineTotal, bool priceChanged, double? previousPrice, CartLineStatus status, int? availableStock, int maxQuantity, bool isBackorder, int? backorderLeadTime, String? tryonSlot
 });
 
 
@@ -64,7 +66,7 @@ class _$CartLineCopyWithImpl<$Res>
 
 /// Create a copy of CartLine
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? productId = null,Object? slug = null,Object? name = null,Object? categoryName = freezed,Object? thumbnailUrl = freezed,Object? compareAtPrice = freezed,Object? variantId = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? selected = null,Object? unitPrice = null,Object? lineTotal = null,Object? priceChanged = null,Object? previousPrice = freezed,Object? status = null,Object? availableStock = freezed,Object? maxQuantity = null,Object? isBackorder = null,Object? backorderLeadTime = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? productId = null,Object? slug = null,Object? name = null,Object? categoryName = freezed,Object? thumbnailUrl = freezed,Object? compareAtPrice = freezed,Object? variantId = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? selected = null,Object? unitPrice = null,Object? lineTotal = null,Object? priceChanged = null,Object? previousPrice = freezed,Object? status = null,Object? availableStock = freezed,Object? maxQuantity = null,Object? isBackorder = null,Object? backorderLeadTime = freezed,Object? tryonSlot = freezed,}) {
   return _then(_self.copyWith(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
@@ -87,7 +89,8 @@ as CartLineStatus,availableStock: freezed == availableStock ? _self.availableSto
 as int?,maxQuantity: null == maxQuantity ? _self.maxQuantity : maxQuantity // ignore: cast_nullable_to_non_nullable
 as int,isBackorder: null == isBackorder ? _self.isBackorder : isBackorder // ignore: cast_nullable_to_non_nullable
 as bool,backorderLeadTime: freezed == backorderLeadTime ? _self.backorderLeadTime : backorderLeadTime // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,tryonSlot: freezed == tryonSlot ? _self.tryonSlot : tryonSlot // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -172,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime,  String? tryonSlot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CartLine() when $default != null:
-return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime);case _:
+return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime,_that.tryonSlot);case _:
   return orElse();
 
 }
@@ -193,10 +196,10 @@ return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime,  String? tryonSlot)  $default,) {final _that = this;
 switch (_that) {
 case _CartLine():
-return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime);case _:
+return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime,_that.tryonSlot);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -213,10 +216,10 @@ return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryNam
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? id,  String productId,  String slug,  String name,  String? categoryName,  String? thumbnailUrl,  double? compareAtPrice,  int? variantId,  String? size,  String? color,  int quantity,  bool selected,  double unitPrice,  double lineTotal,  bool priceChanged,  double? previousPrice,  CartLineStatus status,  int? availableStock,  int maxQuantity,  bool isBackorder,  int? backorderLeadTime,  String? tryonSlot)?  $default,) {final _that = this;
 switch (_that) {
 case _CartLine() when $default != null:
-return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime);case _:
+return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryName,_that.thumbnailUrl,_that.compareAtPrice,_that.variantId,_that.size,_that.color,_that.quantity,_that.selected,_that.unitPrice,_that.lineTotal,_that.priceChanged,_that.previousPrice,_that.status,_that.availableStock,_that.maxQuantity,_that.isBackorder,_that.backorderLeadTime,_that.tryonSlot);case _:
   return null;
 
 }
@@ -228,7 +231,7 @@ return $default(_that.id,_that.productId,_that.slug,_that.name,_that.categoryNam
 
 
 class _CartLine extends CartLine {
-  const _CartLine({this.id, required this.productId, required this.slug, required this.name, this.categoryName, this.thumbnailUrl, this.compareAtPrice, this.variantId, this.size, this.color, required this.quantity, this.selected = true, required this.unitPrice, required this.lineTotal, this.priceChanged = false, this.previousPrice, this.status = CartLineStatus.available, this.availableStock, required this.maxQuantity, this.isBackorder = false, this.backorderLeadTime}): super._();
+  const _CartLine({this.id, required this.productId, required this.slug, required this.name, this.categoryName, this.thumbnailUrl, this.compareAtPrice, this.variantId, this.size, this.color, required this.quantity, this.selected = true, required this.unitPrice, required this.lineTotal, this.priceChanged = false, this.previousPrice, this.status = CartLineStatus.available, this.availableStock, required this.maxQuantity, this.isBackorder = false, this.backorderLeadTime, this.tryonSlot}): super._();
   
 
 /// Identifiant serveur ; `null` pour le panier local d'un invité.
@@ -254,6 +257,9 @@ class _CartLine extends CartLine {
 @override final  int maxQuantity;
 @override@JsonKey() final  bool isBackorder;
 @override final  int? backorderLeadTime;
+/// Type de pièce pour l'essayage virtuel (`top`, `bottom`...), `null` si
+/// l'article ne peut pas être essayé sur le mannequin (Module 15).
+@override final  String? tryonSlot;
 
 /// Create a copy of CartLine
 /// with the given fields replaced by the non-null parameter values.
@@ -265,16 +271,16 @@ _$CartLineCopyWith<_CartLine> get copyWith => __$CartLineCopyWithImpl<_CartLine>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.variantId, variantId) || other.variantId == variantId)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.priceChanged, priceChanged) || other.priceChanged == priceChanged)&&(identical(other.previousPrice, previousPrice) || other.previousPrice == previousPrice)&&(identical(other.status, status) || other.status == status)&&(identical(other.availableStock, availableStock) || other.availableStock == availableStock)&&(identical(other.maxQuantity, maxQuantity) || other.maxQuantity == maxQuantity)&&(identical(other.isBackorder, isBackorder) || other.isBackorder == isBackorder)&&(identical(other.backorderLeadTime, backorderLeadTime) || other.backorderLeadTime == backorderLeadTime));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartLine&&(identical(other.id, id) || other.id == id)&&(identical(other.productId, productId) || other.productId == productId)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&(identical(other.categoryName, categoryName) || other.categoryName == categoryName)&&(identical(other.thumbnailUrl, thumbnailUrl) || other.thumbnailUrl == thumbnailUrl)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.variantId, variantId) || other.variantId == variantId)&&(identical(other.size, size) || other.size == size)&&(identical(other.color, color) || other.color == color)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.selected, selected) || other.selected == selected)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.lineTotal, lineTotal) || other.lineTotal == lineTotal)&&(identical(other.priceChanged, priceChanged) || other.priceChanged == priceChanged)&&(identical(other.previousPrice, previousPrice) || other.previousPrice == previousPrice)&&(identical(other.status, status) || other.status == status)&&(identical(other.availableStock, availableStock) || other.availableStock == availableStock)&&(identical(other.maxQuantity, maxQuantity) || other.maxQuantity == maxQuantity)&&(identical(other.isBackorder, isBackorder) || other.isBackorder == isBackorder)&&(identical(other.backorderLeadTime, backorderLeadTime) || other.backorderLeadTime == backorderLeadTime)&&(identical(other.tryonSlot, tryonSlot) || other.tryonSlot == tryonSlot));
 }
 
 
 @override
-int get hashCode => Object.hashAll([runtimeType,id,productId,slug,name,categoryName,thumbnailUrl,compareAtPrice,variantId,size,color,quantity,selected,unitPrice,lineTotal,priceChanged,previousPrice,status,availableStock,maxQuantity,isBackorder,backorderLeadTime]);
+int get hashCode => Object.hashAll([runtimeType,id,productId,slug,name,categoryName,thumbnailUrl,compareAtPrice,variantId,size,color,quantity,selected,unitPrice,lineTotal,priceChanged,previousPrice,status,availableStock,maxQuantity,isBackorder,backorderLeadTime,tryonSlot]);
 
 @override
 String toString() {
-  return 'CartLine(id: $id, productId: $productId, slug: $slug, name: $name, categoryName: $categoryName, thumbnailUrl: $thumbnailUrl, compareAtPrice: $compareAtPrice, variantId: $variantId, size: $size, color: $color, quantity: $quantity, selected: $selected, unitPrice: $unitPrice, lineTotal: $lineTotal, priceChanged: $priceChanged, previousPrice: $previousPrice, status: $status, availableStock: $availableStock, maxQuantity: $maxQuantity, isBackorder: $isBackorder, backorderLeadTime: $backorderLeadTime)';
+  return 'CartLine(id: $id, productId: $productId, slug: $slug, name: $name, categoryName: $categoryName, thumbnailUrl: $thumbnailUrl, compareAtPrice: $compareAtPrice, variantId: $variantId, size: $size, color: $color, quantity: $quantity, selected: $selected, unitPrice: $unitPrice, lineTotal: $lineTotal, priceChanged: $priceChanged, previousPrice: $previousPrice, status: $status, availableStock: $availableStock, maxQuantity: $maxQuantity, isBackorder: $isBackorder, backorderLeadTime: $backorderLeadTime, tryonSlot: $tryonSlot)';
 }
 
 
@@ -285,7 +291,7 @@ abstract mixin class _$CartLineCopyWith<$Res> implements $CartLineCopyWith<$Res>
   factory _$CartLineCopyWith(_CartLine value, $Res Function(_CartLine) _then) = __$CartLineCopyWithImpl;
 @override @useResult
 $Res call({
- String? id, String productId, String slug, String name, String? categoryName, String? thumbnailUrl, double? compareAtPrice, int? variantId, String? size, String? color, int quantity, bool selected, double unitPrice, double lineTotal, bool priceChanged, double? previousPrice, CartLineStatus status, int? availableStock, int maxQuantity, bool isBackorder, int? backorderLeadTime
+ String? id, String productId, String slug, String name, String? categoryName, String? thumbnailUrl, double? compareAtPrice, int? variantId, String? size, String? color, int quantity, bool selected, double unitPrice, double lineTotal, bool priceChanged, double? previousPrice, CartLineStatus status, int? availableStock, int maxQuantity, bool isBackorder, int? backorderLeadTime, String? tryonSlot
 });
 
 
@@ -302,7 +308,7 @@ class __$CartLineCopyWithImpl<$Res>
 
 /// Create a copy of CartLine
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? productId = null,Object? slug = null,Object? name = null,Object? categoryName = freezed,Object? thumbnailUrl = freezed,Object? compareAtPrice = freezed,Object? variantId = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? selected = null,Object? unitPrice = null,Object? lineTotal = null,Object? priceChanged = null,Object? previousPrice = freezed,Object? status = null,Object? availableStock = freezed,Object? maxQuantity = null,Object? isBackorder = null,Object? backorderLeadTime = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? productId = null,Object? slug = null,Object? name = null,Object? categoryName = freezed,Object? thumbnailUrl = freezed,Object? compareAtPrice = freezed,Object? variantId = freezed,Object? size = freezed,Object? color = freezed,Object? quantity = null,Object? selected = null,Object? unitPrice = null,Object? lineTotal = null,Object? priceChanged = null,Object? previousPrice = freezed,Object? status = null,Object? availableStock = freezed,Object? maxQuantity = null,Object? isBackorder = null,Object? backorderLeadTime = freezed,Object? tryonSlot = freezed,}) {
   return _then(_CartLine(
 id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String?,productId: null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
@@ -325,7 +331,8 @@ as CartLineStatus,availableStock: freezed == availableStock ? _self.availableSto
 as int?,maxQuantity: null == maxQuantity ? _self.maxQuantity : maxQuantity // ignore: cast_nullable_to_non_nullable
 as int,isBackorder: null == isBackorder ? _self.isBackorder : isBackorder // ignore: cast_nullable_to_non_nullable
 as bool,backorderLeadTime: freezed == backorderLeadTime ? _self.backorderLeadTime : backorderLeadTime // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,tryonSlot: freezed == tryonSlot ? _self.tryonSlot : tryonSlot // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

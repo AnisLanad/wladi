@@ -13,6 +13,8 @@ function category(overrides: Partial<AdminCategory>): AdminCategory {
     position: 0,
     is_active: true,
     is_featured: false,
+    tryon_mode: "auto",
+    tryon_slot: null,
     product_count: 0,
     children_count: 0,
     created_at: "2026-01-01T00:00:00Z",

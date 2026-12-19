@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   AGE_RANGES,
   AUDIENCES,
+  TRYON_MODES,
   type AdminProduct,
   type ProductVariant,
   type ProductWrite,
@@ -179,6 +180,7 @@ export const categorySchema = z.object({
   position,
   is_active: z.boolean(),
   is_featured: z.boolean(),
+  tryon_mode: z.enum(TRYON_MODES),
 });
 export type CategoryValues = z.infer<typeof categorySchema>;
 

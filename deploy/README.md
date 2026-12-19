@@ -27,6 +27,7 @@ Internet ──443/TLS──▶ nginx (hôte, /etc/nginx/sites-enabled/zz-lajouz
    │  backend    gunicorn 2 workers × 8 threads, utilisateur non-root, image lajouzi-backend:prod │
    │  backend-b  instance identique : redémarrage en cascade = aucune coupure lors des déploiements │
    │  scheduler  même image, un seul processus Django (`run_scheduler`) qui boucle toutes les 60 s │
+   │  tryon-worker même image, génère les rendus d'essayage IA (OpenRouter) en file d'attente     │
    │  db         Postgres 17 (données : /srv/lajouzi/data/postgres)                                │
    │  redis      cache partagé (throttling DRF, jetons FCM, tarifs Yalidine)                      │
    └───────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -37,7 +38,7 @@ Arborescence sur l'hôte :
 ```
 /srv/lajouzi/
   backend/            code Django (rsync depuis le repo, sans .venv / media / tests)
-  docker-compose.yml  la pile (db, redis, backend, scheduler)
+  docker-compose.yml  la pile (db, redis, backend, scheduler, tryon-worker)
   .env                secrets et réglages (généré à l'installation, jamais versionné, chmod 600)
   .admin-credentials  email / mot de passe du super-admin créé à l'installation
   nginx/              site.conf.template → site.conf (rendu), proxy.conf

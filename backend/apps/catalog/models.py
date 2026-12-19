@@ -36,6 +36,32 @@ class Audience(models.TextChoices):
     GIRL = "girl", "Fille"
 
 
+class TryOnSlot(models.TextChoices):
+    """Type de vetement pour l'essayage virtuel (Module 15) : un article par type."""
+
+    TOP = "top", "Haut"
+    BOTTOM = "bottom", "Bas"
+    FULL_BODY = "full_body", "Robe / une piece"
+    OUTERWEAR = "outerwear", "Veste / manteau"
+    SHOES = "shoes", "Chaussures"
+
+
+class TryOnMode(models.TextChoices):
+    """Reglage de l'essayage d'une categorie ou d'un produit.
+
+    `auto` : type deduit (cf. `apps.catalog.tryon`) ; `none` : non essayable ;
+    sinon le type est force.
+    """
+
+    AUTO = "auto", "Automatique"
+    NONE = "none", "Desactive"
+    TOP = TryOnSlot.TOP.value, TryOnSlot.TOP.label
+    BOTTOM = TryOnSlot.BOTTOM.value, TryOnSlot.BOTTOM.label
+    FULL_BODY = TryOnSlot.FULL_BODY.value, TryOnSlot.FULL_BODY.label
+    OUTERWEAR = TryOnSlot.OUTERWEAR.value, TryOnSlot.OUTERWEAR.label
+    SHOES = TryOnSlot.SHOES.value, TryOnSlot.SHOES.label
+
+
 class Brand(TimeStampedModel):
     name = models.CharField("nom", max_length=120, unique=True)
     slug = models.SlugField(max_length=140, unique=True)
@@ -78,6 +104,10 @@ class Category(TimeStampedModel):
     is_active = models.BooleanField("active", default=True)
     # Affichee dans la grille « Categories » de l'accueil (10 icones rondes).
     is_featured = models.BooleanField("mise en avant", default=False)
+    # Essayage virtuel (Module 15) : `auto` = deduit du nom / slug, puis de la categorie parente.
+    tryon_mode = models.CharField(
+        "essayage virtuel", max_length=10, choices=TryOnMode.choices, default=TryOnMode.AUTO
+    )
 
     class Meta:
         verbose_name = "categorie"
@@ -151,6 +181,15 @@ class Product(UUIDModel, TimeStampedModel):
     )
     audience = models.CharField(
         "public", max_length=8, choices=Audience.choices, default=Audience.UNISEX
+    )
+    # Essayage virtuel (Module 15) : `auto` = type de la categorie ; photo de reference
+    # (nulle = photo principale), de preference un packshot du vetement seul.
+    tryon_mode = models.CharField(
+        "essayage virtuel", max_length=10, choices=TryOnMode.choices, default=TryOnMode.AUTO
+    )
+    tryon_image = models.ForeignKey(
+        "ProductImage", on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name="photo d'essayage",
     )
 
     objects = ProductQuerySet.as_manager()

@@ -11,6 +11,24 @@ def _clear_cache():
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def _no_real_openrouter(monkeypatch, settings):
+    """Essayage virtuel (Module 15) : aucun test n'appelle OpenRouter (cle reelle dans .env).
+
+    Cle factice + transport par defaut qui echoue : un test qui oublie d'injecter un faux
+    transport (`OpenRouterClient(transport=...)`) echoue au lieu de depenser du credit.
+    """
+    from apps.tryon import openrouter
+
+    settings.OPENROUTER_API_KEY = "test-openrouter-key"
+    settings.OPENROUTER_API_URL = "https://openrouter.invalid/api/v1/"
+
+    def _blocked(*args, **kwargs):
+        raise AssertionError("Appel reseau OpenRouter interdit pendant les tests")
+
+    monkeypatch.setattr(openrouter, "_urllib_transport", _blocked)
+
+
 @pytest.fixture
 def api_client():
     return APIClient()

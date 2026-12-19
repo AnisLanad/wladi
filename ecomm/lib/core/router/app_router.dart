@@ -65,6 +65,10 @@ import '../../features/profile/presentation/screens/edit_profile_screen.dart';
 import '../../features/profile/presentation/screens/help_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/profile/presentation/screens/settings_screen.dart';
+import '../../features/cart/domain/cart_entities.dart';
+import '../../features/tryon/domain/tryon_entities.dart';
+import '../../features/tryon/presentation/providers/tryon_providers.dart';
+import '../../features/tryon/presentation/screens/tryon_screen.dart';
 import '../../shared/widgets/app_snackbar.dart';
 import '../presentation/splash_screen.dart';
 import 'app_routes.dart';
@@ -408,6 +412,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        name: AppRoutes.tryOn,
+        path: AppRoutes.path(AppRoutes.tryOn),
+        builder: (context, state) => const _TryOnRoute(),
+      ),
+      GoRoute(
         name: AppRoutes.favorites,
         path: AppRoutes.path(AppRoutes.favorites),
         builder: (context, state) => const FavoritesScreen(),
@@ -620,8 +629,47 @@ class _CartTab extends StatelessWidget {
       ),
       onCheckout: (subtotal) => _startCheckout(context, ref, subtotal),
       productCardBuilder: (product) => CatalogProductCard(product: product),
+      onTryOn: ref.watch(tryOnEnabledProvider).valueOrNull ?? false
+          ? () => context.pushNamed(AppRoutes.tryOn)
+          : null,
     ),
   );
+}
+
+/// Essayage virtuel : articles essayables du panier (un par produit), ceux
+/// cochés servant de sélection de départ.
+class _TryOnRoute extends ConsumerWidget {
+  const _TryOnRoute();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cart = ref.watch(cartProvider);
+    final lines = cart.valueOrNull?.items;
+    final candidates = <String, TryOnCandidate>{};
+    final preselected = <String>{};
+    for (final line in lines ?? const <CartLine>[]) {
+      final slot = TryOnSlot.fromCode(line.tryonSlot);
+      if (!line.canTryOn || slot == null) continue;
+      candidates.putIfAbsent(
+        line.productId,
+        () => TryOnCandidate(
+          productId: line.productId,
+          name: line.name,
+          slot: slot,
+          imageUrl: line.thumbnailUrl,
+        ),
+      );
+      if (line.selected) preselected.add(line.productId);
+    }
+    return TryOnScreen(
+      // Panier en erreur : liste vide (l'écran propose le retour au panier).
+      candidates: lines == null && !cart.hasError
+          ? null
+          : candidates.values.toList(),
+      preselected: preselected,
+      onBackToCart: () => context.goNamed(AppRoutes.cart),
+    );
+  }
 }
 
 /// « Commander » : étape livraison si le client a déjà une adresse, sinon

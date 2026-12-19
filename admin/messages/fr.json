@@ -60,7 +60,9 @@
     "couponCode": "3 à 40 caractères : lettres, chiffres, - ou _.",
     "percent": "Pourcentage entre 0 et 100.",
     "endAfterStart": "La fin doit être postérieure au début.",
-    "productsRequired": "Choisissez au moins un produit."
+    "productsRequired": "Choisissez au moins un produit.",
+    "tryonLimit": "Nombre entier entre 1 et 100.",
+    "tryonBudget": "Montant entre 0,01 et 1000 $ (2 décimales max.)."
   },
   "nav": {
     "main": "Navigation principale",
@@ -358,7 +360,8 @@
       "delivery": "Livraison",
       "payment": "Paiement",
       "workflow": "Workflow",
-      "integrations": "Intégrations"
+      "integrations": "Intégrations",
+      "tryon": "Essayage IA"
     },
     "general": {
       "loadError": "Impossible de charger les paramètres.",
@@ -562,6 +565,66 @@
       "summaryKeep": "Les produits en rupture restent publiés.",
       "lastUpdateBy": "Dernière mise à jour : {date} par {user}",
       "lastUpdate": "Dernière mise à jour : {date}"
+    },
+    "tryon": {
+      "loadError": "Impossible de charger les paramètres de l'essayage IA.",
+      "statsError": "Impossible de charger l'activité de l'essayage IA.",
+      "saved": "Paramètres de l'essayage IA enregistrés.",
+      "title": "Essayage virtuel IA",
+      "description": "Depuis leur panier, les clients posent leurs articles sur un mannequin vitrine. Chaque nouveau rendu est facturé par OpenRouter ; une tenue déjà générée est resservie gratuitement.",
+      "enabled": "Activer l'essayage virtuel",
+      "enabledDescription": "Désactivé, le bouton disparaît du panier et aucune nouvelle demande n'est acceptée.",
+      "notConfigured": "Clé OpenRouter absente : ajoutez OPENROUTER_API_KEY dans le fichier .env du serveur puis redémarrez l'API et le worker.",
+      "workerDown": "Le worker d'essayage ne répond pas : les demandes restent en attente. Vérifiez le service « tryon-worker » sur le serveur.",
+      "fields": {
+        "daily_user_limit": "Essais par client et par jour",
+        "daily_budget_usd": "Plafond de dépense par jour (USD)"
+      },
+      "hints": {
+        "daily_user_limit": "Les tenues déjà générées et les échecs ne sont pas décomptés.",
+        "daily_budget_usd": "Au-delà, les nouveaux rendus sont refusés jusqu'au lendemain.",
+        "capacity": "≈ {count, plural, one {# nouveau rendu} other {# nouveaux rendus}} par jour au coût actuel."
+      },
+      "service": "État du service",
+      "status": "Fonction",
+      "statusOn": "Disponible",
+      "statusOff": "Indisponible",
+      "apiKey": "Clé OpenRouter",
+      "apiKeyOk": "Configurée",
+      "apiKeyMissing": "Absente",
+      "worker": "Worker",
+      "workerOk": "Actif",
+      "workerKo": "Ne répond pas",
+      "workerSeen": "Dernier signal : {date}",
+      "model": "Modèle",
+      "fallbackModel": "Modèle de secours",
+      "unitCost": "Coût estimé par rendu",
+      "usd": "{amount} $",
+      "kpi": {
+        "generations": "Rendus aujourd'hui",
+        "cacheRate": "Servis depuis le cache",
+        "spentToday": "Dépense du jour",
+        "ofBudget": "sur {budget}",
+        "credits": "Crédit OpenRouter"
+      },
+      "periods": "Activité",
+      "metric": "Indicateur",
+      "today": "Aujourd'hui",
+      "last30Days": "30 jours",
+      "rows": {
+        "requests": "Demandes",
+        "generations": "Nouveaux rendus",
+        "cacheHits": "Depuis le cache",
+        "failures": "Échecs",
+        "users": "Clients",
+        "cost": "Coût",
+        "latency": "Durée moyenne"
+      },
+      "seconds": "{value} s",
+      "inProgress": "{count, plural, one {# rendu en cours} other {# rendus en cours}}.",
+      "recent": "Derniers rendus",
+      "recentEmpty": "Aucun rendu pour l'instant.",
+      "renderMeta": "Mannequin {mannequin} · {cost} · vu {hits} fois"
     }
   },
   "profile": {
@@ -953,7 +1016,8 @@
       "children": "Sous-catégories",
       "empty": "Aucune catégorie.",
       "searchPlaceholder": "Rechercher une catégorie",
-      "depthHint": "Deux niveaux maximum : une sous-catégorie ne peut pas avoir d'enfant."
+      "depthHint": "Deux niveaux maximum : une sous-catégorie ne peut pas avoir d'enfant.",
+      "tryon": "Essayage"
     },
     "brands": {
       "add": "Nouvelle marque",
@@ -999,6 +1063,41 @@
       "outOfStock": "{count, plural, one {# produit en rupture} other {# produits en rupture}} : {names}",
       "lowStock": "{count, plural, one {# produit sous le seuil critique} other {# produits sous le seuil critique}} ({threshold} unités) : {names}",
       "more": "et {count} autre(s)"
+    },
+    "tryon": {
+      "title": "Essayage virtuel",
+      "description": "Les clients peuvent poser cet article sur un mannequin depuis leur panier (rendu par IA).",
+      "status": "Essayable : {slot}",
+      "statusNone": "Non essayable",
+      "mode": "Type de pièce",
+      "suggested": "Détection automatique : {slot}.",
+      "suggestedNone": "Aucun type détecté automatiquement (nom ou catégorie).",
+      "categoryHint": "S'applique aux produits de la catégorie (et de ses sous-catégories) en mode automatique.",
+      "categoryAutoHint": "Détection automatique : {slot}.",
+      "categoryAutoNone": "Aucun type détecté : les produits ne sont essayables que si leur nom l'indique.",
+      "image": "Photo envoyée à l'IA",
+      "imageHint": "Choisissez une photo de l'article seul, à plat ou sur cintre, sur fond uni. Par défaut : l'image principale.",
+      "useImage": "Utiliser l'image {position} pour l'essayage",
+      "noImage": "Ajoutez une image pour rendre l'article essayable.",
+      "saved": "Essayage virtuel mis à jour.",
+      "saveError": "La mise à jour de l'essayage virtuel a échoué.",
+      "modes": {
+        "auto": "Automatique",
+        "autoWith": "Automatique ({slot})",
+        "none": "Jamais essayable",
+        "top": "Haut",
+        "bottom": "Bas",
+        "full_body": "Tenue complète (robe, pyjama…)",
+        "outerwear": "Veste / manteau",
+        "shoes": "Chaussures"
+      },
+      "slots": {
+        "top": "Haut",
+        "bottom": "Bas",
+        "full_body": "Tenue complète",
+        "outerwear": "Veste / manteau",
+        "shoes": "Chaussures"
+      }
     }
   },
   "orders": {

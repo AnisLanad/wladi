@@ -58,6 +58,10 @@ function product(overrides: Partial<AdminProduct> = {}): AdminProduct {
       missing: ["main_image"],
     },
     is_low_stock: false,
+    tryon_mode: "auto",
+    tryon_image: null,
+    tryon_slot: null,
+    tryon_suggested_slot: null,
     ...overrides,
   };
 }

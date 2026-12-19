@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.catalog import tryon
 from apps.catalog.serializers import file_url
 
 from .services import MERGE_LIMIT
@@ -99,6 +100,8 @@ def serialize_line(line, request):
             "compare_at_price": (
                 money(product.compare_at_price) if product.compare_at_price else None
             ),
+            # Essayage virtuel (Module 15) : type de vetement, ou null si non essayable.
+            "tryon_slot": tryon.effective_slot(product),
         },
         "variant_id": variant.pk if variant is not None else None,
         "options": options,

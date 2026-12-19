@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CartProductModel {
 
- String get id; String get slug; String get name; Map<String, dynamic>? get category; String? get thumbnail;@JsonKey(fromJson: _moneyOrNull) double? get compareAtPrice;
+ String get id; String get slug; String get name; Map<String, dynamic>? get category; String? get thumbnail;@JsonKey(fromJson: _moneyOrNull) double? get compareAtPrice; String? get tryonSlot;
 /// Create a copy of CartProductModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $CartProductModelCopyWith<CartProductModel> get copyWith => _$CartProductModelCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartProductModel&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.thumbnail, thumbnail) || other.thumbnail == thumbnail)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CartProductModel&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.thumbnail, thumbnail) || other.thumbnail == thumbnail)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.tryonSlot, tryonSlot) || other.tryonSlot == tryonSlot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(category),thumbnail,compareAtPrice);
+int get hashCode => Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(category),thumbnail,compareAtPrice,tryonSlot);
 
 @override
 String toString() {
-  return 'CartProductModel(id: $id, slug: $slug, name: $name, category: $category, thumbnail: $thumbnail, compareAtPrice: $compareAtPrice)';
+  return 'CartProductModel(id: $id, slug: $slug, name: $name, category: $category, thumbnail: $thumbnail, compareAtPrice: $compareAtPrice, tryonSlot: $tryonSlot)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $CartProductModelCopyWith<$Res>  {
   factory $CartProductModelCopyWith(CartProductModel value, $Res Function(CartProductModel) _then) = _$CartProductModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String slug, String name, Map<String, dynamic>? category, String? thumbnail,@JsonKey(fromJson: _moneyOrNull) double? compareAtPrice
+ String id, String slug, String name, Map<String, dynamic>? category, String? thumbnail,@JsonKey(fromJson: _moneyOrNull) double? compareAtPrice, String? tryonSlot
 });
 
 
@@ -65,7 +65,7 @@ class _$CartProductModelCopyWithImpl<$Res>
 
 /// Create a copy of CartProductModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? category = freezed,Object? thumbnail = freezed,Object? compareAtPrice = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? category = freezed,Object? thumbnail = freezed,Object? compareAtPrice = freezed,Object? tryonSlot = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -73,7 +73,8 @@ as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,thumbnail: freezed == thumbnail ? _self.thumbnail : thumbnail // ignore: cast_nullable_to_non_nullable
 as String?,compareAtPrice: freezed == compareAtPrice ? _self.compareAtPrice : compareAtPrice // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,tryonSlot: freezed == tryonSlot ? _self.tryonSlot : tryonSlot // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice,  String? tryonSlot)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CartProductModel() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice);case _:
+return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice,_that.tryonSlot);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice,  String? tryonSlot)  $default,) {final _that = this;
 switch (_that) {
 case _CartProductModel():
-return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice);case _:
+return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice,_that.tryonSlot);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String slug,  String name,  Map<String, dynamic>? category,  String? thumbnail, @JsonKey(fromJson: _moneyOrNull)  double? compareAtPrice,  String? tryonSlot)?  $default,) {final _that = this;
 switch (_that) {
 case _CartProductModel() when $default != null:
-return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice);case _:
+return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_that.compareAtPrice,_that.tryonSlot);case _:
   return null;
 
 }
@@ -214,7 +215,7 @@ return $default(_that.id,_that.slug,_that.name,_that.category,_that.thumbnail,_t
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class _CartProductModel implements CartProductModel {
-  const _CartProductModel({required this.id, required this.slug, required this.name, final  Map<String, dynamic>? category, this.thumbnail, @JsonKey(fromJson: _moneyOrNull) this.compareAtPrice}): _category = category;
+  const _CartProductModel({required this.id, required this.slug, required this.name, final  Map<String, dynamic>? category, this.thumbnail, @JsonKey(fromJson: _moneyOrNull) this.compareAtPrice, this.tryonSlot}): _category = category;
   factory _CartProductModel.fromJson(Map<String, dynamic> json) => _$CartProductModelFromJson(json);
 
 @override final  String id;
@@ -231,6 +232,7 @@ class _CartProductModel implements CartProductModel {
 
 @override final  String? thumbnail;
 @override@JsonKey(fromJson: _moneyOrNull) final  double? compareAtPrice;
+@override final  String? tryonSlot;
 
 /// Create a copy of CartProductModel
 /// with the given fields replaced by the non-null parameter values.
@@ -245,16 +247,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartProductModel&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._category, _category)&&(identical(other.thumbnail, thumbnail) || other.thumbnail == thumbnail)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CartProductModel&&(identical(other.id, id) || other.id == id)&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other._category, _category)&&(identical(other.thumbnail, thumbnail) || other.thumbnail == thumbnail)&&(identical(other.compareAtPrice, compareAtPrice) || other.compareAtPrice == compareAtPrice)&&(identical(other.tryonSlot, tryonSlot) || other.tryonSlot == tryonSlot));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(_category),thumbnail,compareAtPrice);
+int get hashCode => Object.hash(runtimeType,id,slug,name,const DeepCollectionEquality().hash(_category),thumbnail,compareAtPrice,tryonSlot);
 
 @override
 String toString() {
-  return 'CartProductModel(id: $id, slug: $slug, name: $name, category: $category, thumbnail: $thumbnail, compareAtPrice: $compareAtPrice)';
+  return 'CartProductModel(id: $id, slug: $slug, name: $name, category: $category, thumbnail: $thumbnail, compareAtPrice: $compareAtPrice, tryonSlot: $tryonSlot)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$CartProductModelCopyWith<$Res> implements $CartProductMod
   factory _$CartProductModelCopyWith(_CartProductModel value, $Res Function(_CartProductModel) _then) = __$CartProductModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String slug, String name, Map<String, dynamic>? category, String? thumbnail,@JsonKey(fromJson: _moneyOrNull) double? compareAtPrice
+ String id, String slug, String name, Map<String, dynamic>? category, String? thumbnail,@JsonKey(fromJson: _moneyOrNull) double? compareAtPrice, String? tryonSlot
 });
 
 
@@ -282,7 +284,7 @@ class __$CartProductModelCopyWithImpl<$Res>
 
 /// Create a copy of CartProductModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? category = freezed,Object? thumbnail = freezed,Object? compareAtPrice = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? slug = null,Object? name = null,Object? category = freezed,Object? thumbnail = freezed,Object? compareAtPrice = freezed,Object? tryonSlot = freezed,}) {
   return _then(_CartProductModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
@@ -290,7 +292,8 @@ as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non
 as String,category: freezed == category ? _self._category : category // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,thumbnail: freezed == thumbnail ? _self.thumbnail : thumbnail // ignore: cast_nullable_to_non_nullable
 as String?,compareAtPrice: freezed == compareAtPrice ? _self.compareAtPrice : compareAtPrice // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,tryonSlot: freezed == tryonSlot ? _self.tryonSlot : tryonSlot // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

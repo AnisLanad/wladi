@@ -73,6 +73,8 @@ Failure _fromResponse(Response<dynamic> response) {
       message == null
           ? const TooManyRequestsFailure()
           : TooManyRequestsFailure(message, code),
+    // 503 métier (fonction désactivée, plafond atteint...) : message de l'API.
+    503 when code != null && message != null => ServerFailure(message, code),
     >= 500 => const ServerFailure(),
     _ => message == null ? const UnknownFailure() : UnknownFailure(message),
   };

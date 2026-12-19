@@ -36,6 +36,7 @@
 | 12 | Promotions & Codes promo | 5, 7 | ✅ |
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ✅ |
 | 14 | Onboarding Wladi & profils enfants (inscription par étapes, enfants, centres d'intérêt) | 1, 3, 9, 10 | ✅ |
+| 15 | Essayage virtuel IA (tenue du panier sur un mannequin, OpenRouter) | 3, 5, 9, 14 | ✅ |
 
 ---
 
@@ -713,6 +714,35 @@ Demande du client : l'app devient **Wladi** (parents qui équipent leurs enfants
 
 ### Notes / contraintes du cdc
 - Les textes du Figma sont en anglais : à traduire en FR (comme le reste de l'app) ; l'arabe (Tajawal, variantes `language=arabic` du composant `Button`) n'est pas encore proposé sur mobile.
+
+## Module 15 — Essayage virtuel IA (tenue du panier sur un mannequin)
+**Statut :** ✅ Terminé (2026-12-19 ; tests `test-writer` : back 1480 ✔ dont 175 `test_tryon.py` / `test_tryon_catalog.py`, mobile 1364 ✔ dont 81 essayage, admin vitest 1087 ✔ dont 65 essayage) — demande client hors cdc, **aucun écran Figma** (écrans « hors maquette » construits avec le design system, à faire valider)
+
+### Back-end
+- [x] Catalogue : type de vêtement essayable `TryOnSlot` (`top | bottom | full_body | outerwear | shoes`) ; `Category.tryon_mode` et `Product.tryon_mode` (`auto` | `none` | type forcé) ; en `auto`, type déduit à la lecture (`apps/catalog/tryon.py`, sans migration de données) : 1er mot significatif du nom du produit, sinon mots-clés du slug / nom de la catégorie (hérités du parent) ; `Product.tryon_image` (photo de référence, défaut = photo principale ; sans photo = non essayable) ; type effectif exposé dans le détail produit, les lignes du panier et l'admin (+ type suggéré)
+- [x] App `apps/tryon` : `TryOnSettings` (singleton : `enabled`, `daily_user_limit`, `daily_budget_usd`), `TryOnResult` (cache partagé entre clients, clé = SHA-256 photos + types + mannequin + modèle + version du prompt ; statut `pending | processing | succeeded | failed`, coût réel, latence, modèle utilisé), `TryOnRequest` (journal par client : quota, hit de cache)
+- [x] Client OpenRouter (`POST /api/v1/images`, `input_references`, urllib + transport injectable comme Yalidine) : erreurs réessayables (réseau, 408 / 429 / 5xx / 524 / 529) vs définitives (400 refus, 401 clé, 402 crédit), coût lu dans `usage.cost`
+- [x] Pipeline : photos de référence redimensionnées (≤ 1024 px, JPEG) + mannequin de la tranche d'âge (5 mannequins vitrine sans visage générés une fois, `apps/tryon/static/tryon/mannequins/`) → **FLUX 3.1 Image** (qualité `low`, 1K, 3:4) puis repli **Muse Image 2** (autre fournisseur) ; résultat ré-encodé en WebP dans le stockage par défaut ; prompt versionné
+- [x] `GET /api/tryon/config` (public : activé, mannequins, max 4 articles, quota restant et mannequin par défaut d'après les enfants du parent connecté), `POST /api/tryon` (connecté : 200 si déjà en cache, 202 sinon ; 1 à 4 produits publiés essayables, un seul article par type, robe ⟂ haut / bas), `GET /api/tryon/<id>` (demandeurs uniquement)
+- [x] Garde-fous de coût : quota quotidien par client (réglable dans l'admin, hits de cache et échecs non décomptés), plafond de dépense quotidien (journée de la boutique), interrupteur global, throttle DRF `tryon`, ligne `pending` à clé unique avant l'appel (double tap / course = un seul paiement), alertes admin (crédit épuisé, clé invalide, plafond atteint)
+- [x] Worker `manage.py run_tryon_worker` (file en base `SELECT … FOR UPDATE SKIP LOCKED`, N générations en parallèle, reprise des jobs bloqués, arrêt propre, attente progressive 1 → 30 s et une seule trace complète si la base est injoignable) + service `tryon-worker` dans `docker-compose.yml` (dev) et `deploy/docker-compose.yml` (prod)
+- [x] Admin API : `GET/PATCH /api/admin/tryon/settings` (journal d'audit), `GET /api/admin/tryon/stats` (générations / hits / échecs / coût du jour et 30 j, crédit OpenRouter restant, derniers rendus) ; champs essayage dans les serializers admin produit / catégorie
+
+### Front-end (mobile)
+- [x] Feature `tryon` (`data/` mapping JSON manuel + repository comme `kids`, `domain/` entités freezed + règles de composition `TryOnSelection`, `presentation/` écran + `TryOnController` Riverpod) ; route nommée plein écran `/try-on` (session requise)
+- [x] Panier : bouton « Essayer sur un mannequin » dès qu'un article essayable est présent et que la fonction est activée (invité → connexion) ; articles candidats composés par le routeur depuis le panier (pas d'import de la présentation du panier)
+- [x] Écran Essayage : aperçu 3:4 (mannequin nu, puis rendu zoomable), choix de la taille du mannequin (0–2 … 14–18 ans), sélection des articles (remplacement automatique d'un article du même type, robe ⟂ haut / bas, 4 max), bouton « Voir le rendu », attente animée + sondage `GET /api/tryon/<id>` avec délai maximal, quota restant, erreurs (quota, service coupé, refus)
+
+### Admin (Next.js)
+- [x] Paramètres › **Essayage IA** : activer / désactiver, quota quotidien par client, plafond de dépense quotidien ; statistiques (générations, taux de cache, coût du jour / 30 j, crédit OpenRouter restant) et derniers rendus
+- [x] Fiche produit : bloc « Essayage virtuel » (Auto / Désactivé / type forcé, photo de référence) ; dialogue catégorie : type de vêtement essayable ; traductions FR / EN / AR
+
+### Notes / contraintes du cdc
+- Choix validés par le client (2026-12-19) : mannequin vitrine **sans visage** (pas d'enfant photoréaliste) ; produits essayables **automatiquement par catégorie** avec réglage admin ; accès **depuis le panier** ; quota quotidien par client **réglable dans l'admin** et interrupteur global admin. Accès réservé aux comptes connectés et plafond de dépense quotidien (défaut 1 $) ajoutés comme garde-fous — `À CONFIRMER`.
+- Choix du modèle (banc d'essai du 2026-12-19, 34 appels réels, ≈ 1,13 $ dépensés, photos du catalogue de démo dont des photos d'ambiance avec des enfants) : **FLUX 3.1 Image `low` 1K ≈ 0,011 $ / rendu, 6–9 s**, le plus fidèle (imprimés, poches, côtes, étiquette, 4 vêtements dont chaussures) ; Muse Image 2 (0,010 $, Meta) en repli ; écartés : Nano Banana 3 / 2.1 / 2 Lite (0,035–0,05 $, imprimé agrandi, mannequin rétréci, 3 appels bloqués 240 s), Seedream 5.0 Flash (imprimés mélangés), FLUX 3 Klein (couleur décalée, artefact), GPT Image 2.6 Flare (**refus du filtre de sécurité** sur une photo d'enfants, 0,035–0,047 $). Le qualité `high` de FLUX 3.1 (0,0225 $) n'apporte rien de visible.
+- Un appel abandonné après délai dépassé est **quand même facturé** par OpenRouter (constaté sur les 3 appels Nano Banana bloqués, ≈ 0,14 $) : le worker compte alors le coût estimé dans le plafond du jour.
+- La couleur de la variante choisie n'est pas appliquée (les photos ne sont pas liées aux variantes) : le rendu suit la photo de référence ; un avertissement « aperçu généré par IA » est affiché.
+- Données envoyées à OpenRouter : uniquement les photos produits et le mannequin (aucune donnée personnelle).
 
 
 ## Publication Google Play (hors modules, 2026-11-11)

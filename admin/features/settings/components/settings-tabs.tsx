@@ -12,6 +12,7 @@ export const SETTINGS_TABS = [
   "payment",
   "workflow",
   "integrations",
+  "tryon",
 ] as const;
 
 /** Onglets des paramètres (maquettes Settings 16–20). */

@@ -26,6 +26,7 @@ abstract class CartProductModel with _$CartProductModel {
     Map<String, dynamic>? category,
     String? thumbnail,
     @JsonKey(fromJson: _moneyOrNull) double? compareAtPrice,
+    String? tryonSlot,
   }) = _CartProductModel;
 
   factory CartProductModel.fromJson(Map<String, dynamic> json) =>
@@ -82,6 +83,7 @@ abstract class CartLineModel with _$CartLineModel {
     maxQuantity: maxQuantity,
     isBackorder: isBackorder,
     backorderLeadTime: backorderLeadTime,
+    tryonSlot: product.tryonSlot,
   );
 }
 

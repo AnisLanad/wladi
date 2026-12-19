@@ -58,6 +58,10 @@ function product(overrides: Partial<AdminProduct> = {}): AdminProduct {
       missing: [],
     },
     is_low_stock: false,
+    tryon_mode: "auto",
+    tryon_image: null,
+    tryon_slot: null,
+    tryon_suggested_slot: null,
     ...overrides,
   };
 }
@@ -82,6 +86,8 @@ function mockBrandsAndColors() {
             position: 0,
             is_active: true,
             is_featured: false,
+            tryon_mode: "auto",
+            tryon_slot: null,
             product_count: 0,
             children_count: 0,
             created_at: "",

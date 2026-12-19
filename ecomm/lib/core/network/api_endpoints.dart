@@ -113,6 +113,13 @@ abstract final class ApiEndpoints {
 
   static String child(String id) => '/api/children/${Uri.encodeComponent(id)}';
 
+  // Essayage virtuel IA (Module 15) — `config` publique, le reste avec session.
+  static const tryonConfig = '/api/tryon/config';
+  static const tryon = '/api/tryon';
+
+  static String tryonResult(String id) =>
+      '/api/tryon/${Uri.encodeComponent(id)}';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

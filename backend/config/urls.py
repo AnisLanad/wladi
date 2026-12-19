@@ -16,6 +16,7 @@ admin_api_patterns = [
     path("", include("apps.reviews.admin_urls")),
     path("", include("apps.promotions.admin_urls")),
     path("", include("apps.dashboard.admin_urls")),
+    path("", include("apps.tryon.admin_urls")),
 ]
 
 urlpatterns = [
@@ -34,6 +35,7 @@ urlpatterns = [
     path("api/", include("apps.reviews.urls")),
     path("api/", include("apps.promotions.urls")),
     path("api/", include("apps.kids.urls")),
+    path("api/", include("apps.tryon.urls")),
 ]
 
 if settings.DEBUG:

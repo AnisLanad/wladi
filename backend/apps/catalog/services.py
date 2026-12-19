@@ -265,7 +265,7 @@ def publish_due_products(now=None):
 PRODUCT_FIELDS = (
     "name", "category", "brand", "description", "price", "compare_at_price", "sku", "stock",
     "allow_backorder", "backorder_lead_time", "planned_launch_at", "video_url", "fit", "season",
-    "age_ranges", "audience",
+    "age_ranges", "audience", "tryon_mode", "tryon_image",
 )
 
 

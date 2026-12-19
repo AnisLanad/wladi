@@ -60,7 +60,9 @@
     "couponCode": "3 to 40 characters: letters, digits, - or _.",
     "percent": "Percentage between 0 and 100.",
     "endAfterStart": "The end must be after the start.",
-    "productsRequired": "Select at least one product."
+    "productsRequired": "Select at least one product.",
+    "tryonLimit": "Whole number between 1 and 100.",
+    "tryonBudget": "Amount between 0.01 and 1000 $ (2 decimals max.)."
   },
   "nav": {
     "main": "Main navigation",
@@ -358,7 +360,8 @@
       "delivery": "Delivery",
       "payment": "Payment",
       "workflow": "Workflow",
-      "integrations": "Integrations"
+      "integrations": "Integrations",
+      "tryon": "AI try-on"
     },
     "general": {
       "loadError": "Unable to load settings.",
@@ -562,6 +565,66 @@
       "summaryKeep": "Out-of-stock products stay published.",
       "lastUpdateBy": "Last update: {date} by {user}",
       "lastUpdate": "Last update: {date}"
+    },
+    "tryon": {
+      "loadError": "Unable to load the AI try-on settings.",
+      "statsError": "Unable to load the AI try-on activity.",
+      "saved": "AI try-on settings saved.",
+      "title": "AI virtual try-on",
+      "description": "From their cart, customers put their items on a display mannequin. Each new render is billed by OpenRouter; an outfit already generated is served again for free.",
+      "enabled": "Enable virtual try-on",
+      "enabledDescription": "When disabled, the button disappears from the cart and no new request is accepted.",
+      "notConfigured": "OpenRouter key missing: add OPENROUTER_API_KEY to the server .env file, then restart the API and the worker.",
+      "workerDown": "The try-on worker is not responding: requests stay pending. Check the “tryon-worker” service on the server.",
+      "fields": {
+        "daily_user_limit": "Try-ons per customer per day",
+        "daily_budget_usd": "Daily spending cap (USD)"
+      },
+      "hints": {
+        "daily_user_limit": "Outfits already generated and failures are not counted.",
+        "daily_budget_usd": "Beyond it, new renders are refused until the next day.",
+        "capacity": "≈ {count, plural, one {# new render} other {# new renders}} per day at the current cost."
+      },
+      "service": "Service status",
+      "status": "Feature",
+      "statusOn": "Available",
+      "statusOff": "Unavailable",
+      "apiKey": "OpenRouter key",
+      "apiKeyOk": "Configured",
+      "apiKeyMissing": "Missing",
+      "worker": "Worker",
+      "workerOk": "Running",
+      "workerKo": "Not responding",
+      "workerSeen": "Last signal: {date}",
+      "model": "Model",
+      "fallbackModel": "Fallback model",
+      "unitCost": "Estimated cost per render",
+      "usd": "{amount} $",
+      "kpi": {
+        "generations": "Renders today",
+        "cacheRate": "Served from cache",
+        "spentToday": "Spent today",
+        "ofBudget": "of {budget}",
+        "credits": "OpenRouter credit"
+      },
+      "periods": "Activity",
+      "metric": "Metric",
+      "today": "Today",
+      "last30Days": "30 days",
+      "rows": {
+        "requests": "Requests",
+        "generations": "New renders",
+        "cacheHits": "From cache",
+        "failures": "Failures",
+        "users": "Customers",
+        "cost": "Cost",
+        "latency": "Average time"
+      },
+      "seconds": "{value} s",
+      "inProgress": "{count, plural, one {# render in progress} other {# renders in progress}}.",
+      "recent": "Latest renders",
+      "recentEmpty": "No render yet.",
+      "renderMeta": "Mannequin {mannequin} · {cost} · seen {hits} times"
     }
   },
   "profile": {
@@ -953,7 +1016,8 @@
       "children": "Sub-categories",
       "empty": "No categories.",
       "searchPlaceholder": "Search a category",
-      "depthHint": "Two levels maximum: a sub-category cannot have children."
+      "depthHint": "Two levels maximum: a sub-category cannot have children.",
+      "tryon": "Try-on"
     },
     "brands": {
       "add": "New brand",
@@ -999,6 +1063,41 @@
       "outOfStock": "{count, plural, one {# product out of stock} other {# products out of stock}}: {names}",
       "lowStock": "{count, plural, one {# product below the critical threshold} other {# products below the critical threshold}} ({threshold} units): {names}",
       "more": "and {count} more"
+    },
+    "tryon": {
+      "title": "Virtual try-on",
+      "description": "Customers can put this item on a mannequin from their cart (AI render).",
+      "status": "Try-on: {slot}",
+      "statusNone": "Not available for try-on",
+      "mode": "Garment type",
+      "suggested": "Automatic detection: {slot}.",
+      "suggestedNone": "No type detected automatically (name or category).",
+      "categoryHint": "Applies to the products of this category (and its subcategories) in automatic mode.",
+      "categoryAutoHint": "Automatic detection: {slot}.",
+      "categoryAutoNone": "No type detected: products can only be tried on if their name says so.",
+      "image": "Photo sent to the AI",
+      "imageHint": "Pick a photo of the item alone, flat or on a hanger, on a plain background. Default: the main image.",
+      "useImage": "Use image {position} for try-on",
+      "noImage": "Add an image to make this item available for try-on.",
+      "saved": "Virtual try-on updated.",
+      "saveError": "Updating the virtual try-on failed.",
+      "modes": {
+        "auto": "Automatic",
+        "autoWith": "Automatic ({slot})",
+        "none": "Never",
+        "top": "Top",
+        "bottom": "Bottom",
+        "full_body": "Full outfit (dress, pyjamas…)",
+        "outerwear": "Jacket / coat",
+        "shoes": "Shoes"
+      },
+      "slots": {
+        "top": "Top",
+        "bottom": "Bottom",
+        "full_body": "Full outfit",
+        "outerwear": "Jacket / coat",
+        "shoes": "Shoes"
+      }
     }
   },
   "orders": {

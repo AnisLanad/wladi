@@ -96,6 +96,11 @@ abstract final class AppRoutes {
   static const myChildren = 'my-children';
   static const myInterests = 'my-interests';
 
+  /// Essayage virtuel IA des articles du panier (Module 15) — plein écran,
+  /// session requise ; les articles viennent du panier (composé par le
+  /// routeur).
+  static const tryOn = 'try-on';
+
   static const help = 'help';
   static const contentPage = 'content-page';
 
@@ -144,6 +149,7 @@ abstract final class AppRoutes {
     setupDone: '/setup/done',
     myChildren: '/profile/children',
     myInterests: '/profile/interests',
+    tryOn: '/try-on',
     help: '/help',
     contentPage: '/pages/:slug',
   };
@@ -164,6 +170,7 @@ abstract final class AppRoutes {
     '/notifications',
     '/reviews',
     '/setup',
+    '/try-on',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(

@@ -34,6 +34,7 @@ class CartScreen extends ConsumerWidget {
     this.onLogin,
     this.onCheckout,
     this.productCardBuilder,
+    this.onTryOn,
   });
 
   /// Invité : affiche l'incitation à se connecter (fournie par le routeur).
@@ -44,6 +45,11 @@ class CartScreen extends ConsumerWidget {
   /// le sous-total des articles cochés.
   final void Function(double subtotal)? onCheckout;
   final ProductCardBuilder? productCardBuilder;
+
+  /// Ouvre l'essayage virtuel (Module 15), fourni par le routeur quand la
+  /// fonction est activée ; le bouton n'apparaît qu'avec un article
+  /// essayable. Invité : [onLogin].
+  final VoidCallback? onTryOn;
 
   static const comingSoonCheckout = 'La validation de commande arrive bientôt.';
 
@@ -102,6 +108,11 @@ class CartScreen extends ConsumerWidget {
                     : _CartContent(
                         cart: cart,
                         productCardBuilder: productCardBuilder,
+                        onTryOn: onTryOn == null
+                            ? null
+                            : isGuest && onLogin != null
+                            ? onLogin
+                            : onTryOn,
                       ),
               ),
             ),
@@ -123,10 +134,15 @@ class CartScreen extends ConsumerWidget {
 }
 
 class _CartContent extends ConsumerWidget {
-  const _CartContent({required this.cart, this.productCardBuilder});
+  const _CartContent({
+    required this.cart,
+    this.productCardBuilder,
+    this.onTryOn,
+  });
 
   final Cart cart;
   final ProductCardBuilder? productCardBuilder;
+  final VoidCallback? onTryOn;
 
   Future<void> _run(
     BuildContext context,
@@ -152,6 +168,17 @@ class _CartContent extends ConsumerWidget {
                 _SelectAllButton(
                   selected: cart.allSelected,
                   onPressed: () => _run(context, notifier.toggleAll),
+                ),
+                const SizedBox(width: 8),
+                // Aligné à droite ; sur un écran étroit (ou texte agrandi),
+                // le libellé est tronqué au lieu de déborder.
+                Expanded(
+                  child: onTryOn != null && cart.items.any((l) => l.canTryOn)
+                      ? Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: _TryOnButton(onPressed: onTryOn!),
+                        )
+                      : const SizedBox.shrink(),
                 ),
               ],
             ),
@@ -207,6 +234,32 @@ class _SelectAllButton extends StatelessWidget {
       foregroundColor: AppColors.textPrimary,
       backgroundColor: AppColors.bgSurface,
       side: const BorderSide(color: AppColors.borderStrong),
+      shape: const StadiumBorder(),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      textStyle: AppTypography.body1Medium,
+    ),
+  );
+}
+
+/// « Essayer sur un mannequin » (Module 15).
+class _TryOnButton extends StatelessWidget {
+  const _TryOnButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    onPressed: onPressed,
+    icon: const Icon(Icons.checkroom_outlined, size: 18),
+    label: const Text(
+      'Essayer sur un mannequin',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+    style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.textMain,
+      backgroundColor: AppColors.bgMainSubtle,
+      side: const BorderSide(color: AppColors.borderMain),
       shape: const StadiumBorder(),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       textStyle: AppTypography.body1Medium,

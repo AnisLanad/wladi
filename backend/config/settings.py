@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.promotions",
     "apps.dashboard",
     "apps.kids",
+    "apps.tryon",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -182,6 +183,21 @@ SMTP_TIMEOUT = float(os.getenv("SMTP_TIMEOUT", "10"))
 FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
 FIREBASE_AUTH_TIMEOUT = float(os.getenv("FIREBASE_AUTH_TIMEOUT", "10"))
 
+# Essayage virtuel IA (Module 15) via OpenRouter. Cle vide = fonctionnalite indisponible.
+# Modeles choisis par le banc d'essai du 2026-12-19 (cf. PROGRESS.md, Module 15).
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_API_URL = os.getenv("OPENROUTER_API_URL", "https://openrouter.ai/api/v1/")
+TRYON_MODEL = os.getenv("TRYON_MODEL", "black-forest-labs/flux-3-1-image")
+TRYON_FALLBACK_MODEL = os.getenv("TRYON_FALLBACK_MODEL", "meta/muse-image-2")
+# Delai max. d'un appel (secondes) ; FLUX repond en 6-9 s, un fournisseur peut bloquer.
+TRYON_TIMEOUT = float(os.getenv("TRYON_TIMEOUT", "60"))
+# Cout estime d'un rendu (USD) : reservation du plafond quotidien avant facturation.
+TRYON_ESTIMATED_COST_USD = float(os.getenv("TRYON_ESTIMATED_COST_USD", "0.012"))
+TRYON_WORKER_CONCURRENCY = int(os.getenv("TRYON_WORKER_CONCURRENCY", "2"))
+TRYON_WORKER_POLL_SECONDS = float(os.getenv("TRYON_WORKER_POLL_SECONDS", "1"))
+# Rendus non reutilises depuis N jours : supprimes (fichier + ligne).
+TRYON_RETENTION_DAYS = int(os.getenv("TRYON_RETENTION_DAYS", "90"))
+
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).
 STORAGES = {
@@ -225,6 +241,7 @@ REST_FRAMEWORK = {
         "auth_register": os.getenv("THROTTLE_AUTH_REGISTER", "10/hour"),
         "auth_otp": os.getenv("THROTTLE_AUTH_OTP", "10/min"),
         "support_contact": os.getenv("THROTTLE_SUPPORT_CONTACT", "10/hour"),
+        "tryon": os.getenv("THROTTLE_TRYON", "20/min"),
     },
 }
 

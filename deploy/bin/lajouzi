@@ -8,7 +8,7 @@ Usage : lajouzi <commande> [args]
 
   status                 etat des conteneurs + sante de l'API
   health                 teste https://<domaine>/api/health
-  logs [service]         suivre les logs (backend | backend-b | scheduler | db | redis ; defaut : tous)
+  logs [service]         suivre les logs (backend | backend-b | scheduler | tryon-worker | db | redis ; defaut : tous)
   update                 reconstruire l'image, migrer, puis redemarrer les 2 instances en cascade (0 coupure)
   start | stop | restart demarrer / arreter / redemarrer (restart sans argument = cascade sans coupure)
   manage <args>          python manage.py <args> dans le conteneur (ex. lajouzi manage migrate)

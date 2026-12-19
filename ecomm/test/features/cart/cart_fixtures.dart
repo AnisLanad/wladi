@@ -19,6 +19,7 @@ CartLine line(
   bool priceChanged = false,
   double? previousPrice,
   String? name,
+  String? tryonSlot,
 }) => CartLine(
   id: id ?? 'id-$productId-${variantId ?? 0}',
   productId: productId,
@@ -40,6 +41,7 @@ CartLine line(
   backorderLeadTime: backorderLeadTime,
   priceChanged: priceChanged,
   previousPrice: previousPrice,
+  tryonSlot: tryonSlot,
 );
 
 /// Panier cohérent (totaux recalculés par `withItems`).
@@ -53,6 +55,7 @@ Map<String, dynamic> lineJson(
   String status = 'available',
   String unitPrice = '1000.00',
   String? compareAt,
+  String? tryonSlot,
 }) => {
   'id': id,
   'product': {
@@ -63,6 +66,7 @@ Map<String, dynamic> lineJson(
     'brand': null,
     'thumbnail': null,
     'compare_at_price': compareAt,
+    'tryon_slot': tryonSlot,
   },
   'variant_id': variantId,
   'options': {'size': 'M', 'color': 'Noir'},

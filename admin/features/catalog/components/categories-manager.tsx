@@ -27,7 +27,7 @@ import { cn } from "@/lib/utils";
 import { useAllCategories, useSaveReference } from "../hooks";
 import { categorySchema, type CategoryValues } from "../schemas";
 import { buildCategoryTree } from "../tree";
-import type { AdminCategory } from "../types";
+import { TRYON_MODES, type AdminCategory } from "../types";
 import { ImageInput } from "./image-input";
 import { Thumbnail } from "./product-thumbnail";
 import {
@@ -48,6 +48,7 @@ const ROOT = "__root__";
 export function CategoriesManager() {
   const t = useTranslations("catalog.categories");
   const tr = useTranslations("catalog.reference");
+  const tt = useTranslations("catalog.tryon");
   const tc = useTranslations("common");
   const table = useTableUrlState();
   const { data: categories, isLoading, isError, refetch } = useAllCategories();
@@ -91,6 +92,18 @@ export function CategoriesManager() {
       id: "children",
       header: t("children"),
       cell: (row) => (row.depth === 0 ? row.children_count : "—"),
+    },
+    {
+      id: "tryon",
+      header: t("tryon"),
+      cell: (row) =>
+        row.tryon_slot ? (
+          <span className={cn(row.tryon_mode === "auto" && "text-secondary")}>
+            {tt(`slots.${row.tryon_slot}`)}
+          </span>
+        ) : (
+          <span className="text-tertiary">—</span>
+        ),
     },
     {
       id: "active",
@@ -188,6 +201,7 @@ function CategoryDialog({
 }) {
   const t = useTranslations("catalog.categories");
   const tr = useTranslations("catalog.reference");
+  const tt = useTranslations("catalog.tryon");
   const tc = useTranslations("common");
   const formId = useId();
   const save = useSaveReference<AdminCategory>("categories");
@@ -203,6 +217,7 @@ function CategoryDialog({
       position: String(category?.position ?? 0),
       is_active: category?.is_active ?? true,
       is_featured: category?.is_featured ?? false,
+      tryon_mode: category?.tryon_mode ?? "auto",
     },
   });
   const { errors } = form.formState;
@@ -217,6 +232,7 @@ function CategoryDialog({
           position: Number(values.position),
           is_active: values.is_active,
           is_featured: values.is_featured,
+          tryon_mode: values.tryon_mode,
           ...(image !== undefined ? { image } : {}),
         },
       });
@@ -298,6 +314,36 @@ function CategoryDialog({
             className="max-w-32"
             aria-invalid={Boolean(errors.position)}
             {...form.register("position")}
+          />
+        </FormField>
+        <FormField
+          id="category-tryon"
+          label={tt("mode")}
+          hint={
+            category && category.tryon_mode === "auto"
+              ? category.tryon_slot
+                ? tt("categoryAutoHint", { slot: tt(`slots.${category.tryon_slot}`) })
+                : tt("categoryAutoNone")
+              : tt("categoryHint")
+          }
+        >
+          <Controller
+            control={form.control}
+            name="tryon_mode"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger id="category-tryon" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TRYON_MODES.map((mode) => (
+                    <SelectItem key={mode} value={mode}>
+                      {tt(`modes.${mode}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           />
         </FormField>
         <FormField id="category-image" label={tr("image")}>

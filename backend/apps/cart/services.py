@@ -202,7 +202,7 @@ def summarize(lines, limit, *, coupon=None, user=None):
 
 def _items_queryset(cart):
     return cart.items.select_related(
-        "product", "product__category", "product__brand", "variant"
+        "product", "product__category", "product__category__parent", "product__brand", "variant"
     ).prefetch_related("product__images")
 
 
@@ -247,7 +247,7 @@ def preview(entries):
     products = {
         p.pk: p
         for p in Product.objects.filter(pk__in=[e["product_id"] for e in entries])
-        .select_related("category", "brand")
+        .select_related("category", "category__parent", "brand")
         .prefetch_related("images", "variants")
     }
     lines, seen = [], set()

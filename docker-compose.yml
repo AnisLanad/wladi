@@ -60,6 +60,24 @@ services:
       backend:
         condition: service_healthy
 
+  # Essayage virtuel IA (Module 15) : genere les rendus en attente (OPENROUTER_API_KEY requise).
+  tryon-worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["python", "manage.py", "run_tryon_worker"]
+    stop_grace_period: 130s
+    environment:
+      DJANGO_SECRET_KEY: dev-insecure-change-me
+      DJANGO_DEBUG: "true"
+      DATABASE_URL: postgres://ecomm:ecomm@db:5432/ecomm
+      MIGRATE_ON_START: "0"
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   db_data:
   static_data:

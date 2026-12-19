@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from rest_framework import serializers
 
-from . import services
+from . import services, tryon
 from .models import (
     AgeRange,
     Audience,
@@ -16,6 +16,7 @@ from .models import (
     ProductImage,
     ProductVariant,
     PromoStrip,
+    TryOnMode,
 )
 
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -190,6 +191,7 @@ class ProductDetailSerializer(ProductListSerializer):
     sizes = serializers.SerializerMethodField()
     colors = serializers.SerializerMethodField()
     similar = serializers.SerializerMethodField()
+    tryon_slot = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
         fields = ProductListSerializer.Meta.fields + (
@@ -209,12 +211,17 @@ class ProductDetailSerializer(ProductListSerializer):
             "sizes",
             "colors",
             "similar",
+            "tryon_slot",
         )
 
     def get_category(self, obj):
         if obj.category_id is None:
             return None
         return CategoryRefSerializer(obj.category, context=self.context).data
+
+    def get_tryon_slot(self, obj):
+        """Type de vetement essayable (Module 15), ou null."""
+        return tryon.effective_slot(obj)
 
     def get_sizes(self, obj):
         return services.sort_sizes({str(v.options["size"]) for v in obj.variants.all()
@@ -295,18 +302,21 @@ class AdminCategorySerializer(serializers.ModelSerializer):
     slug = serializers.SlugField(required=False)
     product_count = serializers.IntegerField(read_only=True, default=0)
     children_count = serializers.IntegerField(read_only=True, default=0)
+    tryon_mode = serializers.ChoiceField(choices=TryOnMode.choices, required=False)
 
     class Meta:
         model = Category
         fields = (
             "id", "parent", "name", "slug", "image", "position", "is_active", "is_featured",
-            "product_count", "children_count", "created_at", "updated_at",
+            "tryon_mode", "product_count", "children_count", "created_at", "updated_at",
         )
         read_only_fields = ("created_at", "updated_at")
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
         data["image"] = file_url(instance.image, self.context.get("request"))
+        # Type essayable effectif (mode `auto` : deduit du nom / slug ou du parent).
+        data["tryon_slot"] = tryon.category_slot(instance)
         return data
 
     def validate(self, attrs):
@@ -407,13 +417,27 @@ class AdminProductSerializer(AdminProductListSerializer):
     variants = serializers.SerializerMethodField()
     completion = serializers.SerializerMethodField()
     is_low_stock = serializers.SerializerMethodField()
+    tryon_slot = serializers.SerializerMethodField()
+    tryon_suggested_slot = serializers.SerializerMethodField()
 
     class Meta(AdminProductListSerializer.Meta):
         fields = AdminProductListSerializer.Meta.fields + (
             "description", "allow_backorder", "backorder_lead_time", "video_url", "fit",
             "season", "age_ranges", "audience", "rating_avg", "rating_count", "published_at", "images", "attributes",
-            "variants", "completion", "is_low_stock",
+            "variants", "completion", "is_low_stock", "tryon_mode", "tryon_image",
+            "tryon_slot", "tryon_suggested_slot",
         )
+
+    def get_tryon_slot(self, obj):
+        """Type essayable effectif (null : non essayable ou sans photo)."""
+        return tryon.effective_slot(obj)
+
+    def get_tryon_suggested_slot(self, obj):
+        """Type que donnerait le mode `auto` (libelle « Automatique (Haut) » de l'admin)."""
+        if obj.tryon_mode == TryOnMode.AUTO:
+            return tryon.declared_slot(obj)
+        clone = Product(name=obj.name, category=obj.category, tryon_mode=TryOnMode.AUTO)
+        return tryon.declared_slot(clone)
 
     def get_category(self, obj):
         if obj.category_id is None:
@@ -449,10 +473,20 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
         child=serializers.ChoiceField(choices=AgeRange.choices), required=False, max_length=5
     )
     audience = serializers.ChoiceField(choices=Audience.choices, required=False)
+    tryon_mode = serializers.ChoiceField(choices=TryOnMode.choices, required=False)
+    tryon_image = serializers.PrimaryKeyRelatedField(
+        queryset=ProductImage.objects.all(), required=False, allow_null=True
+    )
 
     class Meta:
         model = Product
         fields = services.PRODUCT_FIELDS
+
+    def validate_tryon_image(self, value):
+        """La photo d'essayage doit appartenir au produit (aucune photo a la creation)."""
+        if value is not None and (self.instance is None or value.product_id != self.instance.pk):
+            raise serializers.ValidationError("Cette photo n'appartient pas au produit.")
+        return value
 
     def validate_age_ranges(self, value):
         """Doublons retires, ordre de `AgeRange` (0-2 -> 14-18)."""
