@@ -247,10 +247,46 @@ void main() {
       expect(result.productIds, isEmpty);
     });
 
+    test('result : reported true / absent / non booléen', () {
+      TryOnResult parse(Object? reported) => TryOnJson.result({
+        'id': 'r',
+        'status': 'succeeded',
+        'reported': ?reported,
+      });
+      expect(parse(true).reported, isTrue);
+      expect(parse(false).reported, isFalse);
+      expect(parse(null).reported, isFalse);
+      expect(parse('true').reported, isFalse);
+    });
+
     test('quota : non-Map -> null', () {
       expect(TryOnJson.quota(null), isNull);
       expect(TryOnJson.quota('x'), isNull);
       expect(TryOnJson.quota(<String, dynamic>{})!.limit, 0);
+    });
+  });
+
+  group('TryOnReportReason', () {
+    test('4 motifs avec les codes de l\'API', () {
+      expect(TryOnReportReason.values.map((r) => r.code), [
+        'inappropriate',
+        'distorted',
+        'inaccurate',
+        'other',
+      ]);
+    });
+
+    test('libellés non vides et distincts', () {
+      final labels = TryOnReportReason.values.map((r) => r.label).toSet();
+      expect(labels, hasLength(4));
+      expect(labels.every((l) => l.isNotEmpty), isTrue);
+    });
+
+    test('TryOnResult.reported : faux par défaut, copyWith', () {
+      const result = TryOnResult(id: 'r', status: TryOnStatus.succeeded, mannequin: '6-9');
+      expect(result.reported, isFalse);
+      expect(result.copyWith(reported: true).reported, isTrue);
+      expect(result.copyWith(reported: true), isNot(result));
     });
   });
 }

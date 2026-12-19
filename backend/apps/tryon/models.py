@@ -108,3 +108,42 @@ class TryOnRequest(UUIDModel):
 
     def __str__(self):
         return f"{self.user_id} · {self.result_id}"
+
+
+class TryOnReport(TimeStampedModel):
+    """Signalement d'un rendu par un client (regle Google Play sur les contenus generes par
+    IA : signaler sans quitter l'app). Un seul signalement ouvert par client et par rendu."""
+
+    class Reason(models.TextChoices):
+        INAPPROPRIATE = "inappropriate", "Choquante ou inappropriée"
+        DISTORTED = "distorted", "Déformée ou ratée"
+        INACCURATE = "inaccurate", "Ne ressemble pas aux articles"
+        OTHER = "other", "Autre problème"
+
+    class Status(models.TextChoices):
+        OPEN = "open", "À traiter"
+        KEPT = "kept", "Image gardée"
+        WITHDRAWN = "withdrawn", "Image retirée"
+
+    result = models.ForeignKey(TryOnResult, on_delete=models.CASCADE, related_name="reports")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE,
+                             related_name="tryon_reports")
+    reason = models.CharField("motif", max_length=20, choices=Reason.choices)
+    comment = models.CharField("commentaire", max_length=500, blank=True)
+    status = models.CharField("statut", max_length=10, choices=Status.choices,
+                              default=Status.OPEN, db_index=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+    resolved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                                    null=True, blank=True, related_name="+")
+
+    class Meta:
+        verbose_name = "signalement d'essayage"
+        verbose_name_plural = "signalements d'essayage"
+        ordering = ("-created_at", "-id")
+        constraints = [
+            models.UniqueConstraint(fields=("user", "result"), condition=models.Q(status="open"),
+                                    name="tryon_report_unique_open"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_reason_display()} · {self.result}"

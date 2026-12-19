@@ -60,10 +60,17 @@ const STATS: TryOnStats = {
   ],
 };
 
+/** Section « Images signalées » : liste vide par défaut (couverte dans tryon-reports.test.tsx). */
+const NO_REPORTS = {
+  data: [],
+  meta: { page: 1, limit: 20, total: 0, counts: { open: 0, handled: 0, all: 0 } },
+};
+
 function useServer(settings: Partial<TryOnSettings> = {}, stats: TryOnStats = STATS) {
   server.use(
     http.get(proxyUrl("admin/tryon/settings"), () => HttpResponse.json({ ...SETTINGS, ...settings })),
     http.get(proxyUrl("admin/tryon/stats"), () => HttpResponse.json(stats)),
+    http.get(proxyUrl("admin/tryon/reports"), () => HttpResponse.json(NO_REPORTS)),
   );
 }
 
@@ -93,6 +100,7 @@ describe("TryOnSettingsPanel", () => {
           : HttpResponse.json(SETTINGS);
       }),
       http.get(proxyUrl("admin/tryon/stats"), () => HttpResponse.json(STATS)),
+      http.get(proxyUrl("admin/tryon/reports"), () => HttpResponse.json(NO_REPORTS)),
     );
     renderPanel();
 
@@ -276,7 +284,7 @@ describe("TryOnSettingsPanel", () => {
     expect(screen.getByText(/^2[.,]50?\s\$$/)).toBeInTheDocument();
     expect(screen.getByText("2 rendus en cours.")).toBeInTheDocument();
 
-    const table = screen.getByRole("table");
+    const table = screen.getByRole("columnheader", { name: "Aujourd'hui" }).closest("table")!;
     const requests = within(table).getByRole("row", { name: /Demandes/ });
     expect(within(requests).getAllByRole("cell").map((c) => c.textContent)).toEqual(["10", "100"]);
     const latency = within(table).getByRole("row", { name: /Durée moyenne/ });
@@ -305,12 +313,34 @@ describe("TryOnSettingsPanel", () => {
       http.get(proxyUrl("admin/tryon/stats"), () =>
         HttpResponse.json(apiError("SERVER_ERROR", "Erreur."), { status: 500 }),
       ),
+      http.get(proxyUrl("admin/tryon/reports"), () => HttpResponse.json(NO_REPORTS)),
     );
     renderPanel();
     expect(
       await screen.findByText("Impossible de charger l'activité de l'essayage IA."),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Essais par client et par jour")).toBeInTheDocument();
+  });
+});
+
+describe("TryOnSettingsPanel : images signalées", () => {
+  it("affiche la section « Images signalées » (liste lue via admin/tryon/reports)", async () => {
+    useServer();
+    renderPanel();
+    expect(await screen.findByText("Images signalées")).toBeInTheDocument();
+    expect(await screen.findByText("Aucun signalement à traiter.")).toBeInTheDocument();
+  });
+
+  it("une erreur des signalements n'empêche pas l'affichage des réglages", async () => {
+    useServer();
+    server.use(
+      http.get(proxyUrl("admin/tryon/reports"), () =>
+        HttpResponse.json(apiError("SERVER_ERROR", "Erreur."), { status: 500 }),
+      ),
+    );
+    renderPanel();
+    expect(await screen.findByLabelText("Essais par client et par jour")).toBeInTheDocument();
+    expect(await screen.findByText("Impossible de charger les données.")).toBeInTheDocument();
   });
 });
 

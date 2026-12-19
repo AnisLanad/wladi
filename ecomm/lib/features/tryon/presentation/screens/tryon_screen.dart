@@ -15,6 +15,7 @@ import '../../domain/tryon_selection.dart';
 import '../providers/tryon_providers.dart';
 import '../widgets/tryon_candidate_tile.dart';
 import '../widgets/tryon_preview.dart';
+import '../widgets/tryon_report_sheet.dart';
 
 /// Essayage virtuel (Module 15) : les articles essayables du panier sont
 /// posés sur un mannequin vitrine de l'âge choisi et rendus par l'IA.
@@ -116,6 +117,16 @@ class _TryOnBody extends ConsumerWidget {
     );
   }
 
+  Future<void> _report(
+    BuildContext context,
+    TryOnController controller,
+    TryOnResult? result,
+  ) async {
+    if (result == null) return;
+    final sent = await showTryOnReportSheet(context, resultId: result.id);
+    if (sent && context.mounted) controller.markReported(result.id);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(tryOnControllerProvider);
@@ -145,6 +156,8 @@ class _TryOnBody extends ConsumerWidget {
                     mannequinUrl: mannequin.imageUrl,
                     resultUrl: showResult ? state.result?.imageUrl : null,
                     busy: busy,
+                    reported: state.result?.reported ?? false,
+                    onReport: () => _report(context, controller, state.result),
                   ),
                 ),
               ),
@@ -272,8 +285,9 @@ class _ActionBar extends StatelessWidget {
   final VoidCallback? onGenerate;
 
   static String quotaLabel(TryOnQuota quota) => switch (quota.remaining) {
-    <= 0 => "Plus d'essai disponible aujourd'hui. Les tenues déjà générées "
-        'restent consultables.',
+    <= 0 =>
+      "Plus d'essai disponible aujourd'hui. Les tenues déjà générées "
+          'restent consultables.',
     1 => "1 essai restant aujourd'hui",
     final n => "$n essais restants aujourd'hui",
   };

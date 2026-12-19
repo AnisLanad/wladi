@@ -206,6 +206,19 @@ class TryOnController extends AutoDisposeNotifier<TryOnState> {
     ref.invalidate(tryOnConfigProvider);
   }
 
+  /// L'image [resultId] vient d'être signalée : état gardé aussi pour les
+  /// rendus déjà vus.
+  void markReported(String resultId) {
+    _rendered.updateAll(
+      (_, result) =>
+          result.id == resultId ? result.copyWith(reported: true) : result,
+    );
+    final current = state.result;
+    if (current?.id == resultId) {
+      state = state.copyWith(result: current!.copyWith(reported: true));
+    }
+  }
+
   /// Nouvelle tenue ou nouveau mannequin : rendu déjà vu, sinon mannequin nu.
   void _show({
     required String mannequin,
@@ -224,6 +237,42 @@ class TryOnController extends AutoDisposeNotifier<TryOnState> {
 
   bool _isCurrent(int run) => !_disposed && run == _run;
 }
+
+/// Envoi du signalement d'une image : `data(null)` au repos, `loading`, ou
+/// `error(Failure)` affichée dans la feuille.
+class TryOnReportController extends AutoDisposeNotifier<AsyncValue<void>> {
+  @override
+  AsyncValue<void> build() => const AsyncData(null);
+
+  /// `true` si le signalement est enregistré.
+  Future<bool> submit(
+    String resultId, {
+    required TryOnReportReason reason,
+    String comment = '',
+  }) async {
+    if (state.isLoading) return false;
+    // L'écran peut être quitté pendant l'envoi.
+    final link = ref.keepAlive();
+    state = const AsyncLoading();
+    try {
+      await ref
+          .read(tryOnRepositoryProvider)
+          .report(resultId, reason: reason, comment: comment);
+      state = const AsyncData(null);
+      return true;
+    } on Failure catch (failure, stack) {
+      state = AsyncError(failure, stack);
+      return false;
+    } finally {
+      link.close();
+    }
+  }
+}
+
+final tryOnReportControllerProvider =
+    NotifierProvider.autoDispose<TryOnReportController, AsyncValue<void>>(
+      TryOnReportController.new,
+    );
 
 final tryOnControllerProvider =
     NotifierProvider.autoDispose<TryOnController, TryOnState>(

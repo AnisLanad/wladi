@@ -1110,7 +1110,8 @@ $TryOnQuotaCopyWith<$Res>? get quota {
 /// @nodoc
 mixin _$TryOnResult {
 
- String get id; TryOnStatus get status; String? get imageUrl; String get mannequin; List<String> get productIds; String? get errorCode; String? get errorMessage;/// Renvoyé par `POST /api/tryon` uniquement.
+ String get id; TryOnStatus get status; String? get imageUrl; String get mannequin; List<String> get productIds; String? get errorCode; String? get errorMessage;/// Signalé par ce client, en attente de traitement.
+ bool get reported;/// Renvoyé par `POST /api/tryon` uniquement.
  TryOnQuota? get quota;
 /// Create a copy of TryOnResult
 /// with the given fields replaced by the non-null parameter values.
@@ -1122,16 +1123,16 @@ $TryOnResultCopyWith<TryOnResult> get copyWith => _$TryOnResultCopyWithImpl<TryO
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TryOnResult&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.mannequin, mannequin) || other.mannequin == mannequin)&&const DeepCollectionEquality().equals(other.productIds, productIds)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.quota, quota) || other.quota == quota));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TryOnResult&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.mannequin, mannequin) || other.mannequin == mannequin)&&const DeepCollectionEquality().equals(other.productIds, productIds)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.reported, reported) || other.reported == reported)&&(identical(other.quota, quota) || other.quota == quota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,status,imageUrl,mannequin,const DeepCollectionEquality().hash(productIds),errorCode,errorMessage,quota);
+int get hashCode => Object.hash(runtimeType,id,status,imageUrl,mannequin,const DeepCollectionEquality().hash(productIds),errorCode,errorMessage,reported,quota);
 
 @override
 String toString() {
-  return 'TryOnResult(id: $id, status: $status, imageUrl: $imageUrl, mannequin: $mannequin, productIds: $productIds, errorCode: $errorCode, errorMessage: $errorMessage, quota: $quota)';
+  return 'TryOnResult(id: $id, status: $status, imageUrl: $imageUrl, mannequin: $mannequin, productIds: $productIds, errorCode: $errorCode, errorMessage: $errorMessage, reported: $reported, quota: $quota)';
 }
 
 
@@ -1142,7 +1143,7 @@ abstract mixin class $TryOnResultCopyWith<$Res>  {
   factory $TryOnResultCopyWith(TryOnResult value, $Res Function(TryOnResult) _then) = _$TryOnResultCopyWithImpl;
 @useResult
 $Res call({
- String id, TryOnStatus status, String? imageUrl, String mannequin, List<String> productIds, String? errorCode, String? errorMessage, TryOnQuota? quota
+ String id, TryOnStatus status, String? imageUrl, String mannequin, List<String> productIds, String? errorCode, String? errorMessage, bool reported, TryOnQuota? quota
 });
 
 
@@ -1159,7 +1160,7 @@ class _$TryOnResultCopyWithImpl<$Res>
 
 /// Create a copy of TryOnResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? imageUrl = freezed,Object? mannequin = null,Object? productIds = null,Object? errorCode = freezed,Object? errorMessage = freezed,Object? quota = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? imageUrl = freezed,Object? mannequin = null,Object? productIds = null,Object? errorCode = freezed,Object? errorMessage = freezed,Object? reported = null,Object? quota = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1168,7 +1169,8 @@ as String?,mannequin: null == mannequin ? _self.mannequin : mannequin // ignore:
 as String,productIds: null == productIds ? _self.productIds : productIds // ignore: cast_nullable_to_non_nullable
 as List<String>,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
 as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
-as String?,quota: freezed == quota ? _self.quota : quota // ignore: cast_nullable_to_non_nullable
+as String?,reported: null == reported ? _self.reported : reported // ignore: cast_nullable_to_non_nullable
+as bool,quota: freezed == quota ? _self.quota : quota // ignore: cast_nullable_to_non_nullable
 as TryOnQuota?,
   ));
 }
@@ -1266,10 +1268,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  TryOnQuota? quota)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  bool reported,  TryOnQuota? quota)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TryOnResult() when $default != null:
-return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.quota);case _:
+return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.reported,_that.quota);case _:
   return orElse();
 
 }
@@ -1287,10 +1289,10 @@ return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.produ
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  TryOnQuota? quota)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  bool reported,  TryOnQuota? quota)  $default,) {final _that = this;
 switch (_that) {
 case _TryOnResult():
-return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.quota);case _:
+return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.reported,_that.quota);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1307,10 +1309,10 @@ return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.produ
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  TryOnQuota? quota)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  TryOnStatus status,  String? imageUrl,  String mannequin,  List<String> productIds,  String? errorCode,  String? errorMessage,  bool reported,  TryOnQuota? quota)?  $default,) {final _that = this;
 switch (_that) {
 case _TryOnResult() when $default != null:
-return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.quota);case _:
+return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.productIds,_that.errorCode,_that.errorMessage,_that.reported,_that.quota);case _:
   return null;
 
 }
@@ -1322,7 +1324,7 @@ return $default(_that.id,_that.status,_that.imageUrl,_that.mannequin,_that.produ
 
 
 class _TryOnResult implements TryOnResult {
-  const _TryOnResult({required this.id, required this.status, this.imageUrl, required this.mannequin, final  List<String> productIds = const [], this.errorCode, this.errorMessage, this.quota}): _productIds = productIds;
+  const _TryOnResult({required this.id, required this.status, this.imageUrl, required this.mannequin, final  List<String> productIds = const [], this.errorCode, this.errorMessage, this.reported = false, this.quota}): _productIds = productIds;
   
 
 @override final  String id;
@@ -1338,6 +1340,8 @@ class _TryOnResult implements TryOnResult {
 
 @override final  String? errorCode;
 @override final  String? errorMessage;
+/// Signalé par ce client, en attente de traitement.
+@override@JsonKey() final  bool reported;
 /// Renvoyé par `POST /api/tryon` uniquement.
 @override final  TryOnQuota? quota;
 
@@ -1351,16 +1355,16 @@ _$TryOnResultCopyWith<_TryOnResult> get copyWith => __$TryOnResultCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TryOnResult&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.mannequin, mannequin) || other.mannequin == mannequin)&&const DeepCollectionEquality().equals(other._productIds, _productIds)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.quota, quota) || other.quota == quota));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TryOnResult&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.mannequin, mannequin) || other.mannequin == mannequin)&&const DeepCollectionEquality().equals(other._productIds, _productIds)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage)&&(identical(other.reported, reported) || other.reported == reported)&&(identical(other.quota, quota) || other.quota == quota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,status,imageUrl,mannequin,const DeepCollectionEquality().hash(_productIds),errorCode,errorMessage,quota);
+int get hashCode => Object.hash(runtimeType,id,status,imageUrl,mannequin,const DeepCollectionEquality().hash(_productIds),errorCode,errorMessage,reported,quota);
 
 @override
 String toString() {
-  return 'TryOnResult(id: $id, status: $status, imageUrl: $imageUrl, mannequin: $mannequin, productIds: $productIds, errorCode: $errorCode, errorMessage: $errorMessage, quota: $quota)';
+  return 'TryOnResult(id: $id, status: $status, imageUrl: $imageUrl, mannequin: $mannequin, productIds: $productIds, errorCode: $errorCode, errorMessage: $errorMessage, reported: $reported, quota: $quota)';
 }
 
 
@@ -1371,7 +1375,7 @@ abstract mixin class _$TryOnResultCopyWith<$Res> implements $TryOnResultCopyWith
   factory _$TryOnResultCopyWith(_TryOnResult value, $Res Function(_TryOnResult) _then) = __$TryOnResultCopyWithImpl;
 @override @useResult
 $Res call({
- String id, TryOnStatus status, String? imageUrl, String mannequin, List<String> productIds, String? errorCode, String? errorMessage, TryOnQuota? quota
+ String id, TryOnStatus status, String? imageUrl, String mannequin, List<String> productIds, String? errorCode, String? errorMessage, bool reported, TryOnQuota? quota
 });
 
 
@@ -1388,7 +1392,7 @@ class __$TryOnResultCopyWithImpl<$Res>
 
 /// Create a copy of TryOnResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? imageUrl = freezed,Object? mannequin = null,Object? productIds = null,Object? errorCode = freezed,Object? errorMessage = freezed,Object? quota = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? status = null,Object? imageUrl = freezed,Object? mannequin = null,Object? productIds = null,Object? errorCode = freezed,Object? errorMessage = freezed,Object? reported = null,Object? quota = freezed,}) {
   return _then(_TryOnResult(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -1397,7 +1401,8 @@ as String?,mannequin: null == mannequin ? _self.mannequin : mannequin // ignore:
 as String,productIds: null == productIds ? _self._productIds : productIds // ignore: cast_nullable_to_non_nullable
 as List<String>,errorCode: freezed == errorCode ? _self.errorCode : errorCode // ignore: cast_nullable_to_non_nullable
 as String?,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
-as String?,quota: freezed == quota ? _self.quota : quota // ignore: cast_nullable_to_non_nullable
+as String?,reported: null == reported ? _self.reported : reported // ignore: cast_nullable_to_non_nullable
+as bool,quota: freezed == quota ? _self.quota : quota // ignore: cast_nullable_to_non_nullable
 as TryOnQuota?,
   ));
 }

@@ -124,6 +124,8 @@ abstract final class ApiEndpoints {
   static String tryonResult(String id) =>
       '/api/tryon/${Uri.encodeComponent(id)}';
 
+  static String tryonReport(String id) => '${tryonResult(id)}/report';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,

@@ -597,6 +597,7 @@ def delete_customer_account(user, *, password=""):
     for model_label in (
         "addresses.Address", "favorites.Favorite",
         "notifications.DeviceToken", "notifications.Notification", "kids.Child",
+        "tryon.TryOnReport",
     ):
         apps.get_model(model_label).objects.filter(user=user).delete()
     user.interests.clear()

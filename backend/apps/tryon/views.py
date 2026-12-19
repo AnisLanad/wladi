@@ -5,7 +5,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import services
-from .serializers import TryOnRequestSerializer
+from .serializers import TryOnReportSerializer, TryOnRequestSerializer
 
 
 class TryOnConfigView(APIView):
@@ -43,3 +43,20 @@ class TryOnDetailView(APIView):
     def get(self, request, pk):
         result = services.get_result_for(request.user, pk)
         return Response(services.serialize_result(result, request))
+
+
+class TryOnReportView(APIView):
+    """POST /api/tryon/<id>/report — signaler une image generee par IA (demandeurs uniquement).
+    201 au premier envoi, 200 si le signalement encore ouvert est complete."""
+
+    throttle_classes = (ScopedRateThrottle,)
+    throttle_scope = "tryon_report"
+
+    def post(self, request, pk):
+        serializer = TryOnReportSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        report, created = services.report_result(request.user, pk, **serializer.validated_data)
+        return Response(
+            {"reason": report.reason, "comment": report.comment, "reported": True},
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )

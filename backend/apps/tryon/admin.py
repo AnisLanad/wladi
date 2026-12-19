@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import TryOnRequest, TryOnResult, TryOnSettings
+from .models import TryOnReport, TryOnRequest, TryOnResult, TryOnSettings
 
 
 @admin.register(TryOnSettings)
@@ -24,3 +24,10 @@ class TryOnRequestAdmin(admin.ModelAdmin):
     list_display = ("created_at", "user", "result", "cache_hit", "counted")
     list_filter = ("cache_hit", "counted")
     raw_id_fields = ("user", "result")
+
+
+@admin.register(TryOnReport)
+class TryOnReportAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "reason", "status", "user", "result", "resolved_at")
+    list_filter = ("status", "reason")
+    raw_id_fields = ("user", "result", "resolved_by")

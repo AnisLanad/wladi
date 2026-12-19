@@ -627,7 +627,54 @@
       "inProgress": "{count, plural, one {# rendu en cours} other {# rendus en cours}}.",
       "recent": "Derniers rendus",
       "recentEmpty": "Aucun rendu pour l'instant.",
-      "renderMeta": "Mannequin {mannequin} · {cost} · vu {hits} fois"
+      "renderMeta": "Mannequin {mannequin} · {cost} · vu {hits} fois",
+      "reports": {
+        "title": "Images signalées",
+        "description": "Les clients peuvent signaler une image générée par IA depuis l'app. Votre décision vaut pour tous les signalements de la même image.",
+        "tabsLabel": "Filtrer les signalements",
+        "tabs": {
+          "open": "À traiter",
+          "handled": "Traités",
+          "all": "Tous"
+        },
+        "searchPlaceholder": "Rechercher un client ou un commentaire",
+        "columns": {
+          "image": "Image",
+          "reason": "Motif",
+          "client": "Client",
+          "date": "Date",
+          "status": "Statut"
+        },
+        "reasons": {
+          "inappropriate": "Choquante ou inappropriée",
+          "distorted": "Déformée ou ratée",
+          "inaccurate": "Ne ressemble pas aux articles",
+          "other": "Autre problème"
+        },
+        "status": {
+          "open": "À traiter",
+          "kept": "Image gardée",
+          "withdrawn": "Image retirée"
+        },
+        "review": "Examiner",
+        "view": "Voir",
+        "emptyOpen": "Aucun signalement à traiter.",
+        "empty": "Aucun signalement.",
+        "imageRemoved": "Image retirée",
+        "comment": "Commentaire",
+        "noComment": "Aucun commentaire.",
+        "items": "Articles",
+        "itemsMeta": "{items} (mannequin {mannequin} ans)",
+        "resolved": "Traité",
+        "resolvedMeta": "{date} par {admin}",
+        "withdrawHint": "Retirer l'image la supprime définitivement : elle n'est plus montrée à aucun client, et la même tenue pourra être générée à nouveau.",
+        "keep": "Garder l'image",
+        "withdraw": "Retirer l'image",
+        "toast": {
+          "kept": "Image gardée, signalement traité.",
+          "withdrawn": "Image retirée, signalement traité."
+        }
+      }
     },
     "imageSearch": {
       "loadError": "Impossible de charger les paramètres de la recherche par image.",

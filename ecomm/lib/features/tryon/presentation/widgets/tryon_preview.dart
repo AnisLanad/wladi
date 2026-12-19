@@ -14,6 +14,8 @@ class TryOnPreview extends StatelessWidget {
     required this.mannequinUrl,
     this.resultUrl,
     this.busy = false,
+    this.reported = false,
+    this.onReport,
   });
 
   final String? mannequinUrl;
@@ -21,6 +23,12 @@ class TryOnPreview extends StatelessWidget {
   /// Rendu de la tenue ; `null` : le mannequin seul est affiché.
   final String? resultUrl;
   final bool busy;
+
+  /// Image déjà signalée par ce client.
+  final bool reported;
+
+  /// Ouvre le signalement de l'image générée.
+  final VoidCallback? onReport;
 
   /// Format des rendus (FLUX `3:4`, 1K) et des photos de mannequins.
   static const aspectRatio = 3 / 4;
@@ -54,7 +62,22 @@ class TryOnPreview extends StatelessWidget {
                 semanticLabel: 'Mannequin',
               ),
             if (resultUrl != null && !busy)
-              const Positioned(top: 12, left: 12, child: _AiBadge()),
+              Positioned(
+                // Zone tactile de 48 px : pastilles à 12 px du bord.
+                top: 0,
+                left: 12,
+                right: 12,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    const _AiBadge(),
+                    _ReportButton(reported: reported, onTap: onReport),
+                  ],
+                ),
+              ),
             if (busy) const _BusyOverlay(),
           ],
         ),
@@ -65,6 +88,69 @@ class TryOnPreview extends StatelessWidget {
 
 class _AiBadge extends StatelessWidget {
   const _AiBadge();
+
+  @override
+  Widget build(BuildContext context) => const _Pill(
+    icon: Icons.auto_awesome,
+    iconColor: AppColors.iconMain,
+    label: 'Généré par IA',
+  );
+}
+
+/// « Signaler » sur l'image générée, puis « Signalé » une fois envoyé.
+class _ReportButton extends StatelessWidget {
+  const _ReportButton({required this.reported, this.onTap});
+
+  final bool reported;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final pill = SizedBox(
+      height: 48,
+      child: Center(
+        widthFactor: 1,
+        child: reported
+            ? const _Pill(
+                icon: Icons.check,
+                iconColor: AppColors.iconSuccess,
+                label: 'Signalé',
+              )
+            : const _Pill(
+                icon: Icons.flag_outlined,
+                iconColor: AppColors.iconPrimary,
+                label: 'Signaler',
+              ),
+      ),
+    );
+    if (reported) return pill;
+    return Semantics(
+      // Nœud à part : sinon le bouton se fond dans la description de l'image.
+      container: true,
+      button: true,
+      label: "Signaler l'image générée par IA",
+      excludeSemantics: true,
+      onTap: onTap,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: pill,
+      ),
+    );
+  }
+}
+
+/// Pastille posée sur l'image.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -78,10 +164,10 @@ class _AiBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.auto_awesome, size: 14, color: AppColors.iconMain),
+          Icon(icon, size: 14, color: iconColor),
           const SizedBox(width: 4),
           Text(
-            'Généré par IA',
+            label,
             style: AppTypography.captionMedium.copyWith(
               color: AppColors.textPrimary,
             ),

@@ -11,6 +11,7 @@ import hashlib
 import json
 import logging
 import time
+import uuid
 from datetime import timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -34,7 +35,7 @@ from apps.core.exceptions import ApiError
 from apps.kids.models import Child
 
 from . import images, prompts
-from .models import TryOnRequest, TryOnResult, TryOnSettings
+from .models import TryOnReport, TryOnRequest, TryOnResult, TryOnSettings
 from .openrouter import OpenRouterClient, OpenRouterError
 
 logger = logging.getLogger(__name__)
@@ -47,6 +48,8 @@ MAX_ATTEMPTS = 2
 PENDING_TTL = timedelta(minutes=5)
 WORKER_ALIVE = timedelta(minutes=2)
 CREDITS_CACHE_SECONDS = 300
+# Rendu retire par un admin apres signalement : en echec, sans fichier, regenerable.
+WITHDRAWN = "TRYON_WITHDRAWN"
 
 # Parametres par modele (valides par le banc d'essai) ; un modele inconnu recoit les
 # parametres communs a tous les modeles d'image d'OpenRouter.
@@ -66,6 +69,7 @@ ERROR_MESSAGES = {
     "TRYON_PROVIDER_CREDITS": "L'essayage virtuel est momentanément indisponible.",
     "TRYON_PROVIDER_AUTH": "L'essayage virtuel est momentanément indisponible.",
     "TRYON_PROVIDER_ERROR": "Le rendu n'a pas pu être généré. Réessayez dans un instant.",
+    WITHDRAWN: "Cette image a été retirée. Vous pouvez demander un nouveau rendu.",
 }
 DEFAULT_ERROR_MESSAGE = ERROR_MESSAGES["TRYON_PROVIDER_ERROR"]
 
@@ -315,7 +319,9 @@ def _start_generation(user, result, key, mannequin, items, now):
             _record_hit(user, result, now)
             return result, False
     else:
-        # Echec precedent : nouvelle tentative (l'echec n'avait pas ete decompte).
+        # Echec ou image retiree : nouvelle tentative. Les demandes precedentes, rendues au
+        # quota par l'echec, ne doivent pas y revenir quand le rendu repasse `pending`.
+        TryOnRequest.objects.filter(result=result, counted=True).update(counted=False)
         result.status = TryOnResult.Status.PENDING
         result.error_code = ""
         result.attempts = 0
@@ -349,6 +355,12 @@ def get_result_for(user, pk):
     return expire_if_stuck(TryOnResult.objects.get(pk=pk))
 
 
+def is_reported(result, user):
+    """Le client a un signalement en attente de traitement sur ce rendu."""
+    return TryOnReport.objects.filter(result=result, user=user,
+                                      status=TryOnReport.Status.OPEN).exists()
+
+
 def serialize_result(result, request):
     failed = result.status == TryOnResult.Status.FAILED
     return {
@@ -359,12 +371,84 @@ def serialize_result(result, request):
         "mannequin": result.mannequin,
         "items": [{"product_id": i["product_id"], "name": i["name"], "slot": i["slot"]}
                   for i in result.items],
+        "reported": (result.status == TryOnResult.Status.SUCCEEDED
+                     and is_reported(result, request.user)),
         "error": ({"code": result.error_code or "TRYON_PROVIDER_ERROR",
                    "message": ERROR_MESSAGES.get(result.error_code, DEFAULT_ERROR_MESSAGE)}
                   if failed else None),
         "created_at": result.created_at.isoformat(),
         "completed_at": result.completed_at.isoformat() if result.completed_at else None,
     }
+
+
+# --- Signalements ------------------------------------------------------------------
+
+def _render_label(result):
+    return ", ".join(item["name"] for item in result.items) or "Rendu"
+
+
+@transaction.atomic
+def report_result(user, pk, *, reason, comment=""):
+    """Signale un rendu deja obtenu par `user` -> `(signalement, cree)`.
+
+    Un signalement encore ouvert est complete (motif, commentaire) plutot que duplique ;
+    les admins ne sont alertes qu'a sa creation.
+    """
+    result = get_result_for(user, pk)
+    # Verrou : pas de signalement sur une image retiree au meme instant par un admin, ni de
+    # doublon en cas de double envoi.
+    result = TryOnResult.objects.select_for_update().get(pk=result.pk)
+    if result.status != TryOnResult.Status.SUCCEEDED:
+        raise ApiError("Cette image n'est plus disponible.",
+                       status_code=status.HTTP_409_CONFLICT,
+                       error_code="TRYON_NOT_REPORTABLE")
+    report, created = TryOnReport.objects.update_or_create(
+        user=user, result=result, status=TryOnReport.Status.OPEN,
+        defaults={"reason": reason, "comment": comment.strip()},
+    )
+    if created:
+        notify_admins(
+            AdminNotification.Kind.SYSTEM, "Essayage IA : image signalée",
+            body=f"{report.get_reason_display()} — {_render_label(result)}"[:200],
+            link="/settings/tryon",
+        )
+    return report, created
+
+
+@transaction.atomic
+def moderate_report(report, decision, *, actor, request=None):
+    """Garde ou retire l'image signalee ; la decision vaut pour tous ses signalements ouverts.
+
+    Retirer = fichier supprime et rendu en echec `TRYON_WITHDRAWN` : plus servi a aucun
+    client (le cache est partage), et la meme tenue peut etre generee a nouveau.
+    """
+    result = TryOnResult.objects.select_for_update().get(pk=report.result_id)
+    report.refresh_from_db()
+    if report.status != TryOnReport.Status.OPEN:
+        raise ApiError("Ce signalement a déjà été traité.",
+                       status_code=status.HTTP_409_CONFLICT,
+                       error_code="TRYON_REPORT_RESOLVED")
+    now = timezone.now()
+    if decision == TryOnReport.Status.WITHDRAWN:
+        _withdraw(result)
+    resolved = result.reports.filter(status=TryOnReport.Status.OPEN).update(
+        status=decision, resolved_at=now, resolved_by=actor, updated_at=now)
+    log_admin_action(actor, f"tryon.report.{decision}", target=result,
+                     changes={"reports": resolved, "reason": report.reason}, request=request)
+    report.refresh_from_db()
+    return report
+
+
+def _withdraw(result):
+    if result.status != TryOnResult.Status.SUCCEEDED:
+        return
+    storage, name = result.image.storage, result.image.name
+    result.image = ""
+    result.status = TryOnResult.Status.FAILED
+    result.error_code = WITHDRAWN
+    result.save(update_fields=["image", "status", "error_code", "updated_at"])
+    if name:
+        transaction.on_commit(lambda: storage.delete(name))
 
 
 # --- Worker ------------------------------------------------------------------------
@@ -475,8 +559,10 @@ def process(result, client=None):
             last_error = OpenRouterError(f"Image illisible : {exc}", status=502, model=model)
             logger.warning("Essayage %s : image de %s illisible", result.pk, model)
             continue
-        result.image.save(f"{result.cache_key[:2]}/{result.cache_key}.{extension}",
-                          ContentFile(content), save=False)
+        # Nom unique : un rendu refait apres retrait ne reprend pas l'URL de l'image retiree,
+        # encore presente dans le cache des telephones.
+        name = f"{result.cache_key[:2]}/{result.cache_key}-{uuid.uuid4().hex[:8]}.{extension}"
+        result.image.save(name, ContentFile(content), save=False)
         result.status = TryOnResult.Status.SUCCEEDED
         result.model = model
         result.error_code = ""
@@ -510,13 +596,19 @@ def recover_stale(now=None):
 
 
 def cleanup(now=None, batch=500):
-    """Supprime les rendus inutilises depuis `TRYON_RETENTION_DAYS` et les vieux echecs."""
+    """Supprime les rendus inutilises depuis `TRYON_RETENTION_DAYS` et les vieux echecs.
+
+    Un rendu signale reste jusqu'a la decision d'un admin ; retire, il suit la duree normale
+    (historique de moderation).
+    """
     now = now or timezone.now()
     unused = now - timedelta(days=settings.TRYON_RETENTION_DAYS)
     old = TryOnResult.objects.filter(
         Q(last_used_at__lt=unused) | Q(last_used_at__isnull=True, created_at__lt=unused)
-        | Q(status=TryOnResult.Status.FAILED, completed_at__lt=now - timedelta(days=7))
-    ).exclude(status__in=(TryOnResult.Status.PENDING, TryOnResult.Status.PROCESSING))
+        | (Q(status=TryOnResult.Status.FAILED, completed_at__lt=now - timedelta(days=7))
+           & ~Q(error_code=WITHDRAWN))
+    ).exclude(status__in=(TryOnResult.Status.PENDING, TryOnResult.Status.PROCESSING)).exclude(
+        pk__in=TryOnReport.objects.filter(status=TryOnReport.Status.OPEN).values("result_id"))
     deleted = 0
     for result in old.only("pk", "image")[:batch]:
         if result.image:
@@ -587,9 +679,11 @@ def _period_stats(since):
         cache_hits=Count("pk", filter=Q(cache_hit=True)),
         users=Count("user", distinct=True),
     )
+    # Un rendu retire apres signalement a bien ete genere : ce n'est pas un echec.
+    withdrawn = Q(error_code=WITHDRAWN)
     results = TryOnResult.objects.filter(completed_at__gte=since).aggregate(
-        generations=Count("pk", filter=Q(status=TryOnResult.Status.SUCCEEDED)),
-        failures=Count("pk", filter=Q(status=TryOnResult.Status.FAILED)),
+        generations=Count("pk", filter=Q(status=TryOnResult.Status.SUCCEEDED) | withdrawn),
+        failures=Count("pk", filter=Q(status=TryOnResult.Status.FAILED) & ~withdrawn),
         cost=Sum("cost_usd"),
         latency=Avg("latency_ms", filter=Q(status=TryOnResult.Status.SUCCEEDED)),
     )

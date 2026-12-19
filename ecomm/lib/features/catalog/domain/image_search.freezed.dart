@@ -606,12 +606,12 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageSearchResult&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.match, match) || other.match == match)&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.quota, quota) || other.quota == quota));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageSearchResult&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.match, match) || other.match == match)&&(identical(other.category, category) || other.category == category)&&(identical(other.quota, quota) || other.quota == quota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(products),match,const DeepCollectionEquality().hash(category),quota);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(products),match,category,quota);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
@@ -630,7 +630,7 @@ $Res call({
 });
 
 
-$ImageSearchQuotaCopyWith<$Res>? get quota;
+$CategoryCopyWith<$Res>? get category;$ImageSearchQuotaCopyWith<$Res>? get quota;
 
 }
 /// @nodoc
@@ -647,12 +647,24 @@ class _$ImageSearchResultCopyWithImpl<$Res>
   return _then(_self.copyWith(
 products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
 as List<Product>,match: null == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
-as ImageSearchMatch,category: freezed == category ? _self.category! : category // ignore: cast_nullable_to_non_nullable
+as ImageSearchMatch,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as Category?,quota: freezed == quota ? _self.quota : quota // ignore: cast_nullable_to_non_nullable
 as ImageSearchQuota?,
   ));
 }
 /// Create a copy of ImageSearchResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CategoryCopyWith<$Res>? get category {
+    if (_self.category == null) {
+    return null;
+  }
+
+  return $CategoryCopyWith<$Res>(_self.category!, (value) {
+    return _then(_self.copyWith(category: value));
+  });
+}/// Create a copy of ImageSearchResult
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -833,12 +845,12 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageSearchResult&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.match, match) || other.match == match)&&const DeepCollectionEquality().equals(other.category, category)&&(identical(other.quota, quota) || other.quota == quota));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageSearchResult&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.match, match) || other.match == match)&&(identical(other.category, category) || other.category == category)&&(identical(other.quota, quota) || other.quota == quota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),match,const DeepCollectionEquality().hash(category),quota);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_products),match,category,quota);
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
@@ -857,7 +869,7 @@ $Res call({
 });
 
 
-@override $ImageSearchQuotaCopyWith<$Res>? get quota;
+@override $CategoryCopyWith<$Res>? get category;@override $ImageSearchQuotaCopyWith<$Res>? get quota;
 
 }
 /// @nodoc
@@ -881,6 +893,18 @@ as ImageSearchQuota?,
 }
 
 /// Create a copy of ImageSearchResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$CategoryCopyWith<$Res>? get category {
+    if (_self.category == null) {
+    return null;
+  }
+
+  return $CategoryCopyWith<$Res>(_self.category!, (value) {
+    return _then(_self.copyWith(category: value));
+  });
+}/// Create a copy of ImageSearchResult
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

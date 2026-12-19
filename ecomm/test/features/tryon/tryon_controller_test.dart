@@ -409,4 +409,210 @@ void main() {
     // Maximum atteint : sélection inchangée.
     expect(state().selection, {'a': TryOnSlot.top});
   });
+
+  group('markReported', () {
+    void stubSucceeded() => when(
+      () => repo.create(
+        productIds: any(named: 'productIds'),
+        mannequin: any(named: 'mannequin'),
+      ),
+    ).thenAnswer(
+      (_) async =>
+          _result('r1', TryOnStatus.succeeded, imageUrl: 'https://x.test/a'),
+    );
+
+    test('le résultat affiché passe à reported: true', () async {
+      stubSucceeded();
+      await generate();
+      expect(state().result!.reported, isFalse);
+      ctrl().markReported('r1');
+      expect(state().result!.reported, isTrue);
+      expect(state().phase, TryOnPhase.done);
+      expect(state().result!.imageUrl, 'https://x.test/a');
+    });
+
+    test('conservé après changement de tenue puis retour', () async {
+      stubSucceeded();
+      await generate();
+      ctrl().markReported('r1');
+
+      ctrl().toggle(
+        _bottom,
+        selection: const {'a': TryOnSlot.top},
+        mannequin: '6-9',
+      );
+      expect(state().result, isNull);
+      ctrl().toggle(
+        _bottom,
+        selection: const {'a': TryOnSlot.top, 'b': TryOnSlot.bottom},
+        mannequin: '6-9',
+      );
+      expect(state().result!.reported, isTrue);
+
+      ctrl().selectMannequin('3-5', selection: const {'a': TryOnSlot.top});
+      expect(state().result, isNull);
+      ctrl().selectMannequin('6-9', selection: const {'a': TryOnSlot.top});
+      expect(state().result!.reported, isTrue);
+    });
+
+    test('marqué hors de l\'écran de la tenue : cache mis à jour', () async {
+      stubSucceeded();
+      await generate();
+      // Autre tenue affichée au moment du signalement.
+      ctrl().selectMannequin('3-5', selection: const {'a': TryOnSlot.top});
+      expect(state().result, isNull);
+      ctrl().markReported('r1');
+      expect(state().result, isNull);
+      ctrl().selectMannequin('6-9', selection: const {'a': TryOnSlot.top});
+      expect(state().result!.reported, isTrue);
+    });
+
+    test('un autre identifiant ne change rien', () async {
+      stubSucceeded();
+      await generate();
+      final before = state();
+      ctrl().markReported('autre');
+      expect(state(), before);
+      expect(state().result!.reported, isFalse);
+      ctrl().selectMannequin('3-5', selection: const {'a': TryOnSlot.top});
+      ctrl().selectMannequin('6-9', selection: const {'a': TryOnSlot.top});
+      expect(state().result!.reported, isFalse);
+    });
+
+    test('sans rendu : sans effet', () {
+      final before = state();
+      ctrl().markReported('r1');
+      expect(state(), before);
+    });
+  });
+
+  group('TryOnReportController', () {
+    setUpAll(() => registerFallbackValue(TryOnReportReason.other));
+
+    AsyncValue<void> reportState() =>
+        container.read(tryOnReportControllerProvider);
+    TryOnReportController reporter() =>
+        container.read(tryOnReportControllerProvider.notifier);
+
+    setUp(() {
+      container.listen(tryOnReportControllerProvider, (_, _) {});
+    });
+
+    test('état initial : AsyncData(null)', () {
+      expect(reportState(), const AsyncData<void>(null));
+    });
+
+    test('succès : true, AsyncData et appel du dépôt', () async {
+      when(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).thenAnswer((_) async {});
+      final ok = await reporter().submit(
+        'r1',
+        reason: TryOnReportReason.inaccurate,
+        comment: 'Mauvaise couleur',
+      );
+      expect(ok, isTrue);
+      expect(reportState().hasError, isFalse);
+      expect(reportState().isLoading, isFalse);
+      verify(
+        () => repo.report(
+          'r1',
+          reason: TryOnReportReason.inaccurate,
+          comment: 'Mauvaise couleur',
+        ),
+      ).called(1);
+    });
+
+    test('passe par loading pendant l\'envoi', () async {
+      final gate = Completer<void>();
+      when(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).thenAnswer((_) => gate.future);
+      final states = <bool>[];
+      container.listen(
+        tryOnReportControllerProvider,
+        (_, next) => states.add(next.isLoading),
+      );
+      final future = reporter().submit('r1', reason: TryOnReportReason.other);
+      expect(reportState().isLoading, isTrue);
+      gate.complete();
+      expect(await future, isTrue);
+      expect(states, [true, false]);
+    });
+
+    test('Failure : false et AsyncError(Failure)', () async {
+      when(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).thenThrow(const ServerFailure('Service indisponible', 'X'));
+      final ok = await reporter().submit(
+        'r1',
+        reason: TryOnReportReason.other,
+      );
+      expect(ok, isFalse);
+      expect(reportState().hasError, isTrue);
+      expect(reportState().error, isA<ServerFailure>());
+      expect((reportState().error as Failure).message, 'Service indisponible');
+    });
+
+    test('nouvel essai après une erreur : l\'erreur disparaît', () async {
+      var calls = 0;
+      when(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).thenAnswer((_) async {
+        if (++calls == 1) throw const NetworkFailure();
+      });
+      expect(
+        await reporter().submit('r1', reason: TryOnReportReason.other),
+        isFalse,
+      );
+      expect(reportState().hasError, isTrue);
+      expect(
+        await reporter().submit('r1', reason: TryOnReportReason.other),
+        isTrue,
+      );
+      expect(reportState().hasError, isFalse);
+    });
+
+    test('second envoi pendant le chargement ignoré', () async {
+      final gate = Completer<void>();
+      when(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).thenAnswer((_) => gate.future);
+      final first = reporter().submit('r1', reason: TryOnReportReason.other);
+      final second = await reporter().submit(
+        'r1',
+        reason: TryOnReportReason.distorted,
+      );
+      expect(second, isFalse);
+      gate.complete();
+      expect(await first, isTrue);
+      verify(
+        () => repo.report(
+          any(),
+          reason: any(named: 'reason'),
+          comment: any(named: 'comment'),
+        ),
+      ).called(1);
+    });
+  });
 }

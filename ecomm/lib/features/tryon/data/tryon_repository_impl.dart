@@ -31,6 +31,16 @@ class TryOnRepositoryImpl implements TryOnRepository {
   Future<TryOnResult> result(String id) async => TryOnJson.result(
     await _api.get<Map<String, dynamic>>(ApiEndpoints.tryonResult(id)),
   );
+
+  @override
+  Future<void> report(
+    String id, {
+    required TryOnReportReason reason,
+    String comment = '',
+  }) => _api.post<Map<String, dynamic>>(
+    ApiEndpoints.tryonReport(id),
+    data: {'reason': reason.code, 'comment': comment.trim()},
+  );
 }
 
 final tryOnRepositoryProvider = Provider<TryOnRepository>(

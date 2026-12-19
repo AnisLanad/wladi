@@ -627,7 +627,54 @@
       "inProgress": "{count, plural, one {# render in progress} other {# renders in progress}}.",
       "recent": "Latest renders",
       "recentEmpty": "No render yet.",
-      "renderMeta": "Mannequin {mannequin} · {cost} · seen {hits} times"
+      "renderMeta": "Mannequin {mannequin} · {cost} · seen {hits} times",
+      "reports": {
+        "title": "Reported images",
+        "description": "Customers can report an AI-generated image from the app. Your decision applies to every report of the same image.",
+        "tabsLabel": "Filter reports",
+        "tabs": {
+          "open": "To review",
+          "handled": "Handled",
+          "all": "All"
+        },
+        "searchPlaceholder": "Search a customer or comment",
+        "columns": {
+          "image": "Image",
+          "reason": "Reason",
+          "client": "Customer",
+          "date": "Date",
+          "status": "Status"
+        },
+        "reasons": {
+          "inappropriate": "Offensive or inappropriate",
+          "distorted": "Distorted or failed",
+          "inaccurate": "Does not look like the items",
+          "other": "Other problem"
+        },
+        "status": {
+          "open": "To review",
+          "kept": "Image kept",
+          "withdrawn": "Image removed"
+        },
+        "review": "Review",
+        "view": "View",
+        "emptyOpen": "No report to review.",
+        "empty": "No report.",
+        "imageRemoved": "Image removed",
+        "comment": "Comment",
+        "noComment": "No comment.",
+        "items": "Items",
+        "itemsMeta": "{items} (mannequin aged {mannequin})",
+        "resolved": "Handled",
+        "resolvedMeta": "{date} by {admin}",
+        "withdrawHint": "Removing the image deletes it for good: no customer sees it any more, and the same outfit can be generated again.",
+        "keep": "Keep the image",
+        "withdraw": "Remove the image",
+        "toast": {
+          "kept": "Image kept, report handled.",
+          "withdrawn": "Image removed, report handled."
+        }
+      }
     },
     "imageSearch": {
       "loadError": "Unable to load image search settings.",

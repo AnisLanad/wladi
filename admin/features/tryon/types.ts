@@ -54,3 +54,34 @@ export type TryOnStats = {
   credits: { total_credits: number; total_usage: number; remaining: number } | null;
   recent: TryOnRecentRender[];
 };
+
+export type TryOnReportStatus = "open" | "kept" | "withdrawn";
+export type TryOnReportReason = "inappropriate" | "distorted" | "inaccurate" | "other";
+
+/** Image IA signalée par un client (`/api/admin/tryon/reports`). */
+export type TryOnReport = {
+  id: number;
+  status: TryOnReportStatus;
+  reason: TryOnReportReason;
+  reason_label: string;
+  comment: string;
+  customer: { id: string; name: string; email: string };
+  render: {
+    id: string;
+    /** `null` une fois l'image retirée. */
+    image_url: string | null;
+    mannequin: string;
+    items: { name: string; slot: TryOnSlot }[];
+  };
+  created_at: string;
+  resolved_at: string | null;
+  resolved_by: string | null;
+};
+
+export const TRYON_REPORT_TABS = ["open", "handled", "all"] as const;
+export type TryOnReportTab = (typeof TRYON_REPORT_TABS)[number];
+
+export type TryOnReportListResponse = {
+  data: TryOnReport[];
+  meta: { page: number; limit: number; total: number; counts: Record<TryOnReportTab, number> };
+};

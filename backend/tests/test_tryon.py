@@ -486,9 +486,10 @@ def test_request_failed_result_is_relaunched(user):
     again.refresh_from_db()
     assert again.status == TryOnResult.Status.PENDING
     assert again.error_code == "" and again.attempts == 0
-    assert TryOnRequest.objects.filter(counted=True).count() == 2
-    # Le rendu relance est de nouveau en cours : seule la demande en cours est decomptee.
-    assert services.user_quota(user)["used"] == 2
+    # Deux demandes, mais seule celle en cours est decomptee.
+    assert TryOnRequest.objects.count() == 2
+    assert TryOnRequest.objects.filter(counted=True).count() == 1
+    assert services.user_quota(user)["used"] == 1
 
 
 @pytest.mark.django_db

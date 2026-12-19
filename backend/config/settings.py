@@ -258,6 +258,7 @@ REST_FRAMEWORK = {
         "auth_otp": os.getenv("THROTTLE_AUTH_OTP", "10/min"),
         "support_contact": os.getenv("THROTTLE_SUPPORT_CONTACT", "10/hour"),
         "tryon": os.getenv("THROTTLE_TRYON", "20/min"),
+        "tryon_report": os.getenv("THROTTLE_TRYON_REPORT", "20/hour"),
         "image_search": os.getenv("THROTTLE_IMAGE_SEARCH", "10/min"),
     },
 }

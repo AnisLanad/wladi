@@ -105,6 +105,19 @@ enum TryOnStatus {
   bool get isFinal => this == succeeded || this == failed;
 }
 
+/// Motif de signalement d'une image générée (codes de l'API).
+enum TryOnReportReason {
+  inappropriate('inappropriate', 'Elle est choquante ou inappropriée'),
+  distorted('distorted', 'Elle est déformée ou ratée'),
+  inaccurate('inaccurate', 'Elle ne ressemble pas aux articles'),
+  other('other', 'Autre problème');
+
+  const TryOnReportReason(this.code, this.label);
+
+  final String code;
+  final String label;
+}
+
 /// Rendu d'une tenue sur un mannequin (`POST /api/tryon`,
 /// `GET /api/tryon/<id>`).
 @freezed
@@ -117,6 +130,9 @@ abstract class TryOnResult with _$TryOnResult {
     @Default([]) List<String> productIds,
     String? errorCode,
     String? errorMessage,
+
+    /// Signalé par ce client, en attente de traitement.
+    @Default(false) bool reported,
 
     /// Renvoyé par `POST /api/tryon` uniquement.
     TryOnQuota? quota,

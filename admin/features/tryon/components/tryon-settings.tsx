@@ -23,12 +23,9 @@ import { applyApiErrors, errorMessage } from "@/lib/forms";
 import { useFieldErrorMessage } from "@/lib/i18n";
 
 import { useTryOnSettings, useTryOnStats, useUpdateTryOnSettings } from "../hooks";
-import {
-  tryOnSettingsSchema,
-  type TryOnSettingsInput,
-  type TryOnSettingsValues,
-} from "../schemas";
+import { tryOnSettingsSchema, type TryOnSettingsInput, type TryOnSettingsValues } from "../schemas";
 import type { TryOnPeriodStats, TryOnSettings, TryOnStats } from "../types";
+import { TryOnReports } from "./tryon-reports";
 
 function toFormValues(settings: TryOnSettings): TryOnSettingsInput {
   return {
@@ -64,6 +61,7 @@ export function TryOnSettingsPanel() {
   return (
     <div className="flex flex-col gap-6">
       <TryOnSettingsEditor settings={settings.data} />
+      <TryOnReports />
       <TryOnActivity />
     </div>
   );
@@ -368,13 +366,7 @@ function TryOnStatsView({ stats }: { stats: TryOnStats }) {
 }
 
 type PeriodRow =
-  | "requests"
-  | "generations"
-  | "cacheHits"
-  | "failures"
-  | "users"
-  | "cost"
-  | "latency";
+  "requests" | "generations" | "cacheHits" | "failures" | "users" | "cost" | "latency";
 
 function PeriodTable({ today, month }: { today: TryOnPeriodStats; month: TryOnPeriodStats }) {
   const t = useTranslations("settings.tryon");

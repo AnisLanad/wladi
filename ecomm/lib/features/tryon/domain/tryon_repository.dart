@@ -14,4 +14,11 @@ abstract interface class TryOnRepository {
   });
 
   Future<TryOnResult> result(String id);
+
+  /// Signale à l'équipe Wladi l'image générée du rendu [id].
+  Future<void> report(
+    String id, {
+    required TryOnReportReason reason,
+    String comment = '',
+  });
 }

@@ -42,6 +42,7 @@ abstract final class TryOnJson {
       ).map((item) => item['product_id'] as String).toList(),
       errorCode: errorMap?['code'] as String?,
       errorMessage: errorMap?['message'] as String?,
+      reported: json['reported'] == true,
       quota: quota(json['quota']),
     );
   }
