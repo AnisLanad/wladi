@@ -47,7 +47,7 @@ export function NotificationCard({
   const content = (
     <>
       <Icon className={cn("size-6 shrink-0", iconClass)} aria-hidden />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 text-start">
         <span className={cn("truncate text-body-2 text-primary", unread && "font-medium")}>
           {title}
         </span>

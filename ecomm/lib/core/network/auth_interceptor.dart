@@ -81,6 +81,10 @@ class AuthInterceptor extends QueuedInterceptor {
     try {
       options.headers['Authorization'] = 'Bearer $newAccess';
       options.extra[_retriedFlag] = true;
+      // Un corps multipart déjà envoyé (avatar, reçu, photos d'avis) ne peut
+      // pas être relu : sans copie, le rejeu échouerait.
+      final data = options.data;
+      if (data is FormData && data.isFinalized) options.data = data.clone();
       final response = await _retryDio.fetch<dynamic>(options);
       handler.resolve(response);
     } on DioException catch (retryError) {

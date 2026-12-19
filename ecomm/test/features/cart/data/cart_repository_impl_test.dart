@@ -31,10 +31,12 @@ void main() {
 
     test('délègue quantité / sélection par id de ligne', () async {
       final l = line('a', id: 'L1');
-      when(() => remote.updateItem('L1', quantity: 3))
-          .thenAnswer((_) async => cartOf([l]));
-      when(() => remote.updateItem('L1', selected: false))
-          .thenAnswer((_) async => cartOf([l]));
+      when(
+        () => remote.updateItem('L1', quantity: 3),
+      ).thenAnswer((_) async => cartOf([l]));
+      when(
+        () => remote.updateItem('L1', selected: false),
+      ).thenAnswer((_) async => cartOf([l]));
       await repo.updateQuantity(l, 3);
       await repo.setSelected(l, false);
       verify(() => remote.updateItem('L1', quantity: 3)).called(1);
@@ -55,8 +57,9 @@ void main() {
       expect((await repo.remove(l)).isEmpty, isTrue);
       expect((await repo.selectAll(true)).items, hasLength(1));
       await repo.add(productId: 'a', quantity: 2);
-      verify(() => remote.add(productId: 'a', variantId: null, quantity: 2))
-          .called(1);
+      verify(
+        () => remote.add(productId: 'a', variantId: null, quantity: 2),
+      ).called(1);
     });
 
     test('clear renvoie un panier vide', () async {
@@ -64,23 +67,27 @@ void main() {
       expect(await repo.clear(), Cart.empty);
     });
 
-    test('mergeGuestCart sans panier local : simple fetch, pas de merge',
-        () async {
-      when(() => remote.fetch()).thenAnswer((_) async => cartOf([line('a')]));
-      final cart = await repo.mergeGuestCart();
-      expect(cart.items, hasLength(1));
-      verifyNever(() => remote.merge(any()));
-    });
+    test(
+      'mergeGuestCart sans panier local : simple fetch, pas de merge',
+      () async {
+        when(() => remote.fetch()).thenAnswer((_) async => cartOf([line('a')]));
+        final cart = await repo.mergeGuestCart();
+        expect(cart.items, hasLength(1));
+        verifyNever(() => remote.merge(any()));
+      },
+    );
 
     test('mergeGuestCart fusionne puis vide le local', () async {
       await local.write(const [GuestCartEntry(productId: 'g', quantity: 2)]);
-      when(() => remote.merge(any()))
-          .thenAnswer((_) async => cartOf([line('g', quantity: 2)]));
+      when(
+        () => remote.merge(any()),
+      ).thenAnswer((_) async => cartOf([line('g', quantity: 2)]));
       final cart = await repo.mergeGuestCart();
       expect(cart.items.single.productId, 'g');
       expect(local.read(), isEmpty);
-      final sent = verify(() => remote.merge(captureAny())).captured.single
-          as List<GuestCartEntry>;
+      final sent =
+          verify(() => remote.merge(captureAny())).captured.single
+              as List<GuestCartEntry>;
       expect(sent.single.productId, 'g');
     });
 
@@ -161,16 +168,18 @@ void main() {
       expect(local.read().first.quantity, 2);
     });
 
-    test('add : cumule avec la ligne existante (même variante résolue)',
-        () async {
-      await local.write(const [
-        GuestCartEntry(productId: 'a', variantId: 7, quantity: 2),
-      ]);
-      stubPreview();
-      await repo.add(productId: 'a', quantity: 2);
-      expect(local.read(), hasLength(1));
-      expect(local.read().single.quantity, 4);
-    });
+    test(
+      'add : cumule avec la ligne existante (même variante résolue)',
+      () async {
+        await local.write(const [
+          GuestCartEntry(productId: 'a', variantId: 7, quantity: 2),
+        ]);
+        stubPreview();
+        await repo.add(productId: 'a', quantity: 2);
+        expect(local.read(), hasLength(1));
+        expect(local.read().single.quantity, 4);
+      },
+    );
 
     test('add : produit inconnu → NotFoundFailure', () async {
       stubPreview(unknown: {'x'});
@@ -189,7 +198,11 @@ void main() {
       await expectLater(
         repo.add(productId: 'a', quantity: 2),
         throwsA(
-          isA<BusinessFailure>().having((f) => f.code, 'code', 'MAX_QUANTITY_EXCEEDED'),
+          isA<BusinessFailure>().having(
+            (f) => f.code,
+            'code',
+            'MAX_QUANTITY_EXCEEDED',
+          ),
         ),
       );
       expect(local.read().single.quantity, 4);
@@ -203,43 +216,60 @@ void main() {
       await expectLater(
         repo.add(productId: 'a', quantity: 2),
         throwsA(
-          isA<BusinessFailure>().having((f) => f.code, 'code', 'INSUFFICIENT_STOCK'),
+          isA<BusinessFailure>().having(
+            (f) => f.code,
+            'code',
+            'INSUFFICIENT_STOCK',
+          ),
         ),
       );
     });
 
     test('add : rupture / indisponible → codes dédiés', () async {
-      stubPreview(status: {
-        'oos': CartLineStatus.outOfStock,
-        'off': CartLineStatus.unavailable,
-      });
+      stubPreview(
+        status: {
+          'oos': CartLineStatus.outOfStock,
+          'off': CartLineStatus.unavailable,
+        },
+      );
       await expectLater(
         repo.add(productId: 'oos'),
-        throwsA(isA<BusinessFailure>().having((f) => f.code, 'code', 'OUT_OF_STOCK')),
+        throwsA(
+          isA<BusinessFailure>().having((f) => f.code, 'code', 'OUT_OF_STOCK'),
+        ),
       );
       await expectLater(
         repo.add(productId: 'off'),
         throwsA(
-          isA<BusinessFailure>().having((f) => f.code, 'code', 'PRODUCT_UNAVAILABLE'),
+          isA<BusinessFailure>().having(
+            (f) => f.code,
+            'code',
+            'PRODUCT_UNAVAILABLE',
+          ),
         ),
       );
     });
 
-    test('updateQuantity : diminuer toujours permis, augmenter contrôlé',
-        () async {
-      await local.write(const [
-        GuestCartEntry(productId: 'a', variantId: 7, quantity: 8),
-      ]);
-      stubPreview(max: {'a': 5});
-      final l = line('a', variantId: 7, quantity: 8, maxQuantity: 5);
-      await repo.updateQuantity(l, 6);
-      expect(local.read().single.quantity, 6);
-      await expectLater(
-        repo.updateQuantity(line('a', variantId: 7, quantity: 6, maxQuantity: 5), 7),
-        throwsA(isA<BusinessFailure>()),
-      );
-      expect(local.read().single.quantity, 6);
-    });
+    test(
+      'updateQuantity : diminuer toujours permis, augmenter contrôlé',
+      () async {
+        await local.write(const [
+          GuestCartEntry(productId: 'a', variantId: 7, quantity: 8),
+        ]);
+        stubPreview(max: {'a': 5});
+        final l = line('a', variantId: 7, quantity: 8, maxQuantity: 5);
+        await repo.updateQuantity(l, 6);
+        expect(local.read().single.quantity, 6);
+        await expectLater(
+          repo.updateQuantity(
+            line('a', variantId: 7, quantity: 6, maxQuantity: 5),
+            7,
+          ),
+          throwsA(isA<BusinessFailure>()),
+        );
+        expect(local.read().single.quantity, 6);
+      },
+    );
 
     test('setSelected, selectAll, remove', () async {
       await local.write(const [

@@ -42,9 +42,9 @@ void main() {
         repository.preferences,
       ).thenAnswer((_) async => const UserPreferences());
       final completer = Completer<UserPreferences>();
-      when(() => repository.updatePreferences(any())).thenAnswer(
-        (_) => completer.future,
-      );
+      when(
+        () => repository.updatePreferences(any()),
+      ).thenAnswer((_) => completer.future);
       final sub = container.listen(preferencesProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(preferencesProvider.future);
@@ -66,9 +66,9 @@ void main() {
       when(
         repository.preferences,
       ).thenAnswer((_) async => const UserPreferences());
-      when(() => repository.updatePreferences(any())).thenThrow(
-        const NetworkFailure(),
-      );
+      when(
+        () => repository.updatePreferences(any()),
+      ).thenThrow(const NetworkFailure());
       final sub = container.listen(preferencesProvider, (_, _) {});
       addTearDown(sub.close);
       await container.read(preferencesProvider.future);
@@ -135,9 +135,9 @@ void main() {
       );
       addTearDown(sub.close);
 
-      final result = await controller(ProfileForm.password).submit<int>(
-        () async => throw invalidPassword,
-      );
+      final result = await controller(
+        ProfileForm.password,
+      ).submit<int>(() async => throw invalidPassword);
       expect(result, isNull);
       final state = container.read(
         profileFormControllerProvider(ProfileForm.password),
@@ -186,11 +186,13 @@ void main() {
       );
       addTearDown(a.close);
       addTearDown(b.close);
-      await controller(ProfileForm.edit).submit<void>(
-        () async => throw const NetworkFailure(),
-      );
+      await controller(
+        ProfileForm.edit,
+      ).submit<void>(() async => throw const NetworkFailure());
       expect(
-        container.read(profileFormControllerProvider(ProfileForm.edit)).hasError,
+        container
+            .read(profileFormControllerProvider(ProfileForm.edit))
+            .hasError,
         isTrue,
       );
       expect(
@@ -254,9 +256,9 @@ void main() {
       when(
         repository.summary,
       ).thenAnswer((_) async => const ProfileSummary(orders: 2));
-      when(repository.pages).thenAnswer(
-        (_) async => [const ContentPage(slug: 'faq', title: 'FAQ')],
-      );
+      when(
+        repository.pages,
+      ).thenAnswer((_) async => [const ContentPage(slug: 'faq', title: 'FAQ')]);
       when(() => repository.page('faq')).thenAnswer(
         (_) async => const ContentPage(slug: 'faq', title: 'FAQ', body: 'x'),
       );

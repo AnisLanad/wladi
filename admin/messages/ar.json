@@ -1,0 +1,1733 @@
+{
+  "app": {
+    "title": "إدارة ولادي"
+  },
+  "common": {
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saveError": "فشل الحفظ. أعد المحاولة.",
+    "cancel": "إلغاء",
+    "retry": "إعادة المحاولة",
+    "sort": "ترتيب",
+    "filter": "تصفية",
+    "export": "تصدير",
+    "all": "الكل",
+    "apply": "تطبيق",
+    "reset": "إعادة تعيين",
+    "clear": "مسح",
+    "searchPlaceholder": "البحث في لوحة التحكم",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "deleting": "جارٍ الحذف…",
+    "create": "إنشاء",
+    "add": "إضافة",
+    "yes": "نعم",
+    "no": "لا",
+    "none": "لا شيء",
+    "actions": "إجراءات",
+    "remove": "إزالة",
+    "back": "رجوع",
+    "loadError": "تعذّر تحميل البيانات."
+  },
+  "validation": {
+    "required": "هذا الحقل إلزامي.",
+    "invalid": "قيمة غير صالحة.",
+    "email": "بريد إلكتروني غير صالح.",
+    "phone": "رقم هاتف غير صالح.",
+    "tooLong": "هذا النص طويل جدًا.",
+    "passwordMin": "8 أحرف على الأقل.",
+    "passwordMismatch": "كلمتا المرور غير متطابقتين.",
+    "imageType": "صيغة غير مدعومة (PNG أو JPEG أو WebP).",
+    "imageTooLarge": "يجب ألا يتجاوز حجم الصورة 2 ميغابايت.",
+    "price": "مبلغ غير صالح (مثال: 3500.00).",
+    "integer": "يُنتظر عدد صحيح موجب.",
+    "url": "رابط URL غير صالح.",
+    "hex": "الصيغة المطلوبة: #RRGGBB.",
+    "catalogImageTooLarge": "يجب ألا يتجاوز حجم الصورة 5 ميغابايت.",
+    "imageRequired": "الصورة إلزامية.",
+    "days": "الصيغة المطلوبة: «2-4» أو «3» (أيام عمل).",
+    "hours": "عدد الساعات بين 1 و720.",
+    "paymentMethodRequired": "يجب أن تبقى وسيلة دفع واحدة على الأقل مفعّلة.",
+    "futureDate": "يجب أن يكون التاريخ في المستقبل.",
+    "minutes": "عدد الدقائق بين 1 و1440.",
+    "attempts": "عدد صحيح بين 1 و20.",
+    "hoursOrZero": "عدد الساعات بين 0 و720 (0 = معطّل).",
+    "slug": "أحرف صغيرة وأرقام وشرطات فقط.",
+    "wilayaRequired": "اختر ولاية واحدة على الأقل.",
+    "categoryRequired": "اختر فئة واحدة على الأقل.",
+    "templateVariable": "متغيّر غير معروف: استخدم '{order_id}' أو '{client_name}' أو '{tracking_number}' أو '{total}' أو '{reason}'.",
+    "serviceAccount": "ملف JSON لحساب الخدمة غير صالح (يُنتظر المفتاح «private_key»).",
+    "couponCode": "من 3 إلى 40 حرفًا: أحرف أو أرقام أو - أو _.",
+    "percent": "نسبة مئوية بين 0 و100.",
+    "endAfterStart": "يجب أن تكون النهاية بعد البداية.",
+    "productsRequired": "اختر منتجًا واحدًا على الأقل."
+  },
+  "nav": {
+    "main": "التنقل الرئيسي",
+    "secondary": "المساعدة والإعدادات",
+    "dashboard": "لوحة التحكم",
+    "catalogue": "الكتالوج",
+    "orders": "الطلبات",
+    "confirmations": "التأكيدات",
+    "validations": "المصادقات",
+    "reviews": "التقييمات",
+    "notifications": "الإشعارات",
+    "help": "المساعدة",
+    "settings": "الإعدادات",
+    "profile": "ملفي الشخصي",
+    "activity": "سجل النشاط",
+    "logout": "تسجيل الخروج",
+    "language": "اللغة",
+    "userMenu": "قائمة الحساب",
+    "languages": {
+      "fr": "Français",
+      "en": "English",
+      "ar": "العربية"
+    },
+    "promotions": "العروض الترويجية",
+    "customers": "العملاء"
+  },
+  "auth": {
+    "title": "تسجيل الدخول إلى لوحة الإدارة",
+    "subtitle": "مخصّص لمسؤولي المتجر فقط.",
+    "email": "البريد الإلكتروني",
+    "emailPlaceholder": "admin@demo.app",
+    "password": "كلمة المرور",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "submit": "تسجيل الدخول",
+    "submitting": "جارٍ تسجيل الدخول…",
+    "errors": {
+      "INVALID_CREDENTIALS": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "ADMIN_ONLY": "لا يملك هذا الحساب صلاحية الوصول إلى لوحة الإدارة.",
+      "EMAIL_NOT_VERIFIED": "البريد الإلكتروني غير مُؤكَّد. تم إرسال رمز تحقق إليك.",
+      "TOO_MANY_REQUESTS": "محاولات كثيرة جدًا. أعد المحاولة بعد دقيقة.",
+      "NETWORK_ERROR": "تعذّر الوصول إلى الخادم. تحقق من تشغيل الـ API.",
+      "generic": "تعذّر تسجيل الدخول. أعد المحاولة."
+    }
+  },
+  "notifications": {
+    "bell": "الإشعارات",
+    "bellUnread": "الإشعارات ({count} غير مقروءة)",
+    "title": "الإشعارات",
+    "markAllRead": "تعليم الكل كمقروء",
+    "empty": "لا توجد إشعارات.",
+    "error": "تعذّر تحميل الإشعارات.",
+    "nav": {
+      "label": "أقسام الإشعارات",
+      "push": "الإشعارات الفورية",
+      "templates": "قوالب الرسائل التلقائية"
+    },
+    "audiences": {
+      "all": "جميع المستخدمين",
+      "by_wilaya": "حسب المنطقة",
+      "by_category_interest": "حسب الاهتمام بالفئة",
+      "active_30d": "النشطون (30 يومًا)",
+      "inactive_30d": "غير النشطين (30 يومًا)",
+      "new_30d": "الجدد (< 30 يومًا)"
+    },
+    "campaignStatus": {
+      "draft": "مسودة",
+      "scheduled": "مجدولة",
+      "sent": "مُرسلة",
+      "cancelled": "ملغاة"
+    },
+    "channels": {
+      "push": "Push",
+      "sms": "SMS"
+    },
+    "triggers": {
+      "received": "مستلمة",
+      "confirmed": "مؤكَّدة",
+      "preparing": "قيد التحضير",
+      "shipped": "مشحونة",
+      "out_for_delivery": "قيد التوصيل",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغاة",
+      "receipt_approved": "تم قبول الوصل",
+      "receipt_rejected": "تم رفض الوصل"
+    },
+    "push": {
+      "audience": "الجمهور المستهدف",
+      "estimate": "التقدير: {value}",
+      "estimating": "جارٍ التقدير…",
+      "users": "{count, plural, =0 {لا يوجد أي مستخدم} one {{formatted} مستخدم} other {{formatted} مستخدمين}}",
+      "addWilaya": "إضافة ولاية",
+      "selectedWilayas": "الولايات المستهدفة",
+      "removeWilaya": "إزالة {name}",
+      "categories": "الفئات المستهدفة",
+      "categoriesHint": "العملاء الذين أضافوا إلى المفضلة أو طلبوا منتجًا من هذه الفئات (بما فيها الفئات الفرعية).",
+      "fcmMissing": "Firebase غير متصل: سيظهر الإشعار داخل التطبيق فقط، دون إشعار فوري.",
+      "fcmMissingLink": "ربط Firebase",
+      "content": "محتوى الرسالة",
+      "titleLabel": "العنوان ({count}/{max} حرفًا)",
+      "titlePlaceholder": "تخفيضات خاطفة — خصم يصل إلى 30 % في نهاية هذا الأسبوع!",
+      "bodyLabel": "الرسالة ({count}/{max} حرفًا)",
+      "bodyPlaceholder": "اكتشف تشكيلتنا من المنتجات المخفّضة. العرض ساري حتى مساء الأحد.",
+      "languageAndSend": "اللغة والإرسال",
+      "language": "لغة الواجهة",
+      "languageHint": "لغة واجهة المستلمين (حسب تفضيلهم في التطبيق).",
+      "languages": {
+        "all": "الكل",
+        "fr": "الفرنسية",
+        "en": "الإنجليزية"
+      },
+      "sendMode": "طريقة الإرسال",
+      "sendNow": "إرسال الآن",
+      "schedule": "جدولة الإرسال",
+      "scheduledAt": "تاريخ ووقت الإرسال",
+      "submit": "إرسال الإشعار",
+      "submitSchedule": "جدولة الإشعار",
+      "preview": "معاينة",
+      "previewTitle": "عنوان الإشعار",
+      "previewBody": "نص الرسالة…",
+      "previewMeta": "{store} · الآن",
+      "summary": "ملخص الإرسال",
+      "recipients": "المستلمون",
+      "segment": "الشريحة",
+      "send": "الإرسال",
+      "immediate": "فوري",
+      "scheduled": "مجدول",
+      "devices": "{count, plural, =0 {لا يوجد أي جهاز مسجّل} one {# جهاز مسجّل} other {# أجهزة مسجّلة}} لهذه الشريحة.",
+      "confirmTitle": "إرسال الإشعار؟",
+      "confirmScheduleTitle": "جدولة الإشعار؟",
+      "confirmDescription": "الشريحة «{segment}»: {value}. لا يمكن التراجع عن هذا الإجراء بعد الإرسال.",
+      "sending": "جارٍ الإرسال…",
+      "sentToast": "تم إرسال الإشعار إلى {count, plural, =0 {لا أحد} one {# مستخدم} other {# مستخدمين}} ({pushed} إشعار فوري تم تسليمه).",
+      "scheduledToast": "تمت جدولة الإشعار في {date}.",
+      "sendError": "فشل إرسال الإشعار."
+    },
+    "history": {
+      "title": "الحملات الأخيرة",
+      "description": "الإرسالات السابقة والمجدولة.",
+      "empty": "لا توجد حملات حاليًا.",
+      "columns": {
+        "title": "الرسالة",
+        "audience": "الجمهور",
+        "status": "الحالة",
+        "date": "التاريخ",
+        "recipients": "المستلمون"
+      },
+      "delivered": "{recipients} · {pushed} إشعار فوري",
+      "cancel": "إلغاء الإرسال",
+      "cancelTitle": "إلغاء الإرسال المجدول؟",
+      "cancelDescription": "لن يتم إرسال الحملة «{title}».",
+      "cancelled": "تم إلغاء الإرسال."
+    },
+    "templates": {
+      "hint": "رسائل تُرسل تلقائيًا إلى العميل في كل مرحلة من مراحل طلبه، باللغة المختارة في التطبيق.",
+      "channelFilter": "تصفية حسب القناة",
+      "add": "قالب جديد",
+      "empty": "لا توجد قوالب.",
+      "columns": {
+        "status": "الحالة",
+        "message": "الرسالة",
+        "active": "مفعّل",
+        "action": "إجراء"
+      },
+      "toggle": "تفعيل القالب {trigger} ({channel})",
+      "editLabel": "تعديل القالب {trigger} ({channel})",
+      "activated": "تم تفعيل القالب.",
+      "deactivated": "تم تعطيل القالب.",
+      "createTitle": "قالب جديد",
+      "editTitle": "القالب «{trigger}» · {channel}",
+      "dialogHint": "يتم استبدال المتغيرات الموجودة بين الأقواس المعقوفة عند الإرسال.",
+      "fields": {
+        "trigger": "الحدث",
+        "channel": "القناة",
+        "titleFr": "العنوان (FR)",
+        "titleEn": "العنوان (EN)",
+        "messageFr": "الرسالة (FR)",
+        "messageEn": "الرسالة (EN)",
+        "active": "قالب مفعّل"
+      },
+      "messageEnHint": "إذا تُرك فارغًا: تُرسل الرسالة الفرنسية.",
+      "variables": "المتغيرات:",
+      "variableHints": {
+        "order_id": "رقم الطلب",
+        "client_name": "الاسم الأول للعميل",
+        "tracking_number": "رقم تتبع Yalidine",
+        "total": "المبلغ الإجمالي",
+        "reason": "السبب (إلغاء، رفض الوصل)"
+      },
+      "preview": "معاينة",
+      "saved": "تم حفظ القالب.",
+      "deleteTitle": "حذف هذا القالب؟",
+      "deleteDescription": "لن تُرسل أي رسالة بعد الآن عبر هذه القناة لهذا الحدث.",
+      "deleted": "تم حذف القالب."
+    }
+  },
+  "table": {
+    "selectAll": "تحديد الكل",
+    "selectRow": "تحديد الصف",
+    "empty": "لا توجد نتائج.",
+    "error": "تعذّر تحميل البيانات.",
+    "retry": "إعادة المحاولة",
+    "pagination": "ترقيم الصفحات",
+    "previous": "الصفحة السابقة",
+    "next": "الصفحة التالية",
+    "page": "الصفحة {page}"
+  },
+  "dashboard": {
+    "title": "نظرة عامة",
+    "greeting": "مرحبًا {name}! إليك آخر المستجدات",
+    "period": {
+      "label": "فترة المؤشرات",
+      "week": "آخر 7 أيام",
+      "month": "آخر 30 يومًا",
+      "custom": "مخصّصة",
+      "from": "من",
+      "to": "إلى",
+      "apply": "تطبيق"
+    },
+    "comparison": {
+      "week": "مقارنة بالأسبوع السابق",
+      "month": "مقارنة بالـ 30 يومًا السابقة",
+      "custom": "مقارنة بالفترة السابقة",
+      "yesterday": "مقارنة بالأمس"
+    },
+    "points": "نقطة",
+    "kpis": {
+      "revenue": "رقم الأعمال",
+      "ordersToday": "طلبات اليوم",
+      "confirmationRate": "نسبة التأكيد",
+      "totalTransactions": "إجمالي المعاملات"
+    },
+    "recentOrders": {
+      "title": "الطلبات الأخيرة",
+      "viewAll": "عرض الكل",
+      "empty": "لا توجد طلبات حاليًا.",
+      "columns": {
+        "number": "رقم الطلب",
+        "client": "العميل",
+        "wilaya": "الولاية",
+        "status": "الحالة",
+        "total": "الإجمالي",
+        "delivery": "التوصيل"
+      },
+      "mode": {
+        "home": "إلى المنزل",
+        "stopdesk": "مكتب الاستلام (Stop-desk)"
+      }
+    },
+    "alerts": {
+      "title": "تنبيهات معلّقة",
+      "none": "لا توجد تنبيهات: كل شيء محدَّث.",
+      "toConfirm": {
+        "title": "{count, plural, one {# طلب بحاجة إلى تأكيد} other {# طلبات بحاجة إلى تأكيد}}",
+        "overdue": "تم تجاوز المهلة · إجراء مطلوب",
+        "onTime": "يجب الاتصال خلال {hours} ساعة"
+      },
+      "receipts": {
+        "title": "{count, plural, one {# وصل معلّق} other {# وصولات معلّقة}}",
+        "description": "مصادقة يدوية مطلوبة",
+        "overdue": "مصادقة يدوية مطلوبة · {count} متأخرة"
+      },
+      "outOfStock": {
+        "title": "{count, plural, one {# منتج نفد من المخزون} other {# منتجات نفدت من المخزون}}",
+        "more": "و{count} أخرى"
+      },
+      "lowStock": {
+        "title": "{count, plural, one {# منتج بمخزون منخفض} other {# منتجات بمخزون منخفض}}",
+        "description": "{threshold} وحدة أو أقل"
+      }
+    },
+    "chart": {
+      "title": "رقم الأعمال اليومي",
+      "total": "إجمالي الفترة: {amount}",
+      "seriesLabel": "السلسلة المعروضة",
+      "revenue": "رقم الأعمال المحصَّل",
+      "transactions": "المعاملات",
+      "orders": "{count, plural, =0 {لا توجد طلبات} one {# طلب} other {# طلبات}}",
+      "date": "التاريخ",
+      "ordersColumn": "الطلبات"
+    }
+  },
+  "comingSoon": {
+    "title": "متوفر قريبًا",
+    "dashboard": "المؤشرات والطلبات الأخيرة والتنبيهات ستتوفر مع وحدة «لوحة تحكم الإدارة والتقارير».",
+    "catalogue": "إدارة الفئات والمنتجات ستتوفر مع وحدة «الكتالوج».",
+    "orders": "قائمة الطلبات وتفاصيلها ستتوفر مع وحدة «الطلب والدفع».",
+    "validations": "المصادقة على وصولات CCP ستتوفر مع وحدة «الطلب والدفع».",
+    "settings_payment": "وسائل الدفع ستتوفر مع وحدة «إعدادات المتجر»."
+  },
+  "settings": {
+    "tabs": {
+      "label": "أقسام الإعدادات",
+      "general": "عام",
+      "delivery": "التوصيل",
+      "payment": "الدفع",
+      "workflow": "سير العمل",
+      "integrations": "التكاملات"
+    },
+    "general": {
+      "loadError": "تعذّر تحميل الإعدادات.",
+      "storeInfo": "معلومات المتجر",
+      "storeName": "اسم المتجر",
+      "email": "البريد الإلكتروني",
+      "phone": "الهاتف",
+      "timezone": "المنطقة الزمنية",
+      "currency": "العملة",
+      "currencies": {
+        "DZD": "DZD — الدينار الجزائري",
+        "EUR": "EUR — اليورو",
+        "USD": "USD — الدولار الأمريكي"
+      },
+      "interfaceLanguage": "لغة الواجهة",
+      "interfaceLanguageHint": "اللغة الافتراضية للمتجر ولوحة الإدارة.",
+      "about": "حول",
+      "logo": "شعار المتجر",
+      "storeLabel": "متجر إلكتروني",
+      "changeLogo": "تغيير الشعار",
+      "removeLogo": "إزالة",
+      "language": "اللغة",
+      "saved": "تم حفظ الإعدادات."
+    },
+    "delivery": {
+      "loadError": "تعذّر تحميل إعدادات التوصيل.",
+      "rates": "أسعار التوصيل",
+      "homeFee": "التوصيل إلى المنزل (DA)",
+      "stopdeskFee": "الاستلام من مكتب Stop-desk (DA)",
+      "freeFrom": "توصيل مجاني ابتداءً من (DA) — اتركه فارغًا للتعطيل",
+      "freeFromPlaceholder": "مثال: 10 000",
+      "homeDays": "مدة التوصيل إلى المنزل",
+      "stopdeskDays": "مدة الاستلام من مكتب Stop-desk",
+      "daysHint": "بأيام العمل، مثال: 2-4",
+      "daysValue": "{days} يوم",
+      "excluded": "الولايات المستثناة من التوصيل",
+      "excludedHint": "لن تظهر هذه الولايات عند تقديم الطلب.",
+      "addWilaya": "إضافة ولاية",
+      "removeWilaya": "إزالة {name} من الولايات المستثناة",
+      "noneExcluded": "التوصيل متاح إلى جميع الولايات.",
+      "summary": "ملخص الأسعار",
+      "summaryHome": "المنزل",
+      "summaryStopdesk": "Stop-desk",
+      "summaryFree": "توصيل مجاني ابتداءً من",
+      "never": "أبدًا",
+      "summaryExcluded": "الولايات المستثناة",
+      "lastUpdate": "آخر تحديث: {date}",
+      "lastUpdateBy": "آخر تحديث: {date} بواسطة {user}",
+      "saved": "تم حفظ إعدادات التوصيل."
+    },
+    "integrations": {
+      "loadError": "تعذّر تحميل التكامل.",
+      "deliveryTitle": "التوصيل",
+      "deliveryHint": "شركات النقل المرتبطة بالمتجر. يمكن إضافة شركات نقل أخرى لاحقًا.",
+      "otherTitle": "تكاملات أخرى",
+      "connected": "متصل",
+      "disconnected": "غير متصل",
+      "yalidine": {
+        "title": "Yalidine Express",
+        "description": "شركة النقل الرئيسية — تتبّع في الوقت الفعلي",
+        "apiId": "معرّف API (X-API-ID)",
+        "apiToken": "رمز API (X-API-TOKEN)",
+        "connect": "ربط",
+        "connecting": "جارٍ الربط…",
+        "connectedToast": "تم ربط Yalidine.",
+        "test": "اختبار الاتصال",
+        "testing": "جارٍ الاختبار…",
+        "testOk": "تم الاتصال بـ Yalidine بنجاح.",
+        "testFailed": "فشل اختبار الاتصال.",
+        "disconnect": "فصل",
+        "disconnectTitle": "فصل Yalidine؟",
+        "disconnectDescription": "سيتم حذف بيانات الاعتماد: لن تُعرض مكاتب Stop-desk على العملاء ولن يكون بالإمكان إنشاء الطرود تلقائيًا.",
+        "disconnectedToast": "تم فصل Yalidine.",
+        "shipments": "الطرود هذا الشهر",
+        "delivered": "تم تسليمها",
+        "returned": "مُرتجعة",
+        "statsHint": "إحصائيات الشهر الجاري (المصدر: Yalidine).",
+        "statsUnavailable": "إحصائيات Yalidine غير متاحة حاليًا.",
+        "connectedSince": "تم الربط في {date} بواسطة {user}",
+        "lastError": "آخر خطأ: {error}"
+      },
+      "otherHint": "الإشعارات الفورية للتطبيق ورسائل البريد والرسائل النصية التلقائية.",
+      "connectedSinceShort": "تم الربط في {date} بواسطة {user}",
+      "lastError": "آخر خطأ: {error}",
+      "test": "اختبار الاتصال",
+      "testing": "جارٍ الاختبار…",
+      "testOk": "تم الاتصال بـ {name} بنجاح.",
+      "testFailed": "فشل اختبار الاتصال.",
+      "disconnect": "فصل",
+      "disconnectTitle": "فصل {name}؟",
+      "disconnectedToast": "تم فصل {name}.",
+      "fcm": {
+        "title": "Firebase Cloud Messaging",
+        "description": "الإشعارات الفورية لتطبيق الهاتف",
+        "serviceAccount": "حساب الخدمة (JSON)",
+        "serviceAccountHint": "وحدة تحكم Firebase › إعدادات المشروع › حسابات الخدمة › إنشاء مفتاح خاص جديد. المفتاح مُشفَّر ولن يُعرض مجددًا.",
+        "importFile": "استيراد ملف JSON",
+        "connect": "ربط",
+        "connecting": "جارٍ الربط…",
+        "connectedToast": "تم ربط Firebase.",
+        "projectId": "مشروع Firebase",
+        "clientEmail": "حساب الخدمة",
+        "devices": "{count, plural, =0 {لا يوجد أي جهاز مسجّل} one {{formatted} جهاز مسجّل} other {{formatted} أجهزة مسجّلة}}.",
+        "disconnectDescription": "لن تُرسل الإشعارات الفورية بعد الآن: ستبقى ظاهرة داخل التطبيق."
+      },
+      "smtp": {
+        "title": "البريد الإلكتروني (SMTP)",
+        "description": "رموز التحقق ورسائل الطلبات المرسلة إلى العملاء",
+        "host": "خادم SMTP",
+        "hostHint": "يقدّمه مزوّد خدمة البريد (Brevo، Gmail، Mailgun…).",
+        "port": "المنفذ",
+        "encryption": "التشفير",
+        "encryptions": {
+          "tls": "STARTTLS (المنفذ 587)",
+          "ssl": "SSL/TLS (المنفذ 465)",
+          "none": "بدون"
+        },
+        "username": "اسم المستخدم",
+        "password": "كلمة المرور / مفتاح SMTP",
+        "passwordHint": "مشفّرة ولن تُعرض مجددًا.",
+        "from_email": "عنوان المُرسِل",
+        "fromEmailHint": "يجب اعتماده لدى مزوّد البريد.",
+        "from_name": "اسم المُرسِل",
+        "fromNamePlaceholder": "اسم المتجر",
+        "sender": "المُرسِل",
+        "connect": "ربط",
+        "connecting": "جارٍ الربط…",
+        "connectedToast": "تم ربط خادم البريد.",
+        "testSent": "تم الاتصال بنجاح: أُرسلت إليك رسالة تجريبية.",
+        "disconnectDescription": "لن تُرسل رسائل البريد (رموز التحقق، الطلبات) إلى العملاء بعد الآن."
+      },
+      "sms": {
+        "title": "مزوّد الرسائل النصية (اختياري)",
+        "description": "رسائل نصية تلقائية للعملاء الذين وافقوا على استقبالها",
+        "provider": "المزوّد",
+        "providerHint": "مشغّلون آخرون (Mobilis…): قريبًا.",
+        "sender": "المُرسِل",
+        "senderHint": "رقم أو اسم المُرسِل المعتمد لدى المزوّد.",
+        "accountSid": "معرّف الحساب (Account SID)",
+        "authToken": "رمز المصادقة",
+        "connect": "ربط",
+        "connecting": "جارٍ الربط…",
+        "connectedToast": "تم ربط مزوّد الرسائل النصية.",
+        "disconnectDescription": "لن تُرسل الرسائل النصية التلقائية بعد الآن."
+      }
+    },
+    "payment": {
+      "loadError": "تعذّر تحميل إعدادات الدفع.",
+      "saved": "تم حفظ إعدادات الدفع.",
+      "methods": "وسائل الدفع المقبولة",
+      "cod": "الدفع عند الاستلام",
+      "codDescription": "يدفع العميل نقدًا عند استلام الطرد.",
+      "bankTransfer": "الدفع بالوصل (تحويل / CCP)",
+      "bankTransferDescription": "يرسل العميل وصل التحويل ليتم التحقق منه يدويًا.",
+      "bankDetails": "المعلومات البنكية (تُعرض للعميل)",
+      "bankName": "البنك",
+      "bankNamePlaceholder": "CPA — القرض الشعبي الجزائري",
+      "ccpAccount": "حساب CCP",
+      "rib": "RIB / رقم الحساب",
+      "accountHolder": "صاحب الحساب",
+      "validationHours": "مهلة المصادقة على الوصولات (بالساعات)",
+      "validationHoursHint": "تُعرض للعميل؛ وبعد تجاوزها يُرسل تنبيه إلى المسؤولين.",
+      "preview": "معاينة العميل — الدفع",
+      "previewBank": "البنك",
+      "previewCcp": "حساب CCP",
+      "previewRib": "RIB",
+      "previewHolder": "صاحب الحساب",
+      "previewValidation": "المصادقة خلال {hours} ساعة",
+      "activeModes": "الطرق المفعّلة",
+      "noActiveMode": "لا توجد وسيلة دفع مفعّلة.",
+      "lastUpdateBy": "آخر تحديث: {date} بواسطة {user}",
+      "lastUpdate": "آخر تحديث: {date}"
+    },
+    "workflow": {
+      "loadError": "تعذّر تحميل إعدادات سير العمل.",
+      "saved": "تم حفظ إعدادات سير العمل.",
+      "phoneConfirmation": "التأكيد الهاتفي",
+      "autoConfirmation": "التأكيد التلقائي",
+      "autoConfirmationDescription": "يتم تأكيد الطلبات دون مكالمة هاتفية. غير مستحسن.",
+      "stockManagement": "إدارة المخزون",
+      "autoUnpublish": "إلغاء النشر تلقائيًا عند نفاد المخزون كليًا",
+      "autoUnpublishDescription": "يعود المنتج إلى حالة المسودة عندما تصبح جميع متغيراته عند 0 (باستثناء الطلب المسبق).",
+      "fields": {
+        "callback_delay_minutes": "المهلة قبل إعادة الاتصال (دقيقة)",
+        "max_attempts_before_cancellation": "الحد الأقصى للمحاولات قبل الإلغاء",
+        "confirmation_deadline_hours": "مهلة التأكيد (ساعة)",
+        "critical_stock_threshold": "حدّ تنبيه المخزون (وحدات)",
+        "auto_cancel_hours_without_restock": "إلغاء تلقائي إذا لم يُعَد تزويد المخزون (ساعة)"
+      },
+      "hints": {
+        "callback_delay_minutes": "بعد مكالمة دون رد.",
+        "confirmation_deadline_hours": "بعد تجاوزها، يُرسل تنبيه «طلبات بحاجة إلى تأكيد — تم تجاوز المهلة».",
+        "critical_stock_threshold": "يظهر تنبيه في لوحة التحكم عند النزول تحت هذا الحد.",
+        "auto_cancel_hours_without_restock": "طلبات الطلب المسبق غير المغطاة بالمخزون؛ 0 = معطّل."
+      },
+      "summary": "الملخص",
+      "summaryPhone": "يتم تأكيد كل طلب عبر الهاتف.",
+      "summaryAuto": "التأكيد التلقائي مفعّل: لا يتم الاتصال بأي طلب.",
+      "summaryAttempts": "الإلغاء بعد {attempts} مكالمة دون رد، مع إعادة الاتصال كل {minutes} دقيقة.",
+      "summaryUnpublish": "يُلغى نشر المنتجات النافدة كليًا.",
+      "summaryKeep": "تبقى المنتجات النافدة منشورة.",
+      "lastUpdateBy": "آخر تحديث: {date} بواسطة {user}",
+      "lastUpdate": "آخر تحديث: {date}"
+    }
+  },
+  "profile": {
+    "loadError": "تعذّر تحميل ملفك الشخصي.",
+    "roles": {
+      "admin": "مسؤول أعلى",
+      "customer": "عميل"
+    },
+    "personal": {
+      "title": "المعلومات الشخصية",
+      "saved": "تم تحديث الملف الشخصي.",
+      "avatarSaved": "تم تحديث صورة الملف الشخصي.",
+      "changeAvatar": "تغيير صورة الملف الشخصي",
+      "firstName": "الاسم",
+      "lastName": "اللقب",
+      "email": "البريد الإلكتروني",
+      "emailHint": "لا يمكن تعديل البريد الإلكتروني لتسجيل الدخول من هنا.",
+      "phone": "الهاتف"
+    },
+    "password": {
+      "title": "كلمة المرور",
+      "description": "سيتم تسجيل خروجك من جلساتك الأخرى.",
+      "current": "كلمة المرور الحالية",
+      "new": "كلمة المرور الجديدة",
+      "confirm": "تأكيد كلمة المرور الجديدة",
+      "saved": "تم تغيير كلمة المرور.",
+      "invalidCurrent": "كلمة المرور الحالية غير صحيحة."
+    },
+    "preferences": {
+      "title": "تفضيلات الإشعارات",
+      "description": "اختر التنبيهات التي تظهر في الجرس.",
+      "notify_new_orders": {
+        "label": "الطلبات الجديدة",
+        "description": "تنبيه عند كل طلب جديد."
+      },
+      "notify_pending_receipts": {
+        "label": "الوصولات المعلّقة",
+        "description": "وصل CCP بانتظار مصادقتك."
+      },
+      "notify_stock_alerts": {
+        "label": "تنبيهات المخزون",
+        "description": "منتجات تحت حدّ التنبيه."
+      },
+      "notify_weekly_reports": {
+        "label": "التقارير الأسبوعية",
+        "description": "ملخص أداء الأسبوع."
+      }
+    },
+    "security": {
+      "title": "الأمان",
+      "twoFactor": "المصادقة الثنائية (2FA)",
+      "twoFactorHint": "رمز للاستخدام مرة واحدة عند تسجيل الدخول.",
+      "twoFactorSoon": "متوفر قريبًا",
+      "sessions": "الجلسات النشطة",
+      "sessionsError": "تعذّر تحميل الجلسات.",
+      "current": "الحالية",
+      "revoke": "إلغاء",
+      "revokeTitle": "إلغاء هذه الجلسة؟",
+      "revokeDescription": "سيتم تسجيل خروج الجهاز «{device}».",
+      "revoked": "تم إلغاء الجلسة."
+    },
+    "account": {
+      "title": "الحساب",
+      "role": "الدور",
+      "createdAt": "تاريخ الإنشاء",
+      "lastLogin": "آخر تسجيل دخول",
+      "twoFactor": "2FA",
+      "twoFactorDisabled": "معطّلة",
+      "delete": "حذف هذا الحساب",
+      "deleteTitle": "حذف حساب المسؤول الخاص بك؟",
+      "deleteDescription": "سيتم تعطيل حسابك وإغلاق جميع جلساتك. يجب على مسؤول آخر إعادة تفعيله.",
+      "deleteConfirm": "حذف",
+      "lastAdmin": "لا يمكن حذف آخر حساب مسؤول."
+    }
+  },
+  "activity": {
+    "empty": "لا توجد إجراءات مسجّلة.",
+    "columns": {
+      "date": "التاريخ",
+      "actor": "المسؤول",
+      "action": "الإجراء",
+      "target": "الهدف",
+      "changes": "الحقول المعدّلة",
+      "ip": "IP"
+    },
+    "sort": {
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "action": "الإجراء (أ ← ي)",
+      "actor": "المسؤول (أ ← ي)"
+    },
+    "filters": {
+      "title": "تصفية السجل",
+      "domain": "المجال",
+      "dateFrom": "من",
+      "dateTo": "إلى"
+    },
+    "actions": {
+      "settings_update": "تعديل الإعدادات",
+      "profile_update": "تعديل الملف الشخصي",
+      "profile_password_change": "تغيير كلمة المرور",
+      "session_revoke": "إلغاء جلسة",
+      "account_delete": "حذف الحساب",
+      "customer_deactivate": "تعطيل عميل",
+      "customer_activate": "إعادة تفعيل عميل",
+      "order_cancel": "إلغاء طلب",
+      "order_status_confirmed": "تأكيد طلب",
+      "order_status_preparing": "طلب قيد التحضير",
+      "order_status_shipped": "شحن طلب",
+      "order_status_out_for_delivery": "طلب قيد التوصيل",
+      "order_status_delivered": "تسليم طلب",
+      "receipt_approve": "قبول وصل",
+      "receipt_reject": "رفض وصل",
+      "product_create": "إنشاء منتج",
+      "product_update": "تعديل منتج",
+      "product_delete": "حذف منتج",
+      "product_publish": "نشر منتج",
+      "product_archive": "أرشفة منتج",
+      "product_unpublish": "إلغاء نشر منتج",
+      "category_delete": "حذف فئة",
+      "coupon_create": "إنشاء رمز ترويجي",
+      "coupon_update": "تعديل رمز ترويجي",
+      "coupon_delete": "حذف رمز ترويجي",
+      "promotion_create": "إنشاء عرض ترويجي",
+      "promotion_update": "تعديل عرض ترويجي",
+      "promotion_delete": "حذف عرض ترويجي",
+      "review_approve": "قبول تقييم",
+      "review_reject": "رفض تقييم",
+      "review_delete": "حذف تقييم",
+      "campaign_create": "إنشاء حملة",
+      "campaign_send": "إرسال حملة",
+      "settings_delivery_update": "تعديل التوصيل",
+      "settings_payment_update": "تعديل الدفع",
+      "settings_workflow_update": "تعديل سير العمل",
+      "integration_connect": "ربط تكامل",
+      "integration_disconnect": "فصل تكامل"
+    },
+    "domains": {
+      "order": "الطلبات",
+      "receipt": "الوصولات",
+      "confirmation": "التأكيدات",
+      "product": "المنتجات",
+      "category": "الفئات",
+      "color": "الألوان",
+      "brand": "العلامات التجارية",
+      "coupon": "الرموز الترويجية",
+      "promotion": "العروض الترويجية",
+      "review": "التقييمات",
+      "campaign": "الحملات",
+      "notification_template": "قوالب الإشعارات",
+      "page": "الصفحات",
+      "support": "الدعم",
+      "settings": "الإعدادات",
+      "profile": "الملف الشخصي",
+      "session": "الجلسات",
+      "account": "الحساب",
+      "integration": "التكاملات",
+      "customer": "العملاء"
+    }
+  },
+  "catalog": {
+    "nav": {
+      "label": "أقسام الكتالوج",
+      "products": "المنتجات",
+      "categories": "الفئات",
+      "brands": "العلامات التجارية",
+      "colors": "الألوان",
+      "banners": "اللافتات",
+      "promoStrips": "الأشرطة الترويجية"
+    },
+    "status": {
+      "draft": "مسودة",
+      "published": "منشور",
+      "archived": "مؤرشف",
+      "scheduled": "مجدول",
+      "out_of_stock": "نفد المخزون",
+      "backorder": "طلب مسبق",
+      "in_stock": "متوفر"
+    },
+    "list": {
+      "create": "إنشاء منتج",
+      "tabsLabel": "تصفية حسب الحالة",
+      "tabs": {
+        "all": "الكل",
+        "published": "المنشورة",
+        "out_of_stock": "النافدة",
+        "drafts": "المسودات",
+        "archived": "المؤرشفة"
+      },
+      "columns": {
+        "product": "المنتج",
+        "category": "الفئة",
+        "qty": "الكمية",
+        "date": "التاريخ",
+        "price": "السعر",
+        "status": "الحالة",
+        "action": "إجراء"
+      },
+      "sort": {
+        "newest": "الأحدث",
+        "oldest": "الأقدم",
+        "nameAsc": "الاسم (أ ← ي)",
+        "nameDesc": "الاسم (ي ← أ)",
+        "priceAsc": "السعر تصاعديًا",
+        "priceDesc": "السعر تنازليًا",
+        "stockAsc": "الكمية تصاعديًا",
+        "stockDesc": "الكمية تنازليًا",
+        "bestSellers": "الأكثر مبيعًا"
+      },
+      "filters": {
+        "title": "تصفية المنتجات",
+        "category": "الفئة",
+        "brand": "العلامة التجارية",
+        "status": "الحالة",
+        "stockStatus": "المخزون"
+      },
+      "empty": "لا توجد منتجات.",
+      "noSku": "بدون SKU",
+      "editLabel": "تعديل {name}",
+      "deleteLabel": "حذف {name}",
+      "deleteTitle": "حذف هذا المنتج؟",
+      "deleteDescription": "سيتم حذف «{name}» نهائيًا. لا يمكن التراجع عن هذا الإجراء.",
+      "deleted": "تم حذف المنتج.",
+      "deleteError": "فشل الحذف.",
+      "selected": "{count, plural, one {# منتج محدّد} other {# منتجات محدّدة}}",
+      "clearSelection": "إلغاء التحديد",
+      "bulk": {
+        "publish": "نشر",
+        "archive": "أرشفة",
+        "draft": "إعادة إلى مسودة",
+        "delete": "حذف"
+      },
+      "bulkDeleteTitle": "حذف المنتجات المحدّدة؟",
+      "bulkDeleteDescription": "{count, plural, one {سيتم حذف # منتج} other {سيتم حذف # منتجات}} نهائيًا.",
+      "bulkDone": "{count, plural, one {تمت معالجة # منتج} other {تمت معالجة # منتجات}}.",
+      "bulkFailed": "{name}: {message}",
+      "bulkError": "فشل الإجراء الجماعي."
+    },
+    "editor": {
+      "createTitle": "إنشاء منتج",
+      "editTitle": "تعديل المنتج",
+      "newCrumb": "منتج جديد",
+      "backToList": "العودة إلى الكتالوج",
+      "tabsLabel": "أقسام المنتج",
+      "tabs": {
+        "information": "المعلومات",
+        "media": "الوسائط",
+        "attributes": "الخصائص",
+        "variants": "المتغيرات والمخزون"
+      },
+      "saveFirst": "احفظ معلومات المنتج أولًا.",
+      "created": "تم إنشاء المسودة.",
+      "autoSaved": "تم حفظ التعديلات.",
+      "saveError": "فشل الحفظ. تحقق من الحقول.",
+      "loadError": "تعذّر تحميل المنتج.",
+      "notFound": "هذا المنتج غير موجود.",
+      "unsavedChanges": "تعديلات غير محفوظة"
+    },
+    "info": {
+      "name": "عنوان المنتج",
+      "namePlaceholder": "Samsung Galaxy A54 5G — 256 غيغابايت",
+      "brand": "العلامة التجارية",
+      "brandPlaceholder": "اختر علامة تجارية",
+      "category": "الفئة",
+      "categoryPlaceholder": "اختر فئة",
+      "description": "الوصف",
+      "descriptionPlaceholder": "صف المنتج: الخامات، المزايا، طريقة العناية…",
+      "price": "السعر (DZD)",
+      "compareAtPrice": "السعر قبل التخفيض (DZD)",
+      "compareAtPriceHint": "يجب أن يكون أعلى من السعر.",
+      "sku": "SKU",
+      "fit": "القَصّة",
+      "fitPlaceholder": "عادية، ضيّقة…",
+      "season": "الموسم",
+      "seasonPlaceholder": "صيف، شتاء…",
+      "backorder": "السماح بالطلب المسبق",
+      "backorderHint": "يبقى المنتج قابلًا للطلب حتى دون مخزون. المدة: تُحدَّد لاحقًا.",
+      "leadTime": "مدة التوصيل (أيام)",
+      "leadTimeHint": "فارغ = تُحدَّد لاحقًا.",
+      "ageRanges": "الفئات العمرية",
+      "ageRange": "{range} سنوات",
+      "ageRangesHint": "بدون اختيار = كل الأعمار. يُستخدم في قسم «لأطفالك» وفي التصفية حسب العمر.",
+      "audience": "الفئة",
+      "audiences": {
+        "unisex": "للجنسين",
+        "boy": "ولد",
+        "girl": "بنت"
+      }
+    },
+    "media": {
+      "images": "الصور",
+      "drop": "اسحب صورك إلى هنا، أو",
+      "browse": "تصفّح ملفاتك",
+      "constraints": "PNG، JPG، WebP — 5 ميغابايت كحد أقصى لكل صورة",
+      "uploading": "جارٍ الرفع…",
+      "uploaded": "{count, plural, one {تمت إضافة # صورة} other {تمت إضافة # صور}}.",
+      "uploadError": "فشل رفع الصور.",
+      "rejected": "{name}: {reason}",
+      "main": "الصورة الرئيسية",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "delete": "حذف الصورة",
+      "reorderHint": "اسحب وأفلت أو استخدم الأسهم لإعادة الترتيب؛ الصورة الأولى هي الصورة الرئيسية.",
+      "reorderError": "فشلت إعادة الترتيب.",
+      "deleteError": "فشل حذف الصورة.",
+      "empty": "لا توجد صور حاليًا."
+    },
+    "attributes": {
+      "title": "الخصائص",
+      "titleFor": "الخصائص — {category}",
+      "name": "الاسم",
+      "value": "القيمة",
+      "namePlaceholder": "القدرة",
+      "valuePlaceholder": "25 W",
+      "add": "إضافة خصائص أخرى",
+      "remove": "إزالة الخاصية",
+      "suggestions": "اقتراحات:",
+      "empty": "لا توجد خصائص. أضف واحدة أدناه."
+    },
+    "variants": {
+      "title": "المتغيرات ({count})",
+      "add": "إضافة متغيّر",
+      "remove": "إزالة المتغيّر",
+      "size": "المقاس / الخيار",
+      "sizePlaceholder": "M، 42، 256 غيغابايت…",
+      "color": "اللون",
+      "noColor": "—",
+      "sku": "SKU",
+      "price": "السعر (DZD)",
+      "pricePlaceholder": "سعر المنتج",
+      "stock": "المخزون",
+      "sold": "المُباع",
+      "empty": "لا توجد متغيرات. يجب أن يحتوي المنتج المنشور على متغيّر واحد على الأقل.",
+      "total": "إجمالي المخزون: {stock}",
+      "skuTaken": "رمز SKU مستخدم مسبقًا لمنتج أو متغيّر آخر."
+    },
+    "publication": {
+      "title": "النشر",
+      "launchDate": "تاريخ الإطلاق المجدول",
+      "saveDraft": "حفظ كمسودة",
+      "publish": "نشر",
+      "unpublish": "إلغاء النشر",
+      "incomplete": "أكمل بطاقة المنتج (100 %) لنشره.",
+      "published": "تم نشر المنتج.",
+      "scheduled": "تمت جدولة النشر في {date}.",
+      "draftSaved": "تم حفظ المسودة.",
+      "statusLabel": "الحالة الحالية",
+      "publishError": "فشل النشر.",
+      "archive": "أرشفة",
+      "archived": "تمت أرشفة المنتج."
+    },
+    "completion": {
+      "title": "الاكتمال",
+      "label": "الاكتمال",
+      "items": {
+        "title": "العنوان مُدخَل",
+        "category": "الفئة مختارة",
+        "description": "الوصف مُضاف",
+        "main_image": "الصورة الرئيسية",
+        "variants": "متغيرات بأسعار",
+        "stock": "المخزون محدَّد"
+      }
+    },
+    "reference": {
+      "saved": "تم الحفظ.",
+      "deleted": "تم الحذف.",
+      "deleteError": "فشل الحذف.",
+      "deleteTitle": "حذف «{name}»؟",
+      "deleteDescription": "لا يمكن التراجع عن هذا الإجراء.",
+      "image": "الصورة",
+      "changeImage": "اختيار صورة",
+      "removeImage": "إزالة الصورة",
+      "active": "مفعّل",
+      "position": "الترتيب",
+      "name": "الاسم",
+      "slug": "المعرّف (Slug)",
+      "products": "المنتجات",
+      "toggleError": "فشل التحديث."
+    },
+    "categories": {
+      "add": "فئة جديدة",
+      "addChild": "إضافة فئة فرعية",
+      "createTitle": "فئة جديدة",
+      "createChildTitle": "فئة فرعية جديدة ضمن «{parent}»",
+      "editTitle": "تعديل الفئة",
+      "parent": "الفئة الأم",
+      "root": "لا شيء (فئة رئيسية)",
+      "featured": "مميّزة",
+      "children": "الفئات الفرعية",
+      "empty": "لا توجد فئات.",
+      "searchPlaceholder": "البحث عن فئة",
+      "depthHint": "مستويان كحد أقصى: لا يمكن أن تحتوي الفئة الفرعية على فئات تابعة."
+    },
+    "brands": {
+      "add": "علامة تجارية جديدة",
+      "createTitle": "علامة تجارية جديدة",
+      "editTitle": "تعديل العلامة التجارية",
+      "logo": "الشعار",
+      "empty": "لا توجد علامات تجارية.",
+      "searchPlaceholder": "البحث عن علامة تجارية"
+    },
+    "colors": {
+      "add": "لون جديد",
+      "createTitle": "لون جديد",
+      "editTitle": "تعديل اللون",
+      "hex": "الرمز الست عشري",
+      "swatch": "معاينة",
+      "picker": "منتقي الألوان",
+      "empty": "لا توجد ألوان.",
+      "searchPlaceholder": "البحث عن لون"
+    },
+    "banners": {
+      "add": "لافتة جديدة",
+      "createTitle": "لافتة جديدة",
+      "editTitle": "تعديل اللافتة",
+      "title": "العنوان",
+      "subtitle": "العنوان الفرعي",
+      "link": "الرابط",
+      "linkHint": "product:[slug] أو category:[slug] أو رابط URL كامل.",
+      "tab": "تبويب الصفحة الرئيسية",
+      "allTabs": "الكل (الصفحة الرئيسية)",
+      "empty": "لا توجد لافتات.",
+      "searchPlaceholder": "البحث عن لافتة"
+    },
+    "promoStrips": {
+      "add": "شريط جديد",
+      "createTitle": "شريط ترويجي جديد",
+      "editTitle": "تعديل الشريط الترويجي",
+      "text": "النص",
+      "link": "الرابط",
+      "empty": "لا توجد أشرطة ترويجية.",
+      "searchPlaceholder": "البحث عن شريط"
+    },
+    "stockAlerts": {
+      "outOfStock": "{count, plural, one {# منتج نفد مخزونه} other {# منتجات نفد مخزونها}}: {names}",
+      "lowStock": "{count, plural, one {# منتج تحت الحد الحرج} other {# منتجات تحت الحد الحرج}} ({threshold} وحدة): {names}",
+      "more": "و{count} أخرى"
+    }
+  },
+  "orders": {
+    "status": {
+      "received": "مستلمة",
+      "confirmed": "مؤكَّدة",
+      "preparing": "قيد التحضير",
+      "shipped": "مشحونة",
+      "out_for_delivery": "قيد التوصيل",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغاة"
+    },
+    "paymentStatus": {
+      "pending": "قيد الانتظار",
+      "receipt_submitted": "وصل بانتظار المصادقة",
+      "approved": "تم قبول الوصل",
+      "rejected": "تم رفض الوصل",
+      "paid": "مدفوعة"
+    },
+    "paymentMethod": {
+      "cod": "عند الاستلام",
+      "bank_transfer": "وصل بنكي"
+    },
+    "filters": {
+      "title": "تصفية الطلبات",
+      "wilaya": "الولاية",
+      "payment": "الدفع",
+      "from": "من",
+      "to": "إلى"
+    },
+    "list": {
+      "columns": {
+        "number": "رقم الطلب",
+        "client": "العميل",
+        "wilaya": "الولاية",
+        "date": "التاريخ",
+        "payment": "الدفع",
+        "status": "الحالة",
+        "total": "الإجمالي",
+        "open": "فتح"
+      },
+      "searchPlaceholder": "رقم الطلب، العميل، الهاتف…",
+      "sort": {
+        "newest": "الأحدث",
+        "oldest": "الأقدم",
+        "totalDesc": "الإجمالي تنازليًا",
+        "totalAsc": "الإجمالي تصاعديًا",
+        "client": "العميل (أ←ي)",
+        "wilaya": "الولاية"
+      },
+      "tabsLabel": "حالة الطلبات",
+      "tabs": {
+        "all": "الكل",
+        "to_confirm": "بحاجة إلى تأكيد",
+        "confirmed": "المؤكَّدة",
+        "delivered": "المُسلَّمة",
+        "cancelled": "الملغاة"
+      },
+      "selected": "{count, plural, one {# طلب محدّد} other {# طلبات محدّدة}}",
+      "empty": "لا توجد طلبات"
+    },
+    "detail": {
+      "title": "تفاصيل الطلب",
+      "loadError": "تعذّر تحميل الطلب.",
+      "breadcrumb": "مسار التنقل",
+      "exportReceipt": "تصدير القسيمة",
+      "customer": "معلومات العميل",
+      "clientName": "اسم العميل",
+      "phone": "الهاتف",
+      "wilaya": "الولاية",
+      "payment": "الدفع",
+      "history": "سجل العميل: {orders} طلب، {delivered} تم تسليمه، {cancelled} ملغى",
+      "details": "تفاصيل الطلب",
+      "number": "الرقم",
+      "date": "التاريخ",
+      "address": "العنوان",
+      "deliveryService": "شركة النقل",
+      "deliveryMode": "طريقة التوصيل",
+      "modeStopdesk": "Stop-desk",
+      "modeHome": "المنزل",
+      "tracking": "رقم التتبع",
+      "notes": "ملاحظة العميل",
+      "subtotal": "المجموع الفرعي",
+      "shippingFee": "التوصيل",
+      "discount": "الخصم",
+      "total": "الإجمالي",
+      "product": "المنتج",
+      "unitPrice": "سعر الوحدة",
+      "qty": "الكمية",
+      "lineTotal": "الإجمالي",
+      "backorder": "طلب مسبق",
+      "actionError": "فشل الإجراء. أعد المحاولة.",
+      "statusTitle": "الحالة",
+      "cancelledByCustomer": "ألغاها العميل",
+      "cancelledByAdmin": "ألغاها الفريق",
+      "paymentBlocked": "يجب قبول وصل الدفع قبل بدء التحضير.",
+      "goToValidations": "عرض المصادقات",
+      "noAction": "لا يوجد إجراء متاح لهذه الحالة.",
+      "confirm": "تأكيد الطلب",
+      "confirmed": "تم تأكيد الطلب.",
+      "statusUpdated": "تم تحديث الحالة.",
+      "toPreparing": "نقل إلى قيد التحضير",
+      "toOutForDelivery": "تعليم كقيد التوصيل",
+      "toDelivered": "تعليم كمُسلَّم",
+      "ship": "الشحن عبر Yalidine",
+      "cancel": "إلغاء الطلب",
+      "cancelTitle": "إلغاء الطلب {number}؟",
+      "cancelDescription": "يُعاد مخزون المنتجات. يُحفظ السبب في السجل.",
+      "cancelReason": "سبب الإلغاء",
+      "cancelConfirm": "إلغاء الطلب",
+      "cancelled": "تم إلغاء الطلب.",
+      "shipped": "تم شحن الطلب.",
+      "shipTitle": "شحن الطلب",
+      "shipDescription": "اترك الحقل فارغًا لإنشاء الطرد عبر API الخاصة بـ Yalidine، أو أدخل رقم تتبع طرد تم إنشاؤه مسبقًا.",
+      "trackingLabel": "رقم التتبع (اختياري)",
+      "trackingHint": "مثال: YAL-2024-88412",
+      "shipConfirm": "شحن",
+      "paymentTitle": "الدفع بالوصل",
+      "receiptSubmitted": "أُرسل الوصل في {date}",
+      "rejectionReason": "سبب الرفض: {reason}",
+      "seeReceipt": "عرض الوصل",
+      "noReceipt": "لم يرسل العميل وصلًا بعد.",
+      "progress": "التقدّم"
+    },
+    "timeline": {
+      "received": "تم استلام الطلب",
+      "confirmed": "تم التأكيد هاتفيًا",
+      "preparing": "قيد التحضير",
+      "shipped": "تم الشحن عبر Yalidine",
+      "out_for_delivery": "قيد التوصيل",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغى",
+      "pending": "قيد الانتظار"
+    }
+  },
+  "validations": {
+    "status": {
+      "pending": "بحاجة إلى مصادقة",
+      "approved": "مقبول",
+      "rejected": "مرفوض"
+    },
+    "viewer": {
+      "title": "وصل الطلب #{number}",
+      "description": "تحقق من المبلغ والتاريخ والمستفيد من التحويل.",
+      "alt": "وصل دفع الطلب {number}",
+      "open": "فتح في تبويب جديد"
+    },
+    "columns": {
+      "number": "رقم الطلب",
+      "client": "العميل",
+      "wilaya": "الولاية",
+      "date": "التاريخ",
+      "total": "الإجمالي",
+      "receipt": "الوصل",
+      "action": "إجراء"
+    },
+    "seeReceipt": "عرض الوصل",
+    "searchPlaceholder": "رقم الطلب، العميل، الهاتف…",
+    "sort": {
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "totalDesc": "الإجمالي تنازليًا",
+      "totalAsc": "الإجمالي تصاعديًا"
+    },
+    "tabsLabel": "حالة الوصولات",
+    "tabs": {
+      "all": "الكل",
+      "to_confirm": "بحاجة إلى مصادقة",
+      "confirmed": "المقبولة",
+      "rejected": "المرفوضة"
+    },
+    "empty": "لا توجد وصولات",
+    "approved": "تم قبول وصل الطلب {number}.",
+    "rejected": "تم رفض وصل الطلب {number}.",
+    "actionError": "فشل الإجراء. أعد المحاولة.",
+    "reasonRequired": "سبب الرفض إلزامي.",
+    "reasonPlaceholder": "سبب الرفض",
+    "confirmReject": "تأكيد",
+    "reject": "رفض",
+    "approve": "قبول",
+    "pendingAlert": "{count, plural, one {# وصل بانتظار المصادقة} other {# وصولات بانتظار المصادقة}}"
+  },
+  "confirmations": {
+    "tabsLabel": "تصفية التأكيدات",
+    "searchPlaceholder": "البحث عن طلب أو عميل أو هاتف",
+    "launchQueue": "بدء قائمة الاتصالات",
+    "queueEmpty": "لا توجد طلبات للاتصال حاليًا.",
+    "queueError": "تعذّر تحميل قائمة الاتصالات.",
+    "treatedSession": "المعالَجة اليوم - ({count})",
+    "remindersDue": "{count, plural, one {# إعادة اتصال مستحقة الآن.} other {# إعادات اتصال مستحقة الآن.}}",
+    "empty": "لا توجد طلبات في هذا التبويب.",
+    "call": {
+      "title": "طلب بحاجة إلى تأكيد",
+      "loadError": "تعذّر تحميل الطلب.",
+      "breadcrumb": "مسار التنقل",
+      "queueMode": "قائمة الاتصالات",
+      "lockedBy": "هذا الطلب مفتوح من قِبل {user}. تجنّب الاتصال به في الوقت نفسه.",
+      "orderToConfirm": "طلب بحاجة إلى تأكيد",
+      "items": "{count, plural, one {# منتج} other {# منتجات}}",
+      "wilaya": "الولاية",
+      "number": "رقم الطلب",
+      "payment": "الدفع",
+      "date": "التاريخ",
+      "address": "العنوان",
+      "history": {
+        "title": "سجل العميل",
+        "orders": "الطلبات",
+        "delivered": "المُسلَّمة",
+        "cancelled": "الملغاة",
+        "reliable": "✓ سجل جيد — عميل موثوق",
+        "risky": "⚠ إلغاءات كثيرة"
+      },
+      "attemptsTitle": "{count, plural, one {# مكالمة} other {# مكالمات}}",
+      "callbackOn": "إعادة الاتصال في {date}",
+      "callResult": "نتيجة المكالمة",
+      "results": {
+        "confirmed": "أكّدها العميل",
+        "cancelled_by_client": "ألغاها العميل",
+        "unreachable": "تعذّر الوصول إليه",
+        "wrong_number": "رقم خاطئ",
+        "callback_requested": "طُلبت إعادة الاتصال",
+        "address_change_requested": "طُلب تغيير العنوان"
+      },
+      "callbackAt": "تاريخ ووقت إعادة الاتصال",
+      "attemptsLeft": "المحاولة {done} من {max}: يُلغى الطلب بعد تجاوزها.",
+      "notes": "ملاحظات (اختياري)",
+      "notesPlaceholder": "معلومات إضافية، تغيير العنوان، الوقت المفضّل…",
+      "save": "حفظ",
+      "saveAndNext": "حفظ والانتقال إلى التالي",
+      "skip": "تخطّي",
+      "next": "الطلب التالي",
+      "alreadyProcessed": "تمت معالجة هذا الطلب مسبقًا:",
+      "openOrder": "عرض الطلب",
+      "conflict": "تم تعديل الطلب في الأثناء. أعد تحميل البطاقة.",
+      "queueDone": "انتهت قائمة الاتصالات: لا توجد طلبات أخرى للاتصال.",
+      "queueError": "تعذّر تحميل الطلب التالي.",
+      "saved": {
+        "confirmed": "تم تأكيد الطلب {number}.",
+        "cancelled_by_client": "تم إلغاء الطلب {number}.",
+        "unreachable": "تم تسجيل مكالمة دون رد ({number}).",
+        "wrong_number": "تم تسجيل رقم خاطئ ({number}).",
+        "callback_requested": "تمت جدولة إعادة الاتصال ({number}).",
+        "address_change_requested": "تم تحديث العنوان ({number})."
+      },
+      "addressForm": {
+        "first_name": "الاسم",
+        "last_name": "اللقب",
+        "phone": "الهاتف",
+        "wilaya": "الولاية",
+        "commune": "البلدية",
+        "street": "العنوان",
+        "postcode": "الرمز البريدي",
+        "choose": "اختر…",
+        "confirmAfterUpdate": "تأكيد الطلب بالعنوان الجديد",
+        "feeNotice": "يُعاد حساب مصاريف التوصيل حسب الولاية الجديدة."
+      }
+    },
+    "attempts": "{count, plural, one {# محاولة} other {# محاولات}}",
+    "lockedBy": "قيد المعالجة من قِبل {user}",
+    "kpi": {
+      "waiting": "قيد الانتظار",
+      "confirmed": "المؤكَّدة",
+      "cancelled": "الملغاة",
+      "reminders": "إعادات الاتصال"
+    },
+    "tabs": {
+      "all": "الكل",
+      "waiting": "قيد الانتظار",
+      "confirmed": "المؤكَّدة",
+      "cancelled": "الملغاة",
+      "reminders": "إعادات الاتصال"
+    },
+    "status": {
+      "waiting": "قيد الانتظار",
+      "reminder": "إعادة اتصال",
+      "confirmed": "مؤكَّدة",
+      "cancelled": "ملغاة"
+    },
+    "columns": {
+      "number": "رقم الطلب",
+      "client": "العميل",
+      "phone": "الهاتف",
+      "wilaya": "الولاية",
+      "total": "الإجمالي",
+      "status": "الحالة",
+      "action": "إجراء"
+    },
+    "sort": {
+      "queue": "ترتيب القائمة",
+      "newest": "الأحدث",
+      "totalDesc": "المبلغ تنازليًا",
+      "callback": "تاريخ إعادة الاتصال",
+      "wilaya": "الولاية"
+    },
+    "callAction": "اتصال"
+  },
+  "help": {
+    "nav": {
+      "label": "أقسام المساعدة",
+      "overview": "الرئيسية",
+      "pages": "صفحات المحتوى",
+      "support": "رسائل العملاء"
+    },
+    "overview": {
+      "supportTitle": "رسائل العملاء",
+      "supportDescription": "الطلبات المُرسلة من «اتصل بنا» في التطبيق.",
+      "openCount": "{count, plural, =0 {لا توجد رسائل معلّقة} one {# رسالة معلّقة} other {# رسائل معلّقة}}",
+      "openSupport": "عرض الرسائل",
+      "pagesTitle": "صفحات المحتوى",
+      "pagesDescription": "الشروط العامة، الأسئلة الشائعة، الخصوصية، الإرجاع… المعروضة في التطبيق.",
+      "pagesHint": "اكتب النصوص بالفرنسية والإنجليزية.",
+      "openPages": "إدارة الصفحات",
+      "contactTitle": "الدعم التقني",
+      "contactDescription": "مشكلة في لوحة الإدارة؟",
+      "contactHint": "تواصل مع الفريق التقني للمشروع مع تحديد الصفحة والإجراء المعنيين.",
+      "guideTitle": "دليل سريع",
+      "guide": {
+        "catalogue": {
+          "title": "الكتالوج",
+          "text": "أنشئ المنتجات (المعلومات، الوسائط، الخصائص، المتغيرات) ثم انشرها. توجد المراجع (الفئات، العلامات التجارية، الألوان، اللافتات) في تبويبات الكتالوج."
+        },
+        "orders": {
+          "title": "الطلبات",
+          "text": "تابع كل طلب، غيّر حالته، اطبع الفاتورة وقسيمة التسليم، أو صدّر القائمة بصيغة CSV."
+        },
+        "confirmations": {
+          "title": "التأكيدات",
+          "text": "ابدأ قائمة الاتصالات: يتم تأكيد كل طلب مستلم عبر الهاتف قبل تحضيره."
+        },
+        "validations": {
+          "title": "المصادقات",
+          "text": "راجع وصولات CCP المُرسلة من العملاء ثم اقبلها أو ارفضها مع ذكر السبب."
+        },
+        "settings": {
+          "title": "الإعدادات",
+          "text": "معلومات المتجر، أسعار توصيل Yalidine، وسائل الدفع وقواعد التأكيد / المخزون."
+        }
+      }
+    },
+    "pages": {
+      "searchPlaceholder": "البحث عن صفحة",
+      "add": "صفحة جديدة",
+      "empty": "لا توجد صفحات",
+      "hint": "الصفحات المعلَّمة بقفل يستخدمها التطبيق (تفاصيل المنتج، الملخص، التسجيل): عنوانها ثابت ولا يمكن حذفها، بل إلغاء نشرها فقط.",
+      "columns": {
+        "title": "العنوان",
+        "slug": "العنوان (slug)",
+        "translation": "الترجمة",
+        "updated": "آخر تحديث",
+        "published": "منشورة"
+      },
+      "translated": "FR + EN",
+      "frenchOnly": "FR فقط",
+      "system": "صفحة نظام",
+      "systemNoDelete": "صفحة يستخدمها التطبيق: لا يمكن حذفها",
+      "createTitle": "صفحة جديدة",
+      "editTitle": "تعديل الصفحة",
+      "bodyHint": "نص عادي: افصل بين الفقرات بسطر فارغ.",
+      "slugHint": "أحرف صغيرة وأرقام وشرطات (مثال: livraison-express).",
+      "systemSlug": "عنوان ثابت: الصفحة يستخدمها التطبيق.",
+      "bodyEnHint": "اختياري: في غياب الترجمة يُعرض النص الفرنسي.",
+      "fields": {
+        "slug": "العنوان (slug)",
+        "position": "الترتيب",
+        "titleFr": "العنوان (FR)",
+        "titleEn": "العنوان (EN)",
+        "bodyFr": "المحتوى (FR)",
+        "bodyEn": "المحتوى (EN)",
+        "published": "منشورة في التطبيق"
+      },
+      "saved": "تم حفظ الصفحة.",
+      "deleted": "تم حذف الصفحة.",
+      "deleteError": "فشل الحذف.",
+      "deleteTitle": "حذف «{name}»؟",
+      "deleteDescription": "لن تكون الصفحة متاحة بعد الآن في التطبيق."
+    },
+    "support": {
+      "tabsLabel": "حالة الرسائل",
+      "tabs": {
+        "open": "بحاجة إلى معالجة",
+        "resolved": "المعالَجة",
+        "all": "الكل"
+      },
+      "searchPlaceholder": "بحث (الاسم، البريد الإلكتروني، الطلب…)",
+      "empty": "لا توجد رسائل",
+      "emptyOpen": "لا توجد رسائل معلّقة 🎉",
+      "columns": {
+        "date": "التاريخ",
+        "client": "العميل",
+        "subject": "الموضوع",
+        "order": "الطلب",
+        "message": "الرسالة",
+        "status": "الحالة"
+      },
+      "subjects": {
+        "order": "الطلب",
+        "payment": "الدفع",
+        "delivery": "التوصيل",
+        "product": "المنتج",
+        "account": "الحساب",
+        "other": "أخرى"
+      },
+      "status": {
+        "open": "بحاجة إلى معالجة",
+        "resolved": "تمت المعالجة"
+      },
+      "view": "عرض",
+      "loading": "جارٍ التحميل…",
+      "notFound": "الرسالة غير موجودة.",
+      "orderLabel": "الطلب {number}",
+      "resolvedBy": "تمت المعالجة في {date} بواسطة {admin}",
+      "note": "ملاحظة داخلية",
+      "noteHint": "مرئية للمسؤولين فقط.",
+      "saveNote": "حفظ الملاحظة",
+      "markResolved": "تعليم كمعالَجة",
+      "reopen": "إعادة فتح",
+      "toast": {
+        "saved": "تم حفظ الملاحظة.",
+        "resolved": "تم تعليم الرسالة كمعالَجة.",
+        "open": "تمت إعادة فتح الرسالة."
+      }
+    }
+  },
+  "reviews": {
+    "status": {
+      "pending": "بحاجة إلى مراجعة",
+      "approved": "منشور",
+      "rejected": "مرفوض"
+    },
+    "columns": {
+      "product": "المنتج",
+      "client": "العميل",
+      "rating": "التقييم",
+      "excerpt": "الرأي",
+      "date": "التاريخ",
+      "status": "الحالة",
+      "action": "إجراء"
+    },
+    "tabsLabel": "حالة التقييمات",
+    "tabs": {
+      "all": "الكل",
+      "pending": "بحاجة إلى مراجعة",
+      "approved": "المنشورة",
+      "rejected": "المرفوضة"
+    },
+    "sort": {
+      "newest": "الأحدث",
+      "oldest": "الأقدم",
+      "ratingDesc": "الأعلى تقييمًا",
+      "ratingAsc": "الأدنى تقييمًا"
+    },
+    "searchPlaceholder": "المنتج، العميل، الطلب، النص…",
+    "ratingFilter": "تصفية حسب التقييم",
+    "allRatings": "كل التقييمات",
+    "stars": "{count, plural, one {# نجمة} other {# نجوم}}",
+    "ratingLabel": "التقييم: {rating} من 5",
+    "photos": "{count, plural, one {# صورة} other {# صور}}",
+    "noComment": "بدون تعليق",
+    "empty": "لا توجد تقييمات",
+    "approve": "قبول",
+    "reject": "رفض",
+    "confirmReject": "تأكيد",
+    "reasonPlaceholder": "السبب (اختياري، مرئي للعميل)",
+    "approvedToast": "تم نشر التقييم.",
+    "rejectedToast": "تم رفض التقييم.",
+    "deletedToast": "تم حذف التقييم.",
+    "actionError": "فشل الإجراء. أعد المحاولة.",
+    "byline": "بواسطة {name} · {date}",
+    "moderated": "تمت المراجعة في",
+    "reason": "السبب",
+    "photoAlt": "الصورة {index} من التقييم",
+    "deleteTitle": "حذف هذا التقييم؟",
+    "deleteDescription": "سيتم حذف التقييم وصوره نهائيًا؛ وسيُعاد حساب متوسط تقييم المنتج."
+  },
+  "promotions": {
+    "nav": {
+      "label": "أقسام العروض الترويجية",
+      "coupons": "الرموز الترويجية",
+      "products": "عروض المنتجات"
+    },
+    "tabsLabel": "تصفية حسب الحالة",
+    "tabs": {
+      "all": "الكل",
+      "active": "النشطة",
+      "scheduled": "المجدولة",
+      "expired": "المنتهية",
+      "inactive": "المعطّلة"
+    },
+    "status": {
+      "active": "نشط",
+      "scheduled": "مجدول",
+      "expired": "منتهٍ",
+      "inactive": "معطّل"
+    },
+    "noLimit": "بدون حدّ زمني",
+    "from": "ابتداءً من {date}",
+    "until": "حتى {date}",
+    "coupons": {
+      "add": "رمز جديد",
+      "createTitle": "رمز ترويجي جديد",
+      "editTitle": "تعديل الرمز الترويجي",
+      "dialogDescription": "يُدخله العميل في ملخص الطلب (رمز واحد فقط لكل طلب).",
+      "searchPlaceholder": "البحث عن رمز أو اسم",
+      "typeFilter": "تصفية حسب النوع",
+      "allTypes": "كل الأنواع",
+      "empty": "لا توجد رموز ترويجية",
+      "public": "معروض في التطبيق",
+      "minOrder": "ابتداءً من {amount}",
+      "percentCapped": "{percent} (بحد أقصى {cap})",
+      "openStats": "إحصائيات الرمز {code}",
+      "saved": "تم حفظ الرمز الترويجي.",
+      "deleted": "تم حذف الرمز الترويجي.",
+      "deleteError": "تعذّر الحذف.",
+      "deleteTitle": "حذف الرمز {code}؟",
+      "deleteDescription": "لا يمكن حذف رمز تم استخدامه مسبقًا: قم بتعطيله بدلًا من ذلك.",
+      "statsTitle": "إحصائيات الاستخدام",
+      "loadError": "تعذّر تحميل الإحصائيات.",
+      "recentTitle": "آخر الاستخدامات",
+      "noRedemptions": "لم يُستخدم هذا الرمز بعد.",
+      "columns": {
+        "code": "الرمز",
+        "type": "النوع",
+        "value": "الامتياز",
+        "period": "الفترة",
+        "uses": "الاستخدامات",
+        "status": "الحالة"
+      },
+      "sort": {
+        "newest": "الأحدث",
+        "endingSoon": "الأقرب انتهاءً",
+        "mostUsed": "الأكثر استخدامًا",
+        "code": "الرمز (A-Z)"
+      },
+      "types": {
+        "percent": "نسبة مئوية",
+        "fixed": "مبلغ ثابت",
+        "free_shipping": "توصيل مجاني"
+      },
+      "fields": {
+        "code": "الرمز",
+        "name": "الاسم المعروض",
+        "description": "الوصف",
+        "type": "نوع الخصم",
+        "percent": "النسبة (%)",
+        "amount": "المبلغ (DZD)",
+        "maxDiscount": "الحد الأقصى للخصم (DZD)",
+        "minOrder": "الحد الأدنى لمبلغ الشراء (DZD)",
+        "maxUses": "الحد الأقصى للاستخدامات (الإجمالي)",
+        "maxUsesPerUser": "الحد الأقصى للاستخدامات لكل عميل",
+        "startsAt": "البداية",
+        "endsAt": "النهاية",
+        "active": "نشط",
+        "public": "العرض في شاشة «العروض» في التطبيق"
+      },
+      "hints": {
+        "code": "لا يميّز بين الأحرف الكبيرة والصغيرة، مثال: BACK2SCHOOL.",
+        "name": "التسمية في الملخص: «خصم (Back to school)».",
+        "optional": "اختياري.",
+        "unlimited": "فارغ = غير محدود.",
+        "freeShipping": "يساوي الخصم مصاريف توصيل الطلب."
+      },
+      "stats": {
+        "uses": "الاستخدامات",
+        "customers": "العملاء",
+        "discountTotal": "الخصومات الممنوحة",
+        "revenue": "رقم أعمال الطلبات",
+        "cancelled": "{count, plural, one {# طلب ملغى (غير محتسب)} other {# طلبات ملغاة (غير محتسبة)}}"
+      },
+      "redemptions": {
+        "order": "الطلب",
+        "customer": "العميل",
+        "amount": "الخصم",
+        "date": "التاريخ"
+      }
+    },
+    "products": {
+      "add": "عرض ترويجي جديد",
+      "createTitle": "عرض ترويجي جديد على المنتجات",
+      "editTitle": "تعديل العرض الترويجي",
+      "dialogDescription": "خلال الفترة، يُخفَّض سعر المنتجات ويصبح السعر القديم هو السعر المشطوب.",
+      "searchPlaceholder": "البحث عن عرض ترويجي أو منتج",
+      "empty": "لا توجد عروض ترويجية",
+      "applied": "الأسعار المخفّضة مطبّقة",
+      "productCount": "{count, plural, one {# منتج} other {# منتجات}}",
+      "saved": "تم حفظ العرض الترويجي.",
+      "deleted": "تم حذف العرض الترويجي: أُعيدت الأسعار الأصلية.",
+      "deleteError": "تعذّر الحذف.",
+      "deleteTitle": "حذف العرض الترويجي «{name}»؟",
+      "deleteDescription": "ستُعاد الأسعار الأصلية للمنتجات فورًا.",
+      "pricePreview": "معاينة الأسعار",
+      "more": "… و{count} أخرى",
+      "columns": {
+        "name": "العرض الترويجي",
+        "discount": "الخصم",
+        "products": "المنتجات",
+        "period": "الفترة",
+        "status": "الحالة"
+      },
+      "sort": {
+        "newest": "الأحدث بدءًا",
+        "endingSoon": "الأقرب انتهاءً",
+        "biggest": "الخصم الأكبر",
+        "name": "الاسم (A-Z)"
+      },
+      "types": {
+        "percent": "نسبة مئوية",
+        "fixed": "مبلغ ثابت"
+      },
+      "fields": {
+        "name": "الاسم",
+        "description": "الوصف",
+        "discountType": "نوع الخصم",
+        "percent": "النسبة (%)",
+        "amount": "المبلغ (DZD)",
+        "startsAt": "البداية",
+        "endsAt": "النهاية",
+        "active": "نشط",
+        "products": "المنتجات"
+      },
+      "hints": {
+        "description": "يُعرض في شاشة «العروض» في التطبيق (مثال: 30% OFF on selected items).",
+        "products": "لا يمكن أن يكون المنتج ضمن عرضين ترويجيين في الفترة نفسها."
+      },
+      "picker": {
+        "searchPlaceholder": "البحث عن منتج",
+        "results": "نتائج البحث",
+        "noResults": "لم يُعثر على أي منتج.",
+        "alreadyDiscounted": "سعر مشطوب",
+        "selected": "{count, plural, =0 {لم يتم تحديد أي منتج} one {# منتج محدّد} other {# منتجات محدّدة}}",
+        "selectedLabel": "المنتجات المحدّدة",
+        "remove": "إزالة {name}"
+      }
+    }
+  },
+  "customers": {
+    "status": {
+      "active": "نشط",
+      "inactive": "معطّل",
+      "deleted": "محذوف"
+    },
+    "list": {
+      "searchPlaceholder": "البحث عن عميل (الاسم، البريد الإلكتروني، الهاتف)",
+      "tabsLabel": "تصفية العملاء",
+      "empty": "لم يُعثر على أي عميل.",
+      "tabs": {
+        "all": "الكل",
+        "active": "النشطون",
+        "inactive": "المعطّلون"
+      },
+      "columns": {
+        "customer": "العميل",
+        "phone": "الهاتف",
+        "orders": "الطلبات",
+        "totalSpent": "إجمالي الإنفاق",
+        "lastOrder": "آخر طلب",
+        "createdAt": "التسجيل",
+        "status": "الحالة",
+        "open": "فتح البطاقة"
+      },
+      "sort": {
+        "newest": "الأحدث تسجيلًا",
+        "oldest": "الأقدم تسجيلًا",
+        "totalSpent": "الأكثر إنفاقًا",
+        "orders": "الأكثر طلبات",
+        "lastOrder": "آخر طلب",
+        "name": "الاسم (أ ← ي)"
+      }
+    },
+    "detail": {
+      "title": "بطاقة العميل",
+      "breadcrumb": "مسار التنقل",
+      "loadError": "تعذّر تحميل هذا العميل.",
+      "statsTitle": "الإحصائيات",
+      "infoTitle": "المعلومات",
+      "addressesTitle": "العناوين",
+      "noAddress": "لا توجد عناوين مسجّلة.",
+      "defaultAddress": "افتراضي",
+      "stats": {
+        "orders": "الطلبات",
+        "delivered": "المُسلَّمة",
+        "cancelled": "الملغاة",
+        "inProgress": "قيد التنفيذ",
+        "totalSpent": "إجمالي الإنفاق",
+        "averageOrder": "متوسط قيمة السلة"
+      },
+      "info": {
+        "name": "الاسم",
+        "email": "البريد الإلكتروني",
+        "phone": "الهاتف",
+        "verified": "البريد الإلكتروني مؤكَّد",
+        "createdAt": "تاريخ التسجيل",
+        "lastLogin": "آخر تسجيل دخول",
+        "sessions": "الجلسات النشطة",
+        "yes": "نعم",
+        "no": "لا"
+      },
+      "orders": {
+        "title": "سجل الطلبات",
+        "empty": "لم يقدّم هذا العميل أي طلب.",
+        "columns": {
+          "number": "رقم الطلب",
+          "date": "التاريخ",
+          "wilaya": "الولاية",
+          "status": "الحالة",
+          "total": "الإجمالي"
+        }
+      },
+      "activation": {
+        "deactivate": "تعطيل الحساب",
+        "activate": "إعادة تفعيل الحساب",
+        "deactivateTitle": "تعطيل حساب هذا العميل؟",
+        "deactivateDescription": "يتم تسجيل خروج العميل من جميع أجهزته ولن يتمكن من تسجيل الدخول. تُحفظ طلباته.",
+        "activateTitle": "إعادة تفعيل حساب هذا العميل؟",
+        "activateDescription": "سيتمكن العميل من تسجيل الدخول إلى التطبيق مجددًا.",
+        "reason": "السبب (اختياري، مرئي في سجل التدقيق)",
+        "deactivated": "تم تعطيل الحساب.",
+        "activated": "تمت إعادة تفعيل الحساب.",
+        "error": "فشلت العملية."
+      },
+      "childrenTitle": "الأطفال",
+      "noChildren": "لم تتم إضافة أي طفل.",
+      "childUnnamed": "الطفل {index}",
+      "childGender": {
+        "boy": "ولد",
+        "girl": "بنت"
+      },
+      "childAge": "{range} سنوات",
+      "interestsTitle": "الاهتمامات",
+      "noInterests": "لم يتم اختيار أي اهتمام."
+    }
+  }
+}

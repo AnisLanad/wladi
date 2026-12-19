@@ -104,7 +104,7 @@ export function ProductPicker({
             {value.map((product) => (
               <li
                 key={product.id}
-                className="flex items-center gap-2 rounded-full bg-secondary py-1 pr-1 pl-3 text-label text-primary"
+                className="flex items-center gap-2 rounded-full bg-secondary py-1 ps-3 pe-1 text-label text-primary"
               >
                 <span className="max-w-48 truncate">{product.name}</span>
                 <Button

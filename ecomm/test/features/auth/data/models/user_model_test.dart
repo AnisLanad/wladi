@@ -97,4 +97,27 @@ void main() {
       expect(session.user.email, 'sara@example.com');
     });
   });
+
+  group('UserModel.has_password', () {
+    test('absent -> true', () {
+      final model = UserModel.fromJson({
+        'id': 'u-1',
+        'email': 'sara@example.com',
+        'role': 'customer',
+      });
+      expect(model.hasPassword, isTrue);
+      expect(model.toEntity().hasPassword, isTrue);
+    });
+
+    test('false propage a l\'entite', () {
+      final model = UserModel.fromJson({
+        'id': 'u-1',
+        'email': 'sara@example.com',
+        'role': 'customer',
+        'has_password': false,
+      });
+      expect(model.hasPassword, isFalse);
+      expect(model.toEntity().hasPassword, isFalse);
+    });
+  });
 }

@@ -230,7 +230,7 @@ function EditorShell({ product }: { product?: AdminProduct }) {
                 }
               />
             )}
-            {product && tab === "media" && <MediaTab ref={handle} product={product} />}
+            {product && tab === "media" && <MediaTab product={product} />}
             {product && tab === "attributes" && <AttributesTab ref={handle} product={product} />}
             {product && tab === "variants" && <VariantsTab ref={handle} product={product} />}
           </div>

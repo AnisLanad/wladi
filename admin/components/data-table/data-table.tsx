@@ -114,7 +114,7 @@ export function DataTable<T>({
           <TableHeader className="bg-secondary">
             <TableRow className="hover:bg-transparent">
               {selectable && (
-                <TableHead className="w-12 pl-4">
+                <TableHead className="w-12 ps-4">
                   <Checkbox
                     checked={allSelected ? true : selectedOnPage > 0 ? "indeterminate" : false}
                     onCheckedChange={toggleAll}
@@ -198,7 +198,7 @@ export function DataTable<T>({
                     className={cn("h-16", onRowClick && "cursor-pointer")}
                   >
                     {selectable && (
-                      <TableCell className="w-12 pl-4" onClick={(event) => event.stopPropagation()}>
+                      <TableCell className="w-12 ps-4" onClick={(event) => event.stopPropagation()}>
                         <Checkbox
                           checked={selected}
                           onCheckedChange={() => toggleRow(id)}

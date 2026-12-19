@@ -115,8 +115,9 @@ void main() {
     expect(find.text('Vous êtes hors ligne'), findsNothing);
   });
 
-  testWidgets('succès : titre Panier (n), lignes, total et Commander (n)',
-      (t) async {
+  testWidgets('succès : titre Panier (n), lignes, total et Commander (n)', (
+    t,
+  ) async {
     stubCart(
       cartOf([
         line('a', quantity: 2, unitPrice: 1000, compareAtPrice: 1500),
@@ -132,7 +133,9 @@ void main() {
     expect(find.text('Commander (2)'), findsOneWidget);
     expect(find.textContaining('2500.00'), findsOneWidget);
     expect(find.textContaining('Économie'), findsOneWidget);
-    final button = t.widget<AppButton>(find.widgetWithText(AppButton, 'Commander (2)'));
+    final button = t.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Commander (2)'),
+    );
     expect(button.onPressed, isNotNull);
     expect(t.takeException(), isNull);
   });
@@ -152,7 +155,9 @@ void main() {
       find.text('2 articles sélectionnés ne peuvent pas être commandés.'),
       findsOneWidget,
     );
-    final button = t.widget<AppButton>(find.widgetWithText(AppButton, 'Commander (2)'));
+    final button = t.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Commander (2)'),
+    );
     expect(button.onPressed, isNull);
   });
 
@@ -218,7 +223,9 @@ void main() {
     await t.pumpAndSettle();
     verify(() => repo.selectAll(false)).called(1);
     expect(find.text('Commander (0)'), findsOneWidget);
-    final button = t.widget<AppButton>(find.widgetWithText(AppButton, 'Commander (0)'));
+    final button = t.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Commander (0)'),
+    );
     expect(button.onPressed, isNull);
   });
 
@@ -287,7 +294,11 @@ void main() {
   });
 
   group('addToCart', () {
-    Future<void> pumpAction(WidgetTester t, {required Future<bool> Function(BuildContext, WidgetRef) run, required void Function(bool) onResult}) async {
+    Future<void> pumpAction(
+      WidgetTester t, {
+      required Future<bool> Function(BuildContext, WidgetRef) run,
+      required void Function(bool) onResult,
+    }) async {
       t.view.physicalSize = const Size(440, 1000);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -317,22 +328,30 @@ void main() {
             authStatusProvider.overrideWithValue(AuthStatus.unauthenticated),
             cartRepositoryProvider.overrideWithValue(repo),
           ],
-          child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+          child: MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          ),
         ),
       );
       await t.pumpAndSettle();
     }
 
-    testWidgets('succès : ouvre le bottom-sheet, « Voir le panier » navigue',
-        (t) async {
+    testWidgets('succès : ouvre le bottom-sheet, « Voir le panier » navigue', (
+      t,
+    ) async {
       when(() => repo.fetch()).thenAnswer((_) async => Cart.empty);
-      when(() => repo.add(productId: 'a', variantId: 3, quantity: 2)).thenAnswer(
-        (_) async => cartOf([line('a', variantId: 3, quantity: 2, name: 'Veste')]),
+      when(
+        () => repo.add(productId: 'a', variantId: 3, quantity: 2),
+      ).thenAnswer(
+        (_) async =>
+            cartOf([line('a', variantId: 3, quantity: 2, name: 'Veste')]),
       );
       bool? result;
       await pumpAction(
         t,
-        run: (c, r) => addToCart(c, r, productId: 'a', variantId: 3, quantity: 2),
+        run: (c, r) =>
+            addToCart(c, r, productId: 'a', variantId: 3, quantity: 2),
         onResult: (v) => result = v,
       );
       await t.tap(find.text('add'));
@@ -347,8 +366,9 @@ void main() {
 
     testWidgets('refus du serveur : snackbar, pas de bottom-sheet', (t) async {
       when(() => repo.fetch()).thenAnswer((_) async => Cart.empty);
-      when(() => repo.add(productId: 'a', variantId: null, quantity: 1))
-          .thenAnswer(
+      when(
+        () => repo.add(productId: 'a', variantId: null, quantity: 1),
+      ).thenAnswer(
         (_) async => throw const BusinessFailure(
           'Ce produit est en rupture de stock.',
           code: 'OUT_OF_STOCK',

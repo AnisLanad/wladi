@@ -23,7 +23,7 @@ const SETTINGS: WorkflowSettings = {
   critical_stock_threshold: 5,
   auto_unpublish_out_of_stock: false,
   updated_at: "2026-09-01T10:00:00Z",
-  updated_by: "admin@lajouzi.dz",
+  updated_by: "admin@demo.app",
 };
 
 function mockGet(settings: WorkflowSettings = SETTINGS) {
@@ -83,7 +83,7 @@ describe("WorkflowSettingsForm", () => {
       screen.getByText("Annulation après 3 appel(s) sans réponse, rappel toutes les 30 min."),
     ).toBeInTheDocument();
     expect(screen.getByText("Les produits en rupture restent publiés.")).toBeInTheDocument();
-    expect(screen.getByText(/Dernière mise à jour : .* par admin@lajouzi.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/Dernière mise à jour : .* par admin@demo.app/)).toBeInTheDocument();
   });
 
   it("dernière mise à jour sans auteur", async () => {
@@ -174,7 +174,7 @@ describe("WorkflowSettingsForm", () => {
     server.use(
       http.patch(proxyUrl("admin/settings/workflow"), async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ ...SETTINGS, ...body, updated_by: "moi@lajouzi.dz" });
+        return HttpResponse.json({ ...SETTINGS, ...body, updated_by: "moi@demo.app" });
       }),
     );
     renderForm();
@@ -194,7 +194,7 @@ describe("WorkflowSettingsForm", () => {
       auto_unpublish_out_of_stock: false,
     });
     await waitFor(() => expect(save()).toBeDisabled());
-    expect(screen.getByText(/par moi@lajouzi.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/par moi@demo.app/)).toBeInTheDocument();
   });
 
   it("erreur 400 de l'API : message mappé sur le champ", async () => {

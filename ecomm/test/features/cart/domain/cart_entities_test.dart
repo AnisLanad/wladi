@@ -32,8 +32,12 @@ void main() {
 
     test('redescendre sous le max redevient available', () {
       final cart = cartOf([
-        line('a', quantity: 3, maxQuantity: 5,
-            status: CartLineStatus.insufficientStock),
+        line(
+          'a',
+          quantity: 3,
+          maxQuantity: 5,
+          status: CartLineStatus.insufficientStock,
+        ),
       ]);
       expect(cart.items.single.status, CartLineStatus.available);
       expect(cart.summary.canCheckout, isTrue);
@@ -98,7 +102,10 @@ void main() {
     test('tryParse rejette les entrées invalides', () {
       expect(GuestCartEntry.tryParse('x'), isNull);
       expect(GuestCartEntry.tryParse({'quantity': 1}), isNull);
-      expect(GuestCartEntry.tryParse({'product_id': 'p', 'quantity': 0}), isNull);
+      expect(
+        GuestCartEntry.tryParse({'product_id': 'p', 'quantity': 0}),
+        isNull,
+      );
       expect(GuestCartEntry.tryParse({'product_id': 1, 'quantity': 1}), isNull);
       expect(GuestCartEntry.tryParse({'product_id': 'p'}), isNull);
     });

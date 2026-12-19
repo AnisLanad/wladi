@@ -24,7 +24,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from apps.core.emails import send_email
 from apps.core.exceptions import ApiError
 
-from .models import DeviceSession, OtpCode, User, UserPreferences
+from . import firebase_tokens
+from .models import DeviceSession, OtpCode, SocialAccount, User, UserPreferences
 
 OTP_LENGTH = 6
 OTP_TTL = timedelta(minutes=10)
@@ -33,8 +34,8 @@ OTP_MAX_ATTEMPTS = 5
 OTP_RESEND_COOLDOWN = timedelta(seconds=60)
 
 EMAIL_SUBJECTS = {
-    OtpCode.Purpose.VERIFY: "Lajouzi — votre code de vérification",
-    OtpCode.Purpose.RESET: "Lajouzi — réinitialisation de votre mot de passe",
+    OtpCode.Purpose.VERIFY: "Wladi — votre code de vérification",
+    OtpCode.Purpose.RESET: "Wladi — réinitialisation de votre mot de passe",
 }
 
 
@@ -298,6 +299,117 @@ def admin_login(request, *, email, password):
     return session_for(user, request)
 
 
+# --- Connexion sociale (Google, via Firebase Authentication) -----------------
+
+GOOGLE_FIREBASE_PROVIDER = "google.com"
+
+
+def _split_name(full_name):
+    parts = (full_name or "").split()
+    if not parts:
+        return "", ""
+    return parts[0][:100], " ".join(parts[1:])[:100]
+
+
+def _google_identity(id_token):
+    """Identite Google `(uid, email, claims)` portee par un jeton Firebase verifie."""
+    invalid = ApiError(
+        "Connexion avec Google refusée. Réessayez.",
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        error_code="INVALID_SOCIAL_TOKEN",
+    )
+    try:
+        claims = firebase_tokens.verify_id_token(id_token)
+    except firebase_tokens.FirebaseUnavailable as exc:
+        raise ApiError(
+            "La connexion avec Google est momentanément indisponible.",
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            error_code="SOCIAL_AUTH_UNAVAILABLE",
+        ) from exc
+    except firebase_tokens.FirebaseTokenError as exc:
+        raise invalid from exc
+    firebase = claims.get("firebase")
+    firebase = firebase if isinstance(firebase, dict) else {}
+    identities = firebase.get("identities")
+    google_ids = identities.get(GOOGLE_FIREBASE_PROVIDER) if isinstance(identities, dict) else None
+    if firebase.get("sign_in_provider") != GOOGLE_FIREBASE_PROVIDER or not google_ids:
+        raise invalid
+    email = str(claims.get("email") or "").strip().lower()
+    if not email or claims.get("email_verified") is not True:
+        raise ApiError(
+            "L'adresse email de ce compte Google n'est pas vérifiée.",
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            error_code="SOCIAL_EMAIL_UNVERIFIED",
+        )
+    return str(google_ids[0]), email, claims
+
+
+def _link_google_account(user, uid, email, claims):
+    """Rattache l'identite Google a un compte existant portant la meme adresse email."""
+    fields = []
+    if not user.is_verified:
+        # Le compte a ete cree sans jamais prouver la possession de l'email : son mot de
+        # passe et ses sessions sont peut-etre ceux d'un tiers, on les invalide.
+        user.set_unusable_password()
+        revoke_all_sessions(user)
+        OtpCode.objects.filter(user=user, consumed_at__isnull=True).update(
+            consumed_at=timezone.now()
+        )
+        user.is_verified = True
+        fields += ["password", "is_verified"]
+    first_name, last_name = _split_name(claims.get("name"))
+    if not user.first_name and not user.last_name and first_name:
+        user.first_name, user.last_name = first_name, last_name
+        fields += ["first_name", "last_name"]
+    if fields:
+        user.save(update_fields=[*fields, "updated_at"])
+    return SocialAccount.objects.create(
+        user=user, provider=SocialAccount.Provider.GOOGLE, uid=uid, email=email
+    )
+
+
+def google_login(request, *, id_token):
+    """Connexion / inscription avec Google : `{ access, refresh, user }`.
+
+    Le compte est retrouve par l'identite Google, sinon par l'adresse email (verifiee
+    par Google) ; a defaut il est cree, deja verifie et sans mot de passe.
+    """
+    uid, email, claims = _google_identity(id_token)
+    with transaction.atomic():
+        account = (
+            SocialAccount.objects.select_related("user")
+            .filter(provider=SocialAccount.Provider.GOOGLE, uid=uid)
+            .first()
+        )
+        if account is not None:
+            user = account.user
+        else:
+            user = User.objects.filter(email__iexact=email).first()
+        if user is not None and not user.is_active:
+            raise ApiError(
+                "Ce compte a été désactivé. Contactez le support.",
+                status_code=status.HTTP_403_FORBIDDEN,
+                error_code="ACCOUNT_DISABLED",
+            )
+        if user is None:
+            first_name, last_name = _split_name(claims.get("name"))
+            user = User.objects.create_user(
+                email=email,
+                password=None,
+                first_name=first_name,
+                last_name=last_name,
+                avatar_url=str(claims.get("picture") or "")[:500],
+                is_verified=True,
+            )
+        if account is None:
+            account = _link_google_account(user, uid, email, claims)
+        else:
+            account.email = email
+            account.last_login_at = timezone.now()
+            account.save(update_fields=["email", "last_login_at"])
+        return session_for(user, request)
+
+
 def verify_email(*, email, code, request=None):
     # Hors transaction : l'increment des tentatives d'un code faux doit
     # etre conserve malgre l'exception (limite anti-brute-force).
@@ -411,9 +523,13 @@ def invalid_password_error():
 
 
 @transaction.atomic
-def change_customer_password(user, *, current_password, new_password, current_session_id=None):
-    """Change le mot de passe ; les autres sessions de l'utilisateur sont revoquees."""
-    if not user.check_password(current_password):
+def change_customer_password(user, *, new_password, current_password="", current_session_id=None):
+    """Change le mot de passe ; les autres sessions de l'utilisateur sont revoquees.
+
+    Un compte cree avec Google n'a pas de mot de passe : il en definit un sans
+    fournir l'actuel.
+    """
+    if user.has_usable_password() and not user.check_password(current_password):
         raise invalid_password_error()
     user.set_password(new_password)
     user.save(update_fields=["password", "updated_at"])
@@ -449,7 +565,7 @@ def profile_summary(user):
 
 
 @transaction.atomic
-def delete_customer_account(user, *, password):
+def delete_customer_account(user, *, password=""):
     """Suppression du compte par le client = anonymisation.
 
     Les commandes sont conservees (obligations comptables, statistiques) mais
@@ -465,7 +581,8 @@ def delete_customer_account(user, *, password):
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             error_code="ADMIN_ACCOUNT",
         )
-    if not user.check_password(password):
+    # Un compte cree avec Google n'a pas de mot de passe a confirmer.
+    if user.has_usable_password() and not user.check_password(password):
         raise invalid_password_error()
     order_model = apps.get_model("orders", "Order")
     if order_model.objects.filter(user=user, status__in=ACTIVE_ORDER_STATUSES).exists():
@@ -479,12 +596,15 @@ def delete_customer_account(user, *, password):
     avatar = _stored_avatar_name(user.avatar_url)
     for model_label in (
         "addresses.Address", "favorites.Favorite",
-        "notifications.DeviceToken", "notifications.Notification",
+        "notifications.DeviceToken", "notifications.Notification", "kids.Child",
     ):
         apps.get_model(model_label).objects.filter(user=user).delete()
+    user.interests.clear()
     apps.get_model("cart", "Cart").objects.filter(user=user).delete()
     UserPreferences.objects.filter(user=user).delete()
     OtpCode.objects.filter(user=user).delete()
+    # Une reconnexion avec Google creera un nouveau compte.
+    SocialAccount.objects.filter(user=user).delete()
     revoke_all_sessions(user)
 
     user.email = f"deleted-{user.pk.hex}@{DELETED_EMAIL_DOMAIN}"

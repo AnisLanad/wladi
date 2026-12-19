@@ -38,9 +38,9 @@ void main() {
   });
 
   testWidgets('un switch envoie les préférences modifiées', (tester) async {
-    when(() => repository.updatePreferences(any())).thenAnswer(
-      (_) async => const UserPreferences(notifySms: true),
-    );
+    when(
+      () => repository.updatePreferences(any()),
+    ).thenAnswer((_) async => const UserPreferences(notifySms: true));
     await pumpScreen(tester, const SettingsScreen(), repository: repository);
 
     await tapVisible(tester, find.byKey(const Key('settings-sms')));
@@ -68,9 +68,9 @@ void main() {
   });
 
   testWidgets('changement de langue via la feuille', (tester) async {
-    when(() => repository.updatePreferences(any())).thenAnswer(
-      (_) async => const UserPreferences(language: AppLanguage.en),
-    );
+    when(
+      () => repository.updatePreferences(any()),
+    ).thenAnswer((_) async => const UserPreferences(language: AppLanguage.en));
     await pumpScreen(tester, const SettingsScreen(), repository: repository);
 
     await tapVisible(tester, find.byKey(const Key('settings-language')));
@@ -117,6 +117,7 @@ void main() {
     await tapVisible(tester, find.text('Conditions générales'));
     await tapVisible(tester, find.text('Politique de confidentialité'));
     await tapVisible(tester, find.text('Mentions légales'));
+    await tapVisible(tester, find.text('Suppression du compte'));
     expect(taps, [
       'password',
       'addresses',
@@ -125,6 +126,7 @@ void main() {
       'terms',
       'privacy-policy',
       'legal-notice',
+      'account-deletion',
     ]);
   });
 
@@ -196,6 +198,28 @@ void main() {
     await tester.tap(find.text('Annuler'));
     await tester.pumpAndSettle();
     expect(deleted, 0);
-    verifyNever(() => repository.deleteAccount(password: any(named: 'password')));
+    verifyNever(
+      () => repository.deleteAccount(password: any(named: 'password')),
+    );
+  });
+
+  testWidgets('hasPassword: false affiche « Définir un mot de passe »', (
+    tester,
+  ) async {
+    await pumpScreen(
+      tester,
+      const SettingsScreen(hasPassword: false),
+      repository: repository,
+    );
+    expect(find.text('Définir un mot de passe'), findsOneWidget);
+    expect(find.text('Changer le mot de passe'), findsNothing);
+  });
+
+  testWidgets('hasPassword: true affiche « Changer le mot de passe »', (
+    tester,
+  ) async {
+    await pumpScreen(tester, const SettingsScreen(), repository: repository);
+    expect(find.text('Changer le mot de passe'), findsOneWidget);
+    expect(find.text('Définir un mot de passe'), findsNothing);
   });
 }

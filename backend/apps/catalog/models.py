@@ -1,6 +1,7 @@
 """Catalogue : categories, marques, couleurs, produits, variantes, bannieres."""
 from decimal import Decimal
 
+from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVector
 from django.db import models
@@ -15,6 +16,24 @@ SEARCH_CONFIG = "simple"
 def product_search_vector():
     """Expression indexee (GIN) : les requetes doivent utiliser la meme pour profiter de l'index."""
     return SearchVector("name", "description", config=SEARCH_CONFIG)
+
+
+class AgeRange(models.TextChoices):
+    """Tranches d'age Wladi (enfants de 0 a 18 ans, ecran Figma 173:6905)."""
+
+    BABY = "0-2", "0–2 ans"
+    TODDLER = "3-5", "3–5 ans"
+    KID = "6-9", "6–9 ans"
+    PRETEEN = "10-13", "10–13 ans"
+    TEEN = "14-18", "14–18 ans"
+
+
+class Audience(models.TextChoices):
+    """Public vise par un produit."""
+
+    UNISEX = "unisex", "Mixte"
+    BOY = "boy", "Garcon"
+    GIRL = "girl", "Fille"
 
 
 class Brand(TimeStampedModel):
@@ -124,6 +143,15 @@ class Product(UUIDModel, TimeStampedModel):
     sold_count = models.PositiveIntegerField(default=0)
     fit = models.CharField("coupe", max_length=40, blank=True)
     season = models.CharField("saison", max_length=40, blank=True)
+    # Wladi : tranches d'age et public vise (filtres et accueil personnalise, Module 14).
+    # Liste vide = tous ages.
+    age_ranges = ArrayField(
+        models.CharField(max_length=5, choices=AgeRange.choices),
+        verbose_name="tranches d'age", default=list, blank=True,
+    )
+    audience = models.CharField(
+        "public", max_length=8, choices=Audience.choices, default=Audience.UNISEX
+    )
 
     objects = ProductQuerySet.as_manager()
 
@@ -134,6 +162,7 @@ class Product(UUIDModel, TimeStampedModel):
             models.Index(fields=("category", "price", "status"), name="product_cat_price_status"),
             models.Index(fields=("status", "-published_at"), name="product_status_published"),
             GinIndex(product_search_vector(), name="product_search_gin"),
+            GinIndex(fields=("age_ranges",), name="product_age_ranges_gin"),
         ]
 
     def __str__(self):

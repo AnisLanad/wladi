@@ -83,6 +83,23 @@ export type SmsIntegration = IntegrationBase & {
   providers: SmsProviderInfo[];
 };
 
+export type SmtpEncryption = "tls" | "ssl" | "none";
+
+/** `GET /api/admin/settings/integrations/smtp` (mot de passe masqué). */
+export type SmtpIntegration = IntegrationBase & {
+  provider: "smtp";
+  name: string;
+  credentials: {
+    host: string;
+    port: number | "";
+    encryption: SmtpEncryption | "";
+    username: string;
+    password: string;
+    from_email: string;
+    from_name: string;
+  };
+};
+
 /** `GET /api/admin/settings/workflow` (confirmation téléphonique + stock). */
 export type WorkflowSettings = {
   auto_confirmation: boolean;

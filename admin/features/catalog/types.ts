@@ -1,3 +1,10 @@
+/** Tranches d'âge Wladi (Module 14) ; liste vide = tous âges. */
+export const AGE_RANGES = ["0-2", "3-5", "6-9", "10-13", "14-18"] as const;
+export type AgeRange = (typeof AGE_RANGES)[number];
+
+export const AUDIENCES = ["unisex", "boy", "girl"] as const;
+export type Audience = (typeof AUDIENCES)[number];
+
 /** Types de l'API catalogue admin (`/api/admin/products`, référentiels). JSON snake_case. */
 
 export const PRODUCT_STATUSES = ["draft", "published", "archived"] as const;
@@ -83,6 +90,8 @@ export type AdminProduct = Omit<AdminProductRow, "category"> & {
   video_url: string;
   fit: string;
   season: string;
+  age_ranges: AgeRange[];
+  audience: Audience;
   rating_avg: string;
   rating_count: number;
   published_at: string | null;
@@ -105,9 +114,10 @@ export type ProductWrite = Partial<{
   allow_backorder: boolean;
   backorder_lead_time: number | null;
   planned_launch_at: string | null;
-  video_url: string;
   fit: string;
   season: string;
+  age_ranges: AgeRange[];
+  audience: Audience;
 }>;
 
 export type VariantWrite = {

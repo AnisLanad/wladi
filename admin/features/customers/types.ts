@@ -53,4 +53,16 @@ export type CustomerDetail = CustomerRow & {
   };
   addresses: CustomerAddress[];
   active_sessions: number;
+  /** Module 14 : profils enfants et centres d'intérêt saisis à l'onboarding. */
+  children?: CustomerChild[];
+  interests?: CustomerInterest[];
 };
+
+export type CustomerChild = {
+  id: string;
+  first_name: string;
+  gender: "boy" | "girl";
+  age_range: string;
+};
+
+export type CustomerInterest = { slug: string; name: string; name_en: string; name_ar: string };

@@ -111,9 +111,8 @@ void main() {
 
   testWidgets('promotion sans produit : pas de carrousel', (tester) async {
     when(() => repo.offers()).thenAnswer(
-      (_) async => const OffersFeed(
-        promotions: [PromotionOffer(id: 1, name: 'Vide')],
-      ),
+      (_) async =>
+          const OffersFeed(promotions: [PromotionOffer(id: 1, name: 'Vide')]),
     );
     await pump(tester);
     await tester.pumpAndSettle();
@@ -122,9 +121,7 @@ void main() {
     expect(built, isNull);
   });
 
-  testWidgets('état vide avec action « Continuer mes achats »', (
-    tester,
-  ) async {
+  testWidgets('état vide avec action « Continuer mes achats »', (tester) async {
     when(() => repo.offers()).thenAnswer((_) async => const OffersFeed());
     await pump(tester);
     await tester.pumpAndSettle();

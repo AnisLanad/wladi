@@ -116,7 +116,7 @@ export function DashboardOverview() {
                   unit="%"
                   delta={
                     kpis.confirmation_rate.received || kpis.confirmation_rate.previous
-                      ? kpis.confirmation_rate.delta ?? undefined
+                      ? (kpis.confirmation_rate.delta ?? undefined)
                       : undefined
                   }
                   deltaUnit={t("points")}
@@ -158,47 +158,49 @@ function RecentOrders({
   const router = useRouter();
 
   // Carte étroite (6 colonnes de la maquette) : marges de cellule resserrées.
-  const columns: Column<RecentOrder>[] = ([
-    {
-      id: "number",
-      header: t("columns.number"),
-      cell: (row) => (
-        <Link
-          href={`/orders/${row.id}`}
-          className="text-main hover:underline"
-          onClick={(event) => event.stopPropagation()}
-        >
-          #{row.number}
-        </Link>
-      ),
-      className: "whitespace-nowrap",
-    },
-    {
-      id: "client",
-      header: t("columns.client"),
-      cell: (row) => <ClientCell row={row} />,
-      className: "whitespace-normal",
-    },
-    { id: "wilaya", header: t("columns.wilaya"), cell: (row) => row.wilaya || "—" },
-    {
-      id: "status",
-      header: t("columns.status"),
-      cell: (row) => <OrderStatusBadge status={row.status} />,
-    },
-    {
-      id: "total",
-      header: t("columns.total"),
-      cell: (row) => formatPrice(row.total, { locale, currency: row.currency }),
-      className: "whitespace-nowrap font-medium",
-    },
-    {
-      id: "delivery",
-      header: t("columns.delivery"),
-      cell: (row) =>
-        row.delivery_mode ? t(`mode.${row.delivery_mode}`) : row.delivery_mode_label || "—",
-      className: "whitespace-normal",
-    },
-  ] satisfies Column<RecentOrder>[]).map((column) => ({
+  const columns: Column<RecentOrder>[] = (
+    [
+      {
+        id: "number",
+        header: t("columns.number"),
+        cell: (row) => (
+          <Link
+            href={`/orders/${row.id}`}
+            className="text-main hover:underline"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <bdi dir="ltr">#{row.number}</bdi>
+          </Link>
+        ),
+        className: "whitespace-nowrap",
+      },
+      {
+        id: "client",
+        header: t("columns.client"),
+        cell: (row) => <ClientCell row={row} />,
+        className: "whitespace-normal",
+      },
+      { id: "wilaya", header: t("columns.wilaya"), cell: (row) => row.wilaya || "—" },
+      {
+        id: "status",
+        header: t("columns.status"),
+        cell: (row) => <OrderStatusBadge status={row.status} />,
+      },
+      {
+        id: "total",
+        header: t("columns.total"),
+        cell: (row) => formatPrice(row.total, { locale, currency: row.currency }),
+        className: "whitespace-nowrap font-medium text-highlight",
+      },
+      {
+        id: "delivery",
+        header: t("columns.delivery"),
+        cell: (row) =>
+          row.delivery_mode ? t(`mode.${row.delivery_mode}`) : row.delivery_mode_label || "—",
+        className: "whitespace-normal",
+      },
+    ] satisfies Column<RecentOrder>[]
+  ).map((column) => ({
     ...column,
     className: cn("px-3", column.className),
     headerClassName: "px-3",

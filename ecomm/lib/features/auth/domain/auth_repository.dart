@@ -19,13 +19,17 @@ class RegisterParams {
 
 /// Contrat d'authentification. Toutes les méthodes lèvent une `Failure`.
 ///
-/// Les méthodes qui ouvrent une session ([signIn], [verifyEmail]) stockent
-/// les jetons ; [signOut] les révoque et les purge.
+/// Les méthodes qui ouvrent une session ([signIn], [signInWithGoogle],
+/// [verifyEmail]) stockent les jetons ; [signOut] les révoque et les purge.
 abstract interface class AuthRepository {
   /// Session stockée localement (sans appel réseau).
   Future<bool> hasSession();
 
   Future<User> signIn({required String email, required String password});
+
+  /// Connexion ou création du compte avec Google ; `null` si l'utilisateur
+  /// annule.
+  Future<User?> signInWithGoogle();
 
   /// Crée le compte ; un code de vérification est envoyé par email.
   Future<void> register(RegisterParams params);

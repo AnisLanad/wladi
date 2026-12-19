@@ -13,8 +13,17 @@ import '../providers/profile_providers.dart';
 
 /// « Changer le mot de passe » : mot de passe actuel, nouveau, confirmation.
 /// Les autres appareils connectés sont déconnectés par l'API.
+///
+/// Un compte créé avec Google n'a pas de mot de passe ([hasPassword] faux) :
+/// l'écran en définit un, sans demander l'actuel.
 class ChangePasswordScreen extends ConsumerStatefulWidget {
-  const ChangePasswordScreen({super.key, this.onChanged});
+  const ChangePasswordScreen({
+    super.key,
+    this.onChanged,
+    this.hasPassword = true,
+  });
+
+  final bool hasPassword;
 
   /// Après le changement (retour à l'écran précédent).
   final VoidCallback? onChanged;
@@ -47,13 +56,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
           await ref
               .read(profileRepositoryProvider)
               .changePassword(
-                currentPassword: _current.text,
+                currentPassword: widget.hasPassword ? _current.text : '',
                 newPassword: _password.text,
               );
           return true;
         });
     if (done != true || !mounted) return;
-    showAppSnackBar(context, 'Mot de passe modifié.');
+    showAppSnackBar(
+      context,
+      widget.hasPassword ? 'Mot de passe modifié.' : 'Mot de passe défini.',
+    );
     widget.onChanged?.call();
   }
 
@@ -65,8 +77,13 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final failure = state.failure;
     final message = profileFormMessage(failure);
     final busy = state.isLoading;
+    final hasPassword = widget.hasPassword;
     return Scaffold(
-      appBar: AppBar(title: const Text('Changer le mot de passe')),
+      appBar: AppBar(
+        title: Text(
+          hasPassword ? 'Changer le mot de passe' : 'Définir un mot de passe',
+        ),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -74,8 +91,12 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               Text(
-                'Choisissez un mot de passe d’au moins 8 caractères. Vos '
-                'autres appareils seront déconnectés.',
+                hasPassword
+                    ? 'Choisissez un mot de passe d’au moins 8 caractères. Vos '
+                          'autres appareils seront déconnectés.'
+                    : 'Votre compte utilise la connexion Google. Définissez un '
+                          'mot de passe d’au moins 8 caractères pour vous '
+                          'connecter aussi avec votre email.',
                 style: AppTypography.body1.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -85,21 +106,23 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 AppAlert(type: AppAlertType.error, message: message),
                 const SizedBox(height: 16),
               ],
-              AppTextField(
-                controller: _current,
-                label: 'Mot de passe actuel',
-                prefixIcon: Icons.lock_outline,
-                obscureText: true,
-                enabled: !busy,
-                textInputAction: TextInputAction.next,
-                autofillHints: const [AutofillHints.password],
-                errorText: profileFieldError(failure, 'current_password'),
-                validator: Validators.required,
-              ),
-              const SizedBox(height: 16),
+              if (hasPassword) ...[
+                AppTextField(
+                  controller: _current,
+                  label: 'Mot de passe actuel',
+                  prefixIcon: Icons.lock_outline,
+                  obscureText: true,
+                  enabled: !busy,
+                  textInputAction: TextInputAction.next,
+                  autofillHints: const [AutofillHints.password],
+                  errorText: profileFieldError(failure, 'current_password'),
+                  validator: Validators.required,
+                ),
+                const SizedBox(height: 16),
+              ],
               AppTextField(
                 controller: _password,
-                label: 'Nouveau mot de passe',
+                label: hasPassword ? 'Nouveau mot de passe' : 'Mot de passe',
                 hint: '8 caractères minimum',
                 prefixIcon: Icons.lock_outline,
                 obscureText: true,
@@ -109,14 +132,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 errorText: profileFieldError(failure, 'new_password'),
                 validator: (value) =>
                     Validators.password(value) ??
-                    (value == _current.text
+                    (hasPassword && value == _current.text
                         ? 'Le nouveau mot de passe doit être différent'
                         : null),
               ),
               const SizedBox(height: 16),
               AppTextField(
                 controller: _confirm,
-                label: 'Confirmer le nouveau mot de passe',
+                label: hasPassword
+                    ? 'Confirmer le nouveau mot de passe'
+                    : 'Confirmer le mot de passe',
                 prefixIcon: Icons.lock_outline,
                 obscureText: true,
                 enabled: !busy,

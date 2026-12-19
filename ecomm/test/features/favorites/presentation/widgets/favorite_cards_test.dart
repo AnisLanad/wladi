@@ -61,7 +61,10 @@ void main() {
     ) async {
       when(() => repository.favoriteIds()).thenAnswer((_) async => <String>{});
 
-      await pump(tester, CatalogProductCard(product: product(isFavorite: true)));
+      await pump(
+        tester,
+        CatalogProductCard(product: product(isFavorite: true)),
+      );
 
       expect(outlined(), isTrue);
       expect(filled(), isFalse);

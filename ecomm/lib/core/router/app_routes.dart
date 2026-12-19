@@ -83,6 +83,19 @@ abstract final class AppRoutes {
   /// accessible en invité.
   static const offers = 'offers';
 
+  /// Suite du parcours d'inscription Wladi (Module 14), session requise ;
+  /// `?from=` : destination finale. Étapes 3 (enfants) et 4 (centres
+  /// d'intérêt), puis notifications, adresse de livraison et « Tout est prêt ».
+  static const setupChildren = 'setup-children';
+  static const setupInterests = 'setup-interests';
+  static const setupNotifications = 'setup-notifications';
+  static const setupAddress = 'setup-address';
+  static const setupDone = 'setup-done';
+
+  /// « Mes enfants » et « Centres d'intérêt » depuis le profil.
+  static const myChildren = 'my-children';
+  static const myInterests = 'my-interests';
+
   static const help = 'help';
   static const contentPage = 'content-page';
 
@@ -124,6 +137,13 @@ abstract final class AppRoutes {
     changePassword: '/profile/password',
     settings: '/profile/settings',
     contact: '/contact',
+    setupChildren: '/setup/children',
+    setupInterests: '/setup/interests',
+    setupNotifications: '/setup/notifications',
+    setupAddress: '/setup/address',
+    setupDone: '/setup/done',
+    myChildren: '/profile/children',
+    myInterests: '/profile/interests',
     help: '/help',
     contentPage: '/pages/:slug',
   };
@@ -143,6 +163,7 @@ abstract final class AppRoutes {
     '/contact',
     '/notifications',
     '/reviews',
+    '/setup',
   };
 
   static bool isProtected(String location) => protectedPrefixes.any(
@@ -157,6 +178,15 @@ abstract final class AppRoutes {
       location == paths[verifyEmail] ||
       location == paths[forgotPassword] ||
       location.startsWith('${paths[forgotPassword]}/');
+
+  /// Première étape après la vérification de l'email (enfants), qui
+  /// conserve la destination finale [from].
+  static String setupStart(String? from) {
+    final start = path(setupChildren);
+    return from == null || from.isEmpty
+        ? start
+        : '$start?from=${Uri.encodeComponent(from)}';
+  }
 
   /// Paramètres de requête sans les valeurs nulles / vides.
   static Map<String, String> query(Map<String, String?> params) => {

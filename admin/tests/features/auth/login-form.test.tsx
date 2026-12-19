@@ -46,25 +46,23 @@ describe("LoginForm", () => {
     );
     renderWithProviders(<LoginForm />);
 
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "client@lajouzi.dev" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "client@demo.app" } });
     fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "secret123" } });
     fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
 
-    expect(
-      await screen.findByText("Ce compte n'a pas accès au back-office."),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Ce compte n'a pas accès au back-office.")).toBeInTheDocument();
   });
 
   it("connexion réussie redirige vers next (sûr)", async () => {
     navigationState.searchParams = new URLSearchParams("next=/settings/general");
     server.use(
       http.post("http://localhost:3000/api/auth/login", () =>
-        HttpResponse.json({ user: { id: "1", email: "admin@lajouzi.dev" } }),
+        HttpResponse.json({ user: { id: "1", email: "admin@demo.app" } }),
       ),
     );
     renderWithProviders(<LoginForm />);
 
-    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "admin@lajouzi.dev" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "admin@demo.app" } });
     fireEvent.change(screen.getByLabelText("Mot de passe"), { target: { value: "secret123" } });
     fireEvent.click(screen.getByRole("button", { name: "Se connecter" }));
 

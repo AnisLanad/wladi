@@ -15,6 +15,31 @@ import '../../domain/catalog_entities.dart';
 import '../../domain/product_query.dart';
 import '../providers/catalog_providers.dart';
 
+/// Ouvre le tiroir « Filtres » sur le navigateur racine : il recouvre tout
+/// l'écran, bottom nav comprise (Figma 25).
+Future<void> showFiltersDrawer(
+  BuildContext context, {
+  required ProductQuery initial,
+  required ValueChanged<ProductQuery> onApply,
+}) => showGeneralDialog<void>(
+  context: context,
+  useRootNavigator: true,
+  barrierDismissible: true,
+  barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  transitionDuration: const Duration(milliseconds: 250),
+  pageBuilder: (context, _, _) => Align(
+    alignment: Alignment.centerRight,
+    child: FiltersDrawer(initial: initial, onApply: onApply),
+  ),
+  transitionBuilder: (context, animation, _, child) => SlideTransition(
+    position: Tween(
+      begin: const Offset(1, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+    child: child,
+  ),
+);
+
 /// Tiroir latéral « Filtres » (Figma 25).
 ///
 /// Travaille sur un brouillon de [initial] ; [onApply] reçoit la requête
@@ -231,6 +256,20 @@ class _FiltersDrawerState extends ConsumerState<FiltersDrawer> {
             ],
           ),
         ),
+      if (facets.ageRanges.isNotEmpty)
+        _FilterSection(
+          title: 'Âge',
+          initiallyExpanded: true,
+          badge: _nonZero(_draft.ages.length),
+          child: _chips(
+            [
+              for (final a in facets.ageRanges)
+                (value: a, label: '${a.replaceAll('-', '–')} ans'),
+            ],
+            _draft.ages,
+            (a) => _update(_draft.copyWith(ages: _toggle(_draft.ages, a))),
+          ),
+        ),
       if (facets.fits.isNotEmpty)
         _FilterSection(
           title: 'Coupe',
@@ -377,8 +416,8 @@ class _FiltersDrawerState extends ConsumerState<FiltersDrawer> {
             min: min,
             max: max,
             values: RangeValues(start, end <= start ? start : end),
-            activeColor: AppColors.bgMain,
-            inactiveColor: AppColors.loaderTrack,
+            activeColor: AppColors.bgAccent,
+            inactiveColor: AppColors.bgAccentMuted,
             onChanged: (range) {
               _update(
                 _draft.copyWith(

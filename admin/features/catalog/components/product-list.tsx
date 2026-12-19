@@ -247,7 +247,7 @@ export function ProductList() {
           />
         </FilterSheet>
         <ExportButton path="admin/products" params={table.params} label={tc("export")} />
-        <Button asChild className="ml-auto">
+        <Button asChild className="ms-auto">
           <Link href="/catalogue/new">
             {t("create")}
             <Plus data-icon="inline-end" />

@@ -514,7 +514,7 @@ def send_order_confirmation(order):
             "Paiement par reçu : envoyez votre reçu de virement depuis l'application.",
             f"Validation manuelle sous {payment.receipt_validation_hours} h ouvrées.",
         ]
-    lines += ["", "L'équipe Lajouzi"]
+    lines += ["", "L'équipe Wladi"]
     return send_email(order.user.email, f"Commande {order.number} reçue", "\n".join(lines))
 
 
@@ -531,7 +531,7 @@ def send_receipt_result(receipt):
         )
     return send_email(
         order.user.email, subject,
-        f"Bonjour {order.shipping.get('first_name', '')},\n\n{body}\n\nL'équipe Lajouzi",
+        f"Bonjour {order.shipping.get('first_name', '')},\n\n{body}\n\nL'équipe Wladi",
     )
 
 

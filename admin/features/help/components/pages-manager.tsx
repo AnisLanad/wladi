@@ -137,7 +137,7 @@ export function PagesManager() {
           placeholder={t("searchPlaceholder")}
           clearLabel={tc("clear")}
         />
-        <Button className="ml-auto" onClick={() => setEditing({})}>
+        <Button className="ms-auto" onClick={() => setEditing({})}>
           {t("add")}
           <Plus data-icon="inline-end" />
         </Button>
@@ -236,7 +236,7 @@ function PageDialog({ page, onClose }: { page?: ContentPage; onClose: () => void
           id={formId}
           noValidate
           onSubmit={onSubmit}
-          className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pr-1"
+          className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pe-1"
         >
           <div className="grid grid-cols-[1fr_8rem] gap-4">
             <FormField

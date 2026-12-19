@@ -535,6 +535,9 @@ class _AmountRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    // Valeur collée au bord droit, quelle que soit la largeur du libellé.
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    spacing: 12,
     children: [
       Flexible(
         child: Text(
@@ -542,8 +545,7 @@ class _AmountRow extends StatelessWidget {
           style: AppTypography.body1.copyWith(color: AppColors.textSecondary),
         ),
       ),
-      const SizedBox(width: 12),
-      Expanded(
+      Flexible(
         child: Text(
           value,
           textAlign: TextAlign.end,

@@ -118,7 +118,7 @@ export function PromotionList() {
           ]}
         />
         <ExportButton path="admin/promotions" params={table.params} label={tc("export")} />
-        <Button className="ml-auto" onClick={() => setEditing({})}>
+        <Button className="ms-auto" onClick={() => setEditing({})}>
           {t("add")}
           <Plus data-icon="inline-end" />
         </Button>

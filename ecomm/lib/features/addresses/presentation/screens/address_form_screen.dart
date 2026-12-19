@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/errors/failure.dart';
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/validators.dart';
@@ -223,7 +224,8 @@ class _AddressFormState extends ConsumerState<_AddressForm> {
         context,
         _isEdit ? 'Adresse mise à jour.' : 'Adresse enregistrée.',
       );
-      context.pop();
+      // Écran ouvert par son URL (web) : rien à dépiler, retour à la liste.
+      context.canPop() ? context.pop() : context.goNamed(AppRoutes.addresses);
     }
   }
 

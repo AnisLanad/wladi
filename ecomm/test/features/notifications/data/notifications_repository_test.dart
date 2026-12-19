@@ -41,18 +41,16 @@ void main() {
 
   test('unreadCount : GET unread-count', () async {
     when(
-      () => api.get<Map<String, dynamic>>(
-        ApiEndpoints.notificationsUnreadCount,
-      ),
+      () =>
+          api.get<Map<String, dynamic>>(ApiEndpoints.notificationsUnreadCount),
     ).thenAnswer((_) async => {'unread': 7});
     expect(await repo.unreadCount(), 7);
   });
 
   test('unreadCount : reponse sans champ -> 0', () async {
     when(
-      () => api.get<Map<String, dynamic>>(
-        ApiEndpoints.notificationsUnreadCount,
-      ),
+      () =>
+          api.get<Map<String, dynamic>>(ApiEndpoints.notificationsUnreadCount),
     ).thenAnswer((_) async => <String, dynamic>{});
     expect(await repo.unreadCount(), 0);
   });
@@ -94,9 +92,7 @@ void main() {
   test('unregisterDevice : DELETE avec jeton encode', () async {
     when(() => api.delete<void>(any())).thenAnswer((_) async {});
     await repo.unregisterDevice('proj:abc/def');
-    verify(
-      () => api.delete<void>('/api/devices/proj%3Aabc%2Fdef'),
-    ).called(1);
+    verify(() => api.delete<void>('/api/devices/proj%3Aabc%2Fdef')).called(1);
   });
 
   test('les Failure remontent', () async {

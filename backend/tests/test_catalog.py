@@ -573,7 +573,7 @@ def test_home_tabs_start_with_all(api_client):
     response = api_client.get("/api/home")
 
     tabs = response.json()["tabs"]
-    assert tabs[0] == {"slug": "all", "name": "All"}
+    assert tabs[0] == {"slug": "all", "name": "Tout"}
     assert {"slug": root.slug, "name": "Men's"} in tabs
 
 

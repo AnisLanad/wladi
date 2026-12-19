@@ -44,6 +44,11 @@ abstract final class Validators {
         : 'Numéro de téléphone invalide';
   }
 
+  /// Téléphone obligatoire (inscription Wladi) : mêmes règles que
+  /// [optionalPhone].
+  static String? phone(String? value) =>
+      required(value) ?? optionalPhone(value);
+
   static String? otp(String? value, {int length = 6}) =>
       (value != null && RegExp('^\\d{$length}\$').hasMatch(value))
       ? null

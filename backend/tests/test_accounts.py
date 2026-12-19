@@ -24,6 +24,7 @@ def _register_payload(**overrides):
         "password": PASSWORD,
         "first_name": "Amine",
         "last_name": "Kaci",
+        "phone": "0661 23 45 67",
     }
     payload.update(overrides)
     return payload
@@ -91,12 +92,23 @@ def test_register_normalise_l_email_en_minuscules(api_client):
 
 
 @pytest.mark.django_db
-def test_register_telephone_vide_devient_null(api_client):
+def test_register_telephone_vide_400(api_client):
     response = api_client.post("/api/auth/register", _register_payload(phone=""))
 
-    assert response.status_code == status.HTTP_201_CREATED
-    user = User.objects.get(email="nouvel.utilisateur@example.com")
-    assert user.phone is None
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert "phone" in response.json()["error"]["details"]
+    assert not User.objects.filter(email="nouvel.utilisateur@example.com").exists()
+
+
+@pytest.mark.django_db
+def test_register_telephone_absent_400(api_client):
+    payload = _register_payload()
+    del payload["phone"]
+    response = api_client.post("/api/auth/register", payload)
+
+    assert response.status_code == status.HTTP_400_BAD_REQUEST
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert "phone" in response.json()["error"]["details"]
 
 
 @pytest.mark.django_db

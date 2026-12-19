@@ -100,7 +100,7 @@ void main() {
     await tester.tap(find.text('Se connecter'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bonjour ! Bienvenue chez Lajouzi'), findsOneWidget);
+    expect(find.text('Bonjour ! Bienvenue chez Wladi'), findsOneWidget);
   });
 
   testWidgets('code de reinitialisation invalide -> erreur 422', (

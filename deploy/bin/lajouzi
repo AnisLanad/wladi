@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Commande d'exploitation Lajouzi (liee dans /usr/local/bin/lajouzi par install.sh).
+source "$(dirname "$(readlink -f "$0")")/lib.sh"
+
+usage() {
+  cat <<TXT
+Usage : lajouzi <commande> [args]
+
+  status                 etat des conteneurs + sante de l'API
+  health                 teste https://<domaine>/api/health
+  logs [service]         suivre les logs (backend | backend-b | scheduler | db | redis ; defaut : tous)
+  update                 reconstruire l'image, migrer, puis redemarrer les 2 instances en cascade (0 coupure)
+  start | stop | restart demarrer / arreter / redemarrer (restart sans argument = cascade sans coupure)
+  manage <args>          python manage.py <args> dans le conteneur (ex. lajouzi manage migrate)
+  shell                  shell Django (manage.py shell)
+  dbshell                psql sur la base
+  create-admin <email> [mot_de_passe]   creer / reinitialiser un super-administrateur
+  backup [--media]       dump Postgres (+ archive media) dans backups/
+  restore <fichier.dump> restaurer un dump Postgres (ecrase la base !)
+  nginx                  re-generer la config nginx depuis .env et recharger
+  install                relancer l'installation idempotente (hote + conteneurs)
+  env                    afficher la configuration (sans les secrets)
+TXT
+}
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  status)
+    compose ps
+    for port in $(backend_ports); do
+      printf '127.0.0.1:%s -> ' "$port"; curl -fsS "http://127.0.0.1:${port}/api/health" && echo || warn "instance injoignable"
+    done ;;
+  health)
+    curl -fsS "https://$(envget SERVER_NAME)/api/health" && echo ;;
+  logs)
+    compose logs -f --tail=200 "$@" ;;
+  update)
+    need_root
+    log "construction de l'image"
+    compose build --pull
+    compose up -d db redis
+    log "migrations + collectstatic (une fois, avant le redemarrage en cascade)"
+    compose run --rm --no-deps -T backend python manage.py migrate --noinput
+    compose run --rm --no-deps -T backend python manage.py collectstatic --noinput | tail -1
+    rolling_restart
+    compose up -d --remove-orphans
+    docker image prune -f >/dev/null ;;
+  start)   compose up -d ;;
+  stop)    compose stop ;;
+  restart)
+    if [ $# -eq 0 ] || [ "$1" = "backend" ]; then rolling_restart; compose up -d; else compose restart "$@"; fi ;;
+  manage)  compose exec backend python manage.py "$@" ;;
+  shell)   compose exec backend python manage.py shell ;;
+  dbshell) compose exec db psql -U "$(envget POSTGRES_USER)" "$(envget POSTGRES_DB)" ;;
+  create-admin)
+    email="${1:?email requis}"; password="${2:-$(openssl rand -base64 18 | tr -d '/+=')}"
+    compose exec -T -e ADMIN_EMAIL="$email" -e ADMIN_PASSWORD="$password" backend python manage.py shell -c "
+import os
+from django.contrib.auth import get_user_model
+User = get_user_model()
+u = User.objects.filter(email=os.environ['ADMIN_EMAIL'].lower()).first()
+if u is None:
+    User.objects.create_superuser(os.environ['ADMIN_EMAIL'], os.environ['ADMIN_PASSWORD'])
+else:
+    u.is_staff = u.is_superuser = u.is_verified = True; u.role = User.Role.ADMIN
+    u.set_password(os.environ['ADMIN_PASSWORD']); u.save()
+"
+    printf 'email=%s\npassword=%s\n' "$email" "$password" > "$APP_DIR/.admin-credentials" && chmod 600 "$APP_DIR/.admin-credentials"
+    log "administrateur $email pret ; identifiants dans $APP_DIR/.admin-credentials" ;;
+  backup)  "$APP_DIR/bin/backup.sh" "$@" ;;
+  restore) "$APP_DIR/bin/restore.sh" "$@" ;;
+  nginx)
+    need_root
+    sn="$(envget SERVER_NAME)"; read -r port port_b <<<"$(backend_ports)"
+    sed -e "s|__SERVER_NAME__|$sn|g" -e "s|__APP_DIR__|$APP_DIR|g" -e "s|__BACKEND_PORT__|$port|g" -e "s|__BACKEND_PORT_B__|$port_b|g" \
+      "$APP_DIR/nginx/site.conf.template" > "$APP_DIR/nginx/site.conf"
+    ln -sfn "$APP_DIR/nginx/site.conf" "$SITE_LINK"
+    nginx -t && systemctl reload nginx && log "nginx recharge." ;;
+  install) "$APP_DIR/bin/install.sh" ;;
+  env)     grep -vE '^(#|$)' "$ENV_FILE" | grep -vE 'SECRET|PASSWORD|DATABASE_URL|KEY' ;;
+  help|-h|--help) usage ;;
+  *) usage; die "commande inconnue : $cmd" ;;
+esac

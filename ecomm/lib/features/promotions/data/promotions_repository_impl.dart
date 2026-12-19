@@ -14,7 +14,6 @@ class RemotePromotionsRepository implements PromotionsRepository {
 }
 
 final promotionsRepositoryProvider = Provider<PromotionsRepository>(
-  (ref) => RemotePromotionsRepository(
-    ref.watch(promotionsRemoteDataSourceProvider),
-  ),
+  (ref) =>
+      RemotePromotionsRepository(ref.watch(promotionsRemoteDataSourceProvider)),
 );

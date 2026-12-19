@@ -19,8 +19,8 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
       className={cn(
         "relative flex h-11 items-center gap-3 px-5 text-body-2 transition-colors",
         active
-          ? "bg-nav-item-active-bg text-nav-item-active before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-nav-item-active"
-          : "text-nav-item-inactive hover:bg-secondary hover:text-primary",
+          ? "bg-nav-item-active-bg text-nav-item-active before:absolute before:inset-y-0 before:start-0 before:w-0.5 before:bg-nav-item-active"
+          : "text-nav-item-inactive hover:bg-surface hover:text-primary",
       )}
     >
       <Icon className="size-5" aria-hidden />
@@ -34,7 +34,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 flex w-sidebar flex-col border-r border-primary bg-surface">
+    <aside className="fixed inset-y-0 start-0 z-30 flex w-sidebar flex-col border-e border-primary bg-chrome">
       <div className="flex h-header shrink-0 items-center justify-center border-b border-primary px-5">
         <Link href="/dashboard" aria-label={t("dashboard")}>
           <StoreLogo />

@@ -1,39 +1,30 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, GripVertical, Loader2, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState, type DragEvent, type Ref } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 
-import { FormField } from "@/components/shared/form-field";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { applyApiErrors, errorMessage } from "@/lib/forms";
-import { useFieldErrorMessage } from "@/lib/i18n";
+import { errorMessage } from "@/lib/forms";
 import { ACCEPTED_IMAGE_TYPES, validateCatalogImage } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
-import { useDeleteImage, useReorderImages, useUpdateProduct, useUploadImages } from "../hooks";
-import { mediaSchema, type MediaValues } from "../schemas";
+import { useDeleteImage, useReorderImages, useUploadImages } from "../hooks";
 import type { AdminProduct, ProductImage } from "../types";
-import { useFormTabHandle, type TabHandle } from "./editor-tab";
 
 /** Limite de fichiers par requête côté API. */
 const BATCH_SIZE = 20;
 
-/** Onglet « Media » (maquette « Admin orders - 10 ») : images (envoi immédiat) + URL vidéo. */
-export function MediaTab({ ref, product }: { ref?: Ref<TabHandle>; product: AdminProduct }) {
+/** Onglet « Media » (maquette « Admin orders - 10 ») : images (envoi immédiat). */
+export function MediaTab({ product }: { product: AdminProduct }) {
   const t = useTranslations("catalog.media");
-  const te = useTranslations("catalog.editor");
   const tv = useTranslations("validation");
   const upload = useUploadImages(product.id);
   const reorder = useReorderImages(product.id);
   const remove = useDeleteImage(product.id);
-  const update = useUpdateProduct(product.id);
   const fileInput = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -41,23 +32,6 @@ export function MediaTab({ ref, product }: { ref?: Ref<TabHandle>; product: Admi
   // Ordre local (optimiste) resynchronisé avec le produit en cache.
   const [images, setImages] = useState<ProductImage[]>(product.images);
   useEffect(() => setImages(product.images), [product.images]);
-
-  const form = useForm<MediaValues>({
-    resolver: zodResolver(mediaSchema),
-    defaultValues: { video_url: product.video_url },
-  });
-  const translate = useFieldErrorMessage();
-
-  useFormTabHandle(ref, form, async (values) => {
-    try {
-      const saved = await update.mutateAsync({ video_url: values.video_url });
-      form.reset({ video_url: saved.video_url });
-      return { ok: true };
-    } catch (error) {
-      if (!applyApiErrors(error, form.setError)) toast.error(errorMessage(error, te("saveError")));
-      return { ok: false };
-    }
-  });
 
   const addFiles = async (files: File[]) => {
     const accepted: File[] = [];
@@ -202,7 +176,7 @@ export function MediaTab({ ref, product }: { ref?: Ref<TabHandle>; product: Admi
                       className="object-cover"
                     />
                     {index === 0 && (
-                      <StatusBadge tone="info" className="absolute top-2 left-2">
+                      <StatusBadge tone="info" className="absolute start-2 top-2">
                         {t("main")}
                       </StatusBadge>
                     )}
@@ -248,22 +222,6 @@ export function MediaTab({ ref, product }: { ref?: Ref<TabHandle>; product: Admi
           </>
         )}
       </section>
-
-      <form noValidate onSubmit={(event) => event.preventDefault()}>
-        <FormField
-          id="product-video"
-          label={t("video")}
-          error={translate(form.formState.errors.video_url?.message)}
-        >
-          <Input
-            id="product-video"
-            type="url"
-            placeholder={t("videoPlaceholder")}
-            aria-invalid={Boolean(form.formState.errors.video_url)}
-            {...form.register("video_url")}
-          />
-        </FormField>
-      </form>
     </div>
   );
 }

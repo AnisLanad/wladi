@@ -34,7 +34,7 @@ import { useFieldErrorMessage } from "@/lib/i18n";
 
 import { useCustomer, useCustomerOrders, useSetCustomerActive } from "../hooks";
 import { deactivateSchema, type DeactivateValues } from "../schemas";
-import type { CustomerDetail as Customer } from "../types";
+import type { CustomerDetail as Customer, CustomerInterest } from "../types";
 import { CustomerStatusBadge } from "./customer-list";
 
 const ORDERS_PER_PAGE = 10;
@@ -141,14 +141,54 @@ function CustomerDetailView({ customer }: { customer: Customer }) {
                     <span className="font-medium text-primary">
                       {address.full_name}
                       {address.is_default && (
-                        <span className="ml-2 text-label text-main">{t("defaultAddress")}</span>
+                        <span className="ms-2 text-label text-main">{t("defaultAddress")}</span>
                       )}
                     </span>
                     <span className="text-secondary">{address.street}</span>
                     <span className="text-secondary">
                       {address.postcode} {address.commune}, {address.wilaya}
                     </span>
-                    <span className="text-secondary">{address.phone}</span>
+                    <span className="text-secondary">
+                      <bdi dir="ltr">{address.phone}</bdi>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+          <SectionCard title={t("childrenTitle")}>
+            {(customer.children ?? []).length === 0 ? (
+              <p className="text-body-3 text-secondary">{t("noChildren")}</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {(customer.children ?? []).map((child, index) => (
+                  <li
+                    key={child.id}
+                    className="flex items-center justify-between gap-4 text-body-3"
+                  >
+                    <span className="font-medium text-primary">
+                      {child.first_name || t("childUnnamed", { index: index + 1 })}
+                    </span>
+                    <span className="text-secondary">
+                      {t(`childGender.${child.gender}`)} ·{" "}
+                      {t("childAge", { range: child.age_range })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </SectionCard>
+          <SectionCard title={t("interestsTitle")}>
+            {(customer.interests ?? []).length === 0 ? (
+              <p className="text-body-3 text-secondary">{t("noInterests")}</p>
+            ) : (
+              <ul className="flex flex-wrap gap-2">
+                {(customer.interests ?? []).map((interest) => (
+                  <li
+                    key={interest.slug}
+                    className="rounded-full bg-highlight-subtle px-3 py-1 text-label text-highlight"
+                  >
+                    {interestName(interest, locale)}
                   </li>
                 ))}
               </ul>
@@ -160,11 +200,19 @@ function CustomerDetailView({ customer }: { customer: Customer }) {
   );
 }
 
+function interestName(interest: CustomerInterest, locale: string) {
+  if (locale === "en" && interest.name_en) return interest.name_en;
+  if (locale === "ar" && interest.name_ar) return interest.name_ar;
+  return interest.name;
+}
+
 function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <dt className="text-secondary">{label}</dt>
-      <dd className="text-right text-primary">{value || "—"}</dd>
+      <dd className="text-end text-primary">
+        <bdi>{value || "—"}</bdi>
+      </dd>
     </div>
   );
 }
@@ -189,7 +237,7 @@ function CustomerOrders({ customerId }: { customerId: string }) {
           className="text-main hover:underline"
           onClick={(event) => event.stopPropagation()}
         >
-          #{row.number}
+          <bdi dir="ltr">#{row.number}</bdi>
         </Link>
       ),
       className: "whitespace-nowrap",

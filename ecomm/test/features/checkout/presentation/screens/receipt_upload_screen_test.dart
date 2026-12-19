@@ -35,12 +35,75 @@ class FakePicker implements ReceiptPicker {
 
 // PNG 1x1 valide (l'aperçu décode l'image).
 final png = Uint8List.fromList(const [
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0xF8, 0xFF, 0xFF, 0x3F,
-  0x00, 0x05, 0xFE, 0x02, 0xFE, 0xA7, 0x35, 0x81, 0x84, 0x00, 0x00, 0x00,
-  0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0xF8,
+  0xFF,
+  0xFF,
+  0x3F,
+  0x00,
+  0x05,
+  0xFE,
+  0x02,
+  0xFE,
+  0xA7,
+  0x35,
+  0x81,
+  0x84,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 void main() {
@@ -79,8 +142,9 @@ void main() {
     find.widgetWithText(AppButton, 'Envoyer le reçu'),
   );
 
-  testWidgets('rendu : numéro, coordonnées, sources, envoi désactivé',
-      (tester) async {
+  testWidgets('rendu : numéro, coordonnées, sources, envoi désactivé', (
+    tester,
+  ) async {
     await pump(tester, bankOrder(), FakePicker());
     expect(find.text('Reçu de paiement'), findsOneWidget);
     expect(find.text('Commande CMD-2026-000001'), findsOneWidget);
@@ -92,8 +156,9 @@ void main() {
     expect(sendButton(tester).onPressed, isNull);
   });
 
-  testWidgets('PDF choisi : nom affiché, envoi actif, submitReceipt appelé',
-      (tester) async {
+  testWidgets('PDF choisi : nom affiché, envoi actif, submitReceipt appelé', (
+    tester,
+  ) async {
     when(
       () => repo.submitReceipt(
         'o1',
@@ -105,7 +170,9 @@ void main() {
     await pump(
       tester,
       bankOrder(),
-      FakePicker(pdf: PickedReceipt(name: 'recu.pdf', bytes: bytes)),
+      FakePicker(
+        pdf: PickedReceipt(name: 'recu.pdf', bytes: bytes),
+      ),
     );
     await tester.tap(find.text('PDF'));
     await tester.pumpAndSettle();
@@ -116,17 +183,23 @@ void main() {
     verify(
       () => repo.submitReceipt('o1', bytes: bytes, filename: 'recu.pdf'),
     ).called(1);
-    expect(find.text('Reçu envoyé. Nous vous tiendrons informé.'),
-        findsOneWidget);
+    expect(
+      find.text('Reçu envoyé. Nous vous tiendrons informé.'),
+      findsOneWidget,
+    );
     // Fichier vidé après l'envoi.
     expect(find.text('recu.pdf'), findsNothing);
   });
 
-  testWidgets('photo de la caméra : aperçu image, puis retrait', (tester) async {
+  testWidgets('photo de la caméra : aperçu image, puis retrait', (
+    tester,
+  ) async {
     await pump(
       tester,
       bankOrder(),
-      FakePicker(photo: PickedReceipt(name: 'photo.jpg', bytes: png)),
+      FakePicker(
+        photo: PickedReceipt(name: 'photo.jpg', bytes: png),
+      ),
     );
     await tester.tap(find.text('Photo'));
     await tester.pumpAndSettle();
@@ -135,15 +208,19 @@ void main() {
     await tester.tap(find.byTooltip('Retirer le fichier'));
     await tester.pumpAndSettle();
     expect(sendButton(tester).onPressed, isNull);
-    expect(find.text('Ajoutez la photo ou le PDF de votre reçu'),
-        findsOneWidget);
+    expect(
+      find.text('Ajoutez la photo ou le PDF de votre reçu'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('galerie : image acceptée', (tester) async {
     await pump(
       tester,
       bankOrder(),
-      FakePicker(image: PickedReceipt(name: 'g.png', bytes: png)),
+      FakePicker(
+        image: PickedReceipt(name: 'g.png', bytes: png),
+      ),
     );
     await tester.tap(find.text('Galerie'));
     await tester.pumpAndSettle();
@@ -155,7 +232,9 @@ void main() {
     await pump(
       tester,
       bankOrder(),
-      FakePicker(pdf: PickedReceipt(name: 'gros.pdf', bytes: big)),
+      FakePicker(
+        pdf: PickedReceipt(name: 'gros.pdf', bytes: big),
+      ),
     );
     await tester.tap(find.text('PDF'));
     await tester.pumpAndSettle();
@@ -176,7 +255,9 @@ void main() {
     await pump(
       tester,
       bankOrder(),
-      FakePicker(pdf: PickedReceipt(name: 'ok.pdf', bytes: exact)),
+      FakePicker(
+        pdf: PickedReceipt(name: 'ok.pdf', bytes: exact),
+      ),
     );
     await tester.tap(find.text('PDF'));
     await tester.pumpAndSettle();
@@ -199,8 +280,9 @@ void main() {
     expect(find.textContaining('Impossible d’accéder'), findsOneWidget);
   });
 
-  testWidgets('erreur API à l\'envoi : message affiché, fichier conservé',
-      (tester) async {
+  testWidgets('erreur API à l\'envoi : message affiché, fichier conservé', (
+    tester,
+  ) async {
     when(
       () => repo.submitReceipt(
         any(),
@@ -224,14 +306,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Envoyer le reçu'));
     await tester.pumpAndSettle();
-    expect(find.text('Un reçu est déjà en cours de validation.'),
-        findsOneWidget);
+    expect(
+      find.text('Un reçu est déjà en cours de validation.'),
+      findsOneWidget,
+    );
     expect(find.text('r.pdf'), findsOneWidget);
     expect(sendButton(tester).isLoading, isFalse);
   });
 
-  testWidgets('reçu rejeté : bannière avec motif et envoi possible',
-      (tester) async {
+  testWidgets('reçu rejeté : bannière avec motif et envoi possible', (
+    tester,
+  ) async {
     await pump(
       tester,
       bankOrder(
@@ -261,19 +346,18 @@ void main() {
     expect(find.text('Galerie'), findsNothing);
   });
 
-  testWidgets('commande sans reçu attendu (COD) : avertissement',
-      (tester) async {
-    await pump(
-      tester,
-      placedOrder(canSubmitReceipt: false),
-      FakePicker(),
-    );
+  testWidgets('commande sans reçu attendu (COD) : avertissement', (
+    tester,
+  ) async {
+    await pump(tester, placedOrder(canSubmitReceipt: false), FakePicker());
     expect(find.textContaining('n’attend pas de reçu'), findsOneWidget);
     expect(find.text('Envoyer le reçu'), findsNothing);
   });
 
   testWidgets('erreur de chargement', (tester) async {
-    when(() => repo.order('o1')).thenAnswer((_) async => throw const NetworkFailure());
+    when(
+      () => repo.order('o1'),
+    ).thenAnswer((_) async => throw const NetworkFailure());
     await pumpCheckout(
       tester,
       const ReceiptUploadScreen(orderId: 'o1'),

@@ -16,6 +16,7 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
   birthDate: json['birth_date'] as String?,
   gender: json['gender'] as String? ?? '',
   isVerified: json['is_verified'] as bool? ?? false,
+  hasPassword: json['has_password'] as bool? ?? true,
   role: json['role'] as String? ?? 'customer',
 );
 
@@ -30,6 +31,7 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'birth_date': instance.birthDate,
       'gender': instance.gender,
       'is_verified': instance.isVerified,
+      'has_password': instance.hasPassword,
       'role': instance.role,
     };
 

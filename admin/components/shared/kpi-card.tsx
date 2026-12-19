@@ -12,14 +12,15 @@ type Props = {
   deltaUnit?: string;
   deltaLabel?: string;
   icon?: LucideIcon;
-  /** Carte mise en avant (fond bleu, « Revenue » sur le dashboard). */
+  /** Carte mise en avant (fond rose, « Revenue » sur le dashboard). */
   highlighted?: boolean;
-  /** Couleur de la valeur (cartes « Waiting / Confirmed / Cancelled » des confirmations). */
-  tone?: "main" | "warning" | "success" | "error";
+  /** Couleur de la valeur : rose Wladi par défaut ; tons des cartes « Waiting / Confirmed / Cancelled » des confirmations. */
+  tone?: "highlight" | "main" | "warning" | "success" | "error";
   className?: string;
 };
 
 const TONE_CLASSES = {
+  highlight: "text-highlight",
   main: "text-main",
   warning: "text-warning",
   success: "text-success",
@@ -36,7 +37,7 @@ export function KpiCard({
   deltaLabel,
   icon: Icon = TrendingUp,
   highlighted = false,
-  tone = "main",
+  tone = "highlight",
   className,
 }: Props) {
   const negative = delta !== undefined && delta < 0;

@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/domain/auth_status.dart';
+import 'features/auth/presentation/providers/auth_provider.dart';
+import 'features/catalog/presentation/providers/catalog_providers.dart';
 import 'features/notifications/presentation/providers/push_controller.dart';
 
 class LajouziApp extends ConsumerStatefulWidget {
@@ -60,8 +63,17 @@ class _LajouziAppState extends ConsumerState<LajouziApp> {
       pushControllerProvider,
       (_, next) => _onPushEvent(next),
     );
+    // Connexion / déconnexion : l'accueil change (« Pour vos enfants »,
+    // favoris) et doit être rechargé.
+    ref.listen<AuthStatus>(authStatusProvider, (previous, next) {
+      if (previous != null &&
+          previous != AuthStatus.unknown &&
+          previous != next) {
+        ref.invalidate(homeFeedProvider);
+      }
+    });
     return MaterialApp.router(
-      title: 'Lajouzi',
+      title: 'Wladi',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messengerKey,
       theme: AppTheme.light,

@@ -91,7 +91,7 @@ export function LoginForm() {
             id="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
-            className="pr-10"
+            className="pe-10"
             aria-invalid={Boolean(errors.password)}
             {...form.register("password")}
           />
@@ -99,7 +99,7 @@ export function LoginForm() {
             type="button"
             onClick={() => setShowPassword((value) => !value)}
             aria-label={showPassword ? t("hidePassword") : t("showPassword")}
-            className="absolute inset-y-0 right-3 flex items-center text-icon-secondary hover:text-icon-primary"
+            className="absolute inset-y-0 end-3 flex items-center text-icon-secondary hover:text-icon-primary"
           >
             {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
           </button>

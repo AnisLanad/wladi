@@ -211,6 +211,10 @@ abstract class HomeFeed with _$HomeFeed {
     @Default(<Product>[]) List<Product> newProducts,
     @Default(<Product>[]) List<Product> dailyDeals,
     @Default(<Product>[]) List<Product> bestSellers,
+
+    /// « Pour vos enfants » (Module 14) : sélection d'après les enfants et
+    /// centres d'intérêt du parent connecté ; vide pour un invité.
+    @Default(<Product>[]) List<Product> forYou,
   }) = _HomeFeed;
 }
 
@@ -232,6 +236,9 @@ abstract class ProductFacets with _$ProductFacets {
     @Default(<ColorOption>[]) List<ColorOption> colors,
     @Default(<String>[]) List<String> fits,
     @Default(<String>[]) List<String> seasons,
+
+    /// Tranches d'âge présentes (codes de l'API, dans l'ordre 0-2 → 14-18).
+    @Default(<String>[]) List<String> ageRanges,
     @Default(0) double minPrice,
     @Default(0) double maxPrice,
   }) = _ProductFacets;

@@ -14,8 +14,8 @@ const FILTERS: AuditLogFilters = {
   actions: ["customer.deactivate", "order.cancel", "order.status_shipped", "settings.update"],
   domains: ["customer", "order", "settings"],
   actors: [
-    { id: "1", email: "admin@lajouzi.dev" },
-    { id: "2", email: "second@lajouzi.dev" },
+    { id: "1", email: "admin@demo.app" },
+    { id: "2", email: "second@demo.app" },
   ],
 };
 
@@ -62,7 +62,7 @@ describe("ActivityLog — filtres du Module 13", () => {
     renderWithProviders(<ActivityLog />);
     const dialog = await openFilters();
     await choose(dialog, "Domaine", "Commandes");
-    await choose(dialog, "Administrateur", "second@lajouzi.dev");
+    await choose(dialog, "Administrateur", "second@demo.app");
     fireEvent.change(within(dialog).getByLabelText("Du"), { target: { value: "2026-09-01" } });
     fireEvent.change(within(dialog).getByLabelText("Au"), { target: { value: "2026-09-28" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "Appliquer" }));
@@ -154,9 +154,15 @@ describe("ActivityLog — filtres du Module 13", () => {
         HttpResponse.json({
           data: [
             {
-              id: 1, actor: "1", actor_email: "admin@lajouzi.dev", action: "customer.deactivate",
-              target_type: "accounts.user", target_id: "c1", target_label: "sara@example.com",
-              changes: { is_active: [true, false], reason: "Fraude" }, ip_address: null,
+              id: 1,
+              actor: "1",
+              actor_email: "admin@demo.app",
+              action: "customer.deactivate",
+              target_type: "accounts.user",
+              target_id: "c1",
+              target_label: "sara@example.com",
+              changes: { is_active: [true, false], reason: "Fraude" },
+              ip_address: null,
               created_at: "2026-09-28T10:00:00Z",
             },
           ],

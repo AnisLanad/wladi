@@ -5,6 +5,7 @@ abstract final class ApiEndpoints {
   // auth (Module 1)
   static const authRegister = '/api/auth/register';
   static const authLogin = '/api/auth/login';
+  static const authGoogle = '/api/auth/google';
   static const authRefresh = '/api/auth/refresh';
   static const authLogout = '/api/auth/logout';
   static const authVerifyEmail = '/api/auth/verify-email';
@@ -105,10 +106,18 @@ abstract final class ApiEndpoints {
   // Promotions (Module 12).
   static const promotions = '/api/promotions';
 
+  // Enfants et centres d'intérêt (Module 14).
+  static const interests = '/api/interests';
+  static const children = '/api/children';
+  static const usersMeInterests = '/api/users/me/interests';
+
+  static String child(String id) => '/api/children/${Uri.encodeComponent(id)}';
+
   /// Routes appelées sans Bearer ni tentative de refresh.
   static const publicAuthPaths = {
     authRegister,
     authLogin,
+    authGoogle,
     authRefresh,
     authLogout,
     authVerifyEmail,

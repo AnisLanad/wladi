@@ -60,7 +60,12 @@ void main() {
     await tapVisible(tester, find.text('Enregistrer'));
     expect(find.text('Au moins 8 caractères'), findsOneWidget);
 
-    await fill(tester, current: 'meme12345', next: 'meme12345', confirm: 'meme12345');
+    await fill(
+      tester,
+      current: 'meme12345',
+      next: 'meme12345',
+      confirm: 'meme12345',
+    );
     await tapVisible(tester, find.text('Enregistrer'));
     expect(
       find.text('Le nouveau mot de passe doit être différent'),
@@ -100,5 +105,51 @@ void main() {
     await tapVisible(tester, find.text('Enregistrer'));
     expect(find.text(invalidPassword.message), findsOneWidget);
     expect(changed, 0);
+  });
+
+  group('compte Google (hasPassword: false)', () {
+    Future<void> pumpGoogle(WidgetTester tester) => pumpScreen(
+      tester,
+      ChangePasswordScreen(hasPassword: false, onChanged: () => changed++),
+      repository: repository,
+    );
+
+    testWidgets('pas de champ actuel, titre « Définir un mot de passe »', (
+      tester,
+    ) async {
+      await pumpGoogle(tester);
+      expect(find.text('Mot de passe actuel'), findsNothing);
+      expect(find.text('Définir un mot de passe'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(2));
+    });
+
+    testWidgets('envoie currentPassword vide', (tester) async {
+      when(
+        () => repository.changePassword(
+          currentPassword: any(named: 'currentPassword'),
+          newPassword: any(named: 'newPassword'),
+        ),
+      ).thenAnswer((_) async {});
+      await pumpGoogle(tester);
+      await tester.enterText(field(0), 'nouveau123');
+      await tester.enterText(field(1), 'nouveau123');
+      await tapVisible(tester, find.text('Enregistrer'));
+      verify(
+        () => repository.changePassword(
+          currentPassword: '',
+          newPassword: 'nouveau123',
+        ),
+      ).called(1);
+      expect(changed, 1);
+      expect(find.text('Mot de passe défini.'), findsOneWidget);
+    });
+  });
+
+  testWidgets('hasPassword: true (defaut) garde le champ actuel', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.text('Mot de passe actuel'), findsOneWidget);
+    expect(find.text('Changer le mot de passe'), findsOneWidget);
   });
 }

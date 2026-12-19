@@ -25,6 +25,8 @@ const BASE_INFO: ProductInfoValues = {
   sku: "",
   fit: "",
   season: "",
+  age_ranges: [],
+  audience: "unisex",
   allow_backorder: false,
   backorder_lead_time: "",
 };
@@ -60,12 +62,12 @@ describe("productInfoSchema", () => {
   });
 
   it("rejette un backorder_lead_time non entier", () => {
-    expect(
-      productInfoSchema.safeParse({ ...BASE_INFO, backorder_lead_time: "7.5" }).success,
-    ).toBe(false);
-    expect(
-      productInfoSchema.safeParse({ ...BASE_INFO, backorder_lead_time: "7" }).success,
-    ).toBe(true);
+    expect(productInfoSchema.safeParse({ ...BASE_INFO, backorder_lead_time: "7.5" }).success).toBe(
+      false,
+    );
+    expect(productInfoSchema.safeParse({ ...BASE_INFO, backorder_lead_time: "7" }).success).toBe(
+      true,
+    );
   });
 });
 
@@ -94,6 +96,8 @@ describe("toProductInfoValues / toProductWrite", () => {
     video_url: "",
     fit: "Regular",
     season: "Été",
+    age_ranges: ["6-9"],
+    audience: "boy",
     rating_avg: "0.00",
     rating_count: 0,
     published_at: null,
@@ -126,6 +130,23 @@ describe("toProductInfoValues / toProductWrite", () => {
     expect(write.brand).toBeNull();
     expect(write.category).toBeNull();
     expect(write.sku).toBeNull();
+  });
+
+  it("Module 14 : toProductInfoValues reprend age_ranges / audience du produit", () => {
+    const values = toProductInfoValues(PRODUCT);
+    expect(values.age_ranges).toEqual(["6-9"]);
+    expect(values.audience).toBe("boy");
+  });
+
+  it("Module 14 : valeurs par défaut (tous âges, mixte) si absentes de l'API", () => {
+    const legacy = {
+      ...PRODUCT,
+      age_ranges: undefined,
+      audience: undefined,
+    } as unknown as AdminProduct;
+    const values = toProductInfoValues(legacy);
+    expect(values.age_ranges).toEqual([]);
+    expect(values.audience).toBe("unisex");
   });
 
   it("toProductWrite convertit backorder_lead_time en nombre", () => {
@@ -227,9 +248,9 @@ describe("colorSchema (HEX_PATTERN)", () => {
   });
 
   it("rejette un position non entière", () => {
-    expect(
-      colorSchema.safeParse({ name: "Rouge", hex: "#FF0000", position: "1.5" }).success,
-    ).toBe(false);
+    expect(colorSchema.safeParse({ name: "Rouge", hex: "#FF0000", position: "1.5" }).success).toBe(
+      false,
+    );
   });
 });
 
@@ -270,5 +291,40 @@ describe("categorySchema / bannerSchema", () => {
         is_active: true,
       }).success,
     ).toBe(true);
+  });
+
+  it("Module 14 : toProductWrite remet les tranches dans l'ordre canonique, sans doublon", () => {
+    const write = toProductWrite({
+      ...BASE_INFO,
+      age_ranges: ["14-18", "0-2", "6-9", "0-2"],
+      audience: "girl",
+    });
+    expect(write.age_ranges).toEqual(["0-2", "6-9", "14-18"]);
+    expect(write.audience).toBe("girl");
+  });
+
+  it("Module 14 : toProductWrite envoie [] pour « tous âges »", () => {
+    expect(toProductWrite(BASE_INFO).age_ranges).toEqual([]);
+  });
+});
+
+describe("productInfoSchema — âges et public (Module 14)", () => {
+  it("accepte les 5 tranches et les 3 publics", () => {
+    for (const audience of ["unisex", "boy", "girl"] as const) {
+      expect(
+        productInfoSchema.safeParse({
+          ...BASE_INFO,
+          age_ranges: ["0-2", "3-5", "6-9", "10-13", "14-18"],
+          audience,
+        }).success,
+      ).toBe(true);
+    }
+  });
+
+  it("rejette une tranche ou un public inconnus", () => {
+    expect(productInfoSchema.safeParse({ ...BASE_INFO, age_ranges: ["19-25"] }).success).toBe(
+      false,
+    );
+    expect(productInfoSchema.safeParse({ ...BASE_INFO, audience: "alien" }).success).toBe(false);
   });
 });

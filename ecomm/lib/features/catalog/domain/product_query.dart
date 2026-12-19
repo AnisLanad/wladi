@@ -40,6 +40,10 @@ abstract class ProductQuery with _$ProductQuery {
     @Default(<String>[]) List<String> colors,
     @Default(<String>[]) List<String> fits,
     @Default(<String>[]) List<String> seasons,
+
+    /// Tranches d'âge Wladi (`0-2`, `3-5`…), Module 14 : produits de ces
+    /// tranches et produits « tous âges ».
+    @Default(<String>[]) List<String> ages,
     int? minRating,
     @Default(false) bool inStockOnly,
 
@@ -74,6 +78,7 @@ abstract class ProductQuery with _$ProductQuery {
       colors: list('color'),
       fits: list('fit'),
       seasons: list('season'),
+      ages: list('age'),
       minRating: int.tryParse(params['min_rating'] ?? ''),
       inStockOnly: params['in_stock'] == 'true',
       onSale: params['on_sale'] == 'true',
@@ -92,6 +97,7 @@ abstract class ProductQuery with _$ProductQuery {
     if (colors.isNotEmpty) 'color': colors.join(','),
     if (fits.isNotEmpty) 'fit': fits.join(','),
     if (seasons.isNotEmpty) 'season': seasons.join(','),
+    if (ages.isNotEmpty) 'age': ages.join(','),
     if (minRating != null && minRating! > 0) 'min_rating': '$minRating',
     if (inStockOnly) 'in_stock': 'true',
     if (onSale) 'on_sale': 'true',
@@ -109,6 +115,7 @@ abstract class ProductQuery with _$ProductQuery {
     colors.isNotEmpty,
     fits.isNotEmpty,
     seasons.isNotEmpty,
+    ages.isNotEmpty,
     minRating != null && minRating! > 0,
     inStockOnly,
     onSale,

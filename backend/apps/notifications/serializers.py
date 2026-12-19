@@ -186,3 +186,26 @@ class SmsConnectSerializer(serializers.Serializer):
         if errors:
             raise serializers.ValidationError(errors)
         return {"provider": attrs["provider"], **{f: attrs[f].strip() for f in fields}}
+
+
+class SmtpConnectSerializer(serializers.Serializer):
+    host = serializers.CharField(max_length=255)
+    port = serializers.IntegerField(min_value=1, max_value=65535)
+    encryption = serializers.ChoiceField(choices=[("tls", "STARTTLS"), ("ssl", "SSL/TLS"),
+                                                  ("none", "Aucun")])
+    username = serializers.CharField(max_length=255, required=False, allow_blank=True, default="")
+    password = serializers.CharField(max_length=500, required=False, allow_blank=True, default="",
+                                     trim_whitespace=False)
+    from_email = serializers.EmailField()
+    from_name = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
+
+    def validate_host(self, value):
+        return value.strip()
+
+    def validate(self, attrs):
+        if attrs["username"].strip() and not attrs["password"]:
+            raise serializers.ValidationError({"password": ["Ce champ est obligatoire."]})
+        attrs["username"] = attrs["username"].strip()
+        attrs["from_name"] = attrs["from_name"].strip()
+        attrs["from_email"] = attrs["from_email"].strip().lower()
+        return attrs

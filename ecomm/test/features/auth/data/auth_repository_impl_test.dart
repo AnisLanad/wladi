@@ -1,8 +1,10 @@
+import 'package:ecomm/core/errors/failure.dart';
 import 'package:ecomm/core/storage/token_storage.dart';
 import 'package:ecomm/features/auth/data/auth_repository_impl.dart';
 import 'package:ecomm/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:ecomm/features/auth/data/models/user_model.dart';
 import 'package:ecomm/features/auth/domain/auth_repository.dart';
+import 'package:ecomm/features/auth/domain/social_sign_in.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -10,9 +12,12 @@ class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 
 class MockTokenStorage extends Mock implements TokenStorage {}
 
+class MockSocialSignIn extends Mock implements SocialSignIn {}
+
 void main() {
   late MockAuthRemoteDataSource remote;
   late MockTokenStorage tokens;
+  late MockSocialSignIn social;
   late AuthRepositoryImpl repository;
 
   const userJson = UserModel(
@@ -38,7 +43,8 @@ void main() {
   setUp(() {
     remote = MockAuthRemoteDataSource();
     tokens = MockTokenStorage();
-    repository = AuthRepositoryImpl(remote, tokens);
+    social = MockSocialSignIn();
+    repository = AuthRepositoryImpl(remote, tokens, social);
     when(() => tokens.save(any())).thenAnswer((_) async {});
     when(tokens.clear).thenAnswer((_) async {});
   });
@@ -153,6 +159,61 @@ void main() {
       await repository.signOut();
 
       verifyNever(() => remote.logout(any()));
+    });
+  });
+
+  group('signInWithGoogle', () {
+    test(
+      'jeton obtenu : googleLogin, jetons stockes, utilisateur retourne',
+      () async {
+        when(social.googleIdToken).thenAnswer((_) async => 'firebase-jwt');
+        when(
+          () => remote.googleLogin('firebase-jwt'),
+        ).thenAnswer((_) async => session);
+
+        final user = await repository.signInWithGoogle();
+
+        expect(user?.id, 'u-1');
+        verify(() => remote.googleLogin('firebase-jwt')).called(1);
+        final saved =
+            verify(() => tokens.save(captureAny())).captured.single
+                as StoredTokens;
+        expect(saved.access, 'access-1');
+        expect(saved.refresh, 'refresh-1');
+      },
+    );
+
+    test('annulation : null, aucun appel reseau, rien de stocke', () async {
+      when(social.googleIdToken).thenAnswer((_) async => null);
+
+      expect(await repository.signInWithGoogle(), isNull);
+
+      verifyNever(() => remote.googleLogin(any()));
+      verifyNever(() => tokens.save(any()));
+    });
+
+    test('Failure du SocialSignIn propagee, rien de stocke', () async {
+      when(social.googleIdToken).thenThrow(const NetworkFailure());
+
+      await expectLater(
+        repository.signInWithGoogle(),
+        throwsA(isA<NetworkFailure>()),
+      );
+      verifyNever(() => remote.googleLogin(any()));
+      verifyNever(() => tokens.save(any()));
+    });
+
+    test('Failure de l\'API propagee, rien de stocke', () async {
+      when(social.googleIdToken).thenAnswer((_) async => 'firebase-jwt');
+      when(() => remote.googleLogin(any())).thenThrow(
+        const UnauthorizedFailure('Refusee.', 'INVALID_SOCIAL_TOKEN'),
+      );
+
+      await expectLater(
+        repository.signInWithGoogle(),
+        throwsA(isA<UnauthorizedFailure>()),
+      );
+      verifyNever(() => tokens.save(any()));
     });
   });
 

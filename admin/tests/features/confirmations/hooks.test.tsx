@@ -84,14 +84,14 @@ describe("useConfirmation", () => {
   it("charge la fiche", async () => {
     server.use(
       http.get(proxyUrl("admin/confirmations/o1"), () =>
-        HttpResponse.json(confirmationDetail({ locked_by: "autre@lajouzi.dz" })),
+        HttpResponse.json(confirmationDetail({ locked_by: "autre@demo.app" })),
       ),
     );
     const { result } = renderHook(() => useConfirmation("o1"), {
       wrapper: wrapperFor(createTestQueryClient()),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data?.locked_by).toBe("autre@lajouzi.dz");
+    expect(result.current.data?.locked_by).toBe("autre@demo.app");
     expect(result.current.data?.version).toBe("2026-09-27T10:00:00Z");
   });
 

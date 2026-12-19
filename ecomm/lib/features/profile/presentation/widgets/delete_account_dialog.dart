@@ -10,15 +10,21 @@ import '../../../../shared/widgets/app_text_field.dart';
 import '../../data/profile_repository_impl.dart';
 import '../providers/profile_providers.dart';
 
-/// Confirmation de la suppression du compte (mot de passe requis).
+/// Confirmation de la suppression du compte (mot de passe requis, sauf pour
+/// un compte créé avec Google qui n'en a pas : [hasPassword] faux).
 /// Retourne `true` quand l'API a anonymisé le compte.
-Future<bool?> showDeleteAccountDialog(BuildContext context) => showDialog<bool>(
+Future<bool?> showDeleteAccountDialog(
+  BuildContext context, {
+  bool hasPassword = true,
+}) => showDialog<bool>(
   context: context,
-  builder: (context) => const DeleteAccountDialog(),
+  builder: (context) => DeleteAccountDialog(hasPassword: hasPassword),
 );
 
 class DeleteAccountDialog extends ConsumerStatefulWidget {
-  const DeleteAccountDialog({super.key});
+  const DeleteAccountDialog({super.key, this.hasPassword = true});
+
+  final bool hasPassword;
 
   @override
   ConsumerState<DeleteAccountDialog> createState() =>
@@ -42,7 +48,9 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
         .submit(() async {
           await ref
               .read(profileRepositoryProvider)
-              .deleteAccount(password: _password.text);
+              .deleteAccount(
+                password: widget.hasPassword ? _password.text : '',
+              );
           return true;
         });
     if (done == true && mounted) Navigator.of(context).pop(true);
@@ -76,17 +84,18 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                 AppAlert(type: AppAlertType.error, message: message),
                 const SizedBox(height: 12),
               ],
-              AppTextField(
-                key: const Key('delete-account-password'),
-                controller: _password,
-                label: 'Mot de passe',
-                obscureText: true,
-                enabled: !busy,
-                autofillHints: const [AutofillHints.password],
-                errorText: profileFieldError(failure, 'password'),
-                validator: Validators.required,
-                onSubmitted: (_) => _submit(),
-              ),
+              if (widget.hasPassword)
+                AppTextField(
+                  key: const Key('delete-account-password'),
+                  controller: _password,
+                  label: 'Mot de passe',
+                  obscureText: true,
+                  enabled: !busy,
+                  autofillHints: const [AutofillHints.password],
+                  errorText: profileFieldError(failure, 'password'),
+                  validator: Validators.required,
+                  onSubmitted: (_) => _submit(),
+                ),
             ],
           ),
         ),

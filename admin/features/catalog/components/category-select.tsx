@@ -55,7 +55,7 @@ export function CategorySelect({
             <SelectLabel>{root.name}</SelectLabel>
             <SelectItem value={String(root.id)}>{root.name}</SelectItem>
             {root.children.map((child) => (
-              <SelectItem key={child.id} value={String(child.id)} className="pl-5">
+              <SelectItem key={child.id} value={String(child.id)} className="ps-5">
                 {child.name}
               </SelectItem>
             ))}

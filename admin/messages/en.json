@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Lajouzi Admin"
+    "title": "Wladi Admin"
   },
   "common": {
     "save": "Save",
@@ -81,7 +81,8 @@
     "userMenu": "Account menu",
     "languages": {
       "fr": "Français",
-      "en": "English"
+      "en": "English",
+      "ar": "العربية"
     },
     "promotions": "Promotions",
     "customers": "Customers"
@@ -90,7 +91,7 @@
     "title": "Back-office sign in",
     "subtitle": "Restricted to store administrators.",
     "email": "Email",
-    "emailPlaceholder": "admin@lajouzi.dz",
+    "emailPlaceholder": "admin@demo.app",
     "password": "Password",
     "showPassword": "Show password",
     "hidePassword": "Hide password",
@@ -439,7 +440,7 @@
         "connectedSince": "connected on {date} by {user}",
         "lastError": "Last error: {error}"
       },
-      "otherHint": "App push notifications and transactional SMS.",
+      "otherHint": "App push notifications, transactional emails and SMS.",
       "connectedSinceShort": "Connected on {date} by {user}",
       "lastError": "Last error: {error}",
       "test": "Test connection",
@@ -462,6 +463,32 @@
         "clientEmail": "Service account",
         "devices": "{count, plural, =0 {No registered device} one {{formatted} registered device} other {{formatted} registered devices}}.",
         "disconnectDescription": "Push notifications will no longer be sent: they will remain visible in the app."
+      },
+      "smtp": {
+        "title": "Email (SMTP)",
+        "description": "Verification codes and order emails sent to customers",
+        "host": "SMTP server",
+        "hostHint": "Provided by your email service (Brevo, Gmail, Mailgun…).",
+        "port": "Port",
+        "encryption": "Encryption",
+        "encryptions": {
+          "tls": "STARTTLS (port 587)",
+          "ssl": "SSL/TLS (port 465)",
+          "none": "None"
+        },
+        "username": "Login",
+        "password": "Password / SMTP key",
+        "passwordHint": "Encrypted, it won't be shown again.",
+        "from_email": "Sender address",
+        "fromEmailHint": "Must be verified with the email provider.",
+        "from_name": "Sender name",
+        "fromNamePlaceholder": "Store name",
+        "sender": "Sender",
+        "connect": "Connect",
+        "connecting": "Connecting…",
+        "connectedToast": "The email server is connected.",
+        "testSent": "Connection successful: a test email has been sent to you.",
+        "disconnectDescription": "Emails (verification codes, orders) will no longer be sent to customers."
       },
       "sms": {
         "title": "SMS provider (optional)",
@@ -813,7 +840,16 @@
       "backorder": "Allow backorder / preorder",
       "backorderHint": "The product remains orderable even without stock. Lead time: TBD.",
       "leadTime": "Lead time (days)",
-      "leadTimeHint": "Empty = TBD."
+      "leadTimeHint": "Empty = TBD.",
+      "ageRanges": "Age ranges",
+      "ageRange": "{range} yrs",
+      "ageRangesHint": "No selection = all ages. Used for the “For your kids” home section and the age filter.",
+      "audience": "Audience",
+      "audiences": {
+        "unisex": "Unisex",
+        "boy": "Boy",
+        "girl": "Girl"
+      }
     },
     "media": {
       "images": "Images",
@@ -831,8 +867,6 @@
       "reorderHint": "Drag and drop or use the arrows to reorder; the first image is the main image.",
       "reorderError": "Reordering failed.",
       "deleteError": "Deleting the image failed.",
-      "video": "Video URL (optional)",
-      "videoPlaceholder": "https://youtube.com/watch?v=… or https://vimeo.com/…",
       "empty": "No images yet."
     },
     "attributes": {
@@ -1683,7 +1717,17 @@
         "deactivated": "Account deactivated.",
         "activated": "Account reactivated.",
         "error": "The operation failed."
-      }
+      },
+      "childrenTitle": "Children",
+      "noChildren": "No child added.",
+      "childUnnamed": "Child {index}",
+      "childGender": {
+        "boy": "Boy",
+        "girl": "Girl"
+      },
+      "childAge": "{range} yrs",
+      "interestsTitle": "Interests",
+      "noInterests": "No interest selected."
     }
   }
 }

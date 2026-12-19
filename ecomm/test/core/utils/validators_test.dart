@@ -112,4 +112,26 @@ void main() {
       expect(Validators.otp('1234', length: 4), isNull);
     });
   });
+
+  group('Validators.phone (obligatoire)', () {
+    test('refuse vide / espaces / null', () {
+      expect(Validators.phone(null), isNotNull);
+      expect(Validators.phone(''), isNotNull);
+      expect(Validators.phone('   '), isNotNull);
+    });
+
+    test('refuse un numéro invalide', () {
+      expect(Validators.phone('abc'), 'Numéro de téléphone invalide');
+      expect(Validators.phone('1234567'), isNotNull); // 7 chiffres
+      expect(Validators.phone('1234567890123456'), isNotNull); // 16 chiffres
+    });
+
+    test('accepte les formats usuels (bornes 8 et 15 chiffres)', () {
+      expect(Validators.phone('0555123456'), isNull);
+      expect(Validators.phone('05 55 12 34 56'), isNull);
+      expect(Validators.phone('+213555123456'), isNull);
+      expect(Validators.phone('12345678'), isNull);
+      expect(Validators.phone('123456789012345'), isNull);
+    });
+  });
 }

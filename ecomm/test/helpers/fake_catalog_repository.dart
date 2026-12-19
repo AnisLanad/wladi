@@ -77,7 +77,7 @@ abstract final class CatalogFixtures {
 
   static final home = HomeFeed(
     tabs: const [
-      HomeTab(slug: 'all', name: 'All'),
+      HomeTab(slug: 'all', name: 'Tout'),
       HomeTab(slug: 'mens', name: "Men's"),
     ],
     banners: const [HomeBanner(id: 1, title: 'Back to school')],
@@ -97,7 +97,11 @@ abstract final class CatalogFixtures {
 }
 
 class FakeCatalogRepository implements CatalogRepository {
-  FakeCatalogRepository({this.error});
+  FakeCatalogRepository({this.error, this.homeFeed, this.facets});
+
+  /// Surcharges facultatives des réponses d'accueil / de facettes.
+  final HomeFeed? homeFeed;
+  final ProductFacets? facets;
 
   /// Si défini, toutes les méthodes échouent avec cette erreur.
   final Object? error;
@@ -109,7 +113,7 @@ class FakeCatalogRepository implements CatalogRepository {
 
   @override
   Future<HomeFeed> getHome({String tab = 'all', bool forceRefresh = false}) =>
-      _answer(CatalogFixtures.home);
+      _answer(homeFeed ?? CatalogFixtures.home);
 
   @override
   Future<CategoryCatalog> getCategories({bool forceRefresh = false}) =>
@@ -139,15 +143,16 @@ class FakeCatalogRepository implements CatalogRepository {
 
   @override
   Future<ProductFacets> getFilters({String? category, String? q}) => _answer(
-    const ProductFacets(
-      brands: [Brand(id: 1, name: 'Lacoste', slug: 'lacoste')],
-      sizes: ['S', 'M'],
-      colors: [ColorOption(name: 'Noir', hex: '#1A1A1A')],
-      fits: ['Regular'],
-      seasons: ['Summer'],
-      minPrice: 1800,
-      maxPrice: 9800,
-    ),
+    facets ??
+        const ProductFacets(
+          brands: [Brand(id: 1, name: 'Lacoste', slug: 'lacoste')],
+          sizes: ['S', 'M'],
+          colors: [ColorOption(name: 'Noir', hex: '#1A1A1A')],
+          fits: ['Regular'],
+          seasons: ['Summer'],
+          minPrice: 1800,
+          maxPrice: 9800,
+        ),
   );
 
   @override

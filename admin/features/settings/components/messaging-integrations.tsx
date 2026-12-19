@@ -28,14 +28,24 @@ import { applyApiErrors, errorMessage } from "@/lib/forms";
 import { useFieldErrorMessage } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import { useFcmIntegration, useFcmMutations, useSmsIntegration, useSmsMutations } from "../hooks";
+import {
+  useFcmIntegration,
+  useFcmMutations,
+  useSmsIntegration,
+  useSmsMutations,
+  useSmtpIntegration,
+  useSmtpMutations,
+} from "../hooks";
 import {
   fcmCredentialsSchema,
   smsCredentialsSchema,
+  smtpCredentialsSchema,
   type FcmCredentialsValues,
   type SmsCredentialsValues,
+  type SmtpCredentialsInput,
+  type SmtpCredentialsValues,
 } from "../schemas";
-import type { FcmIntegration, SmsIntegration } from "../types";
+import type { FcmIntegration, SmsIntegration, SmtpIntegration } from "../types";
 
 function StatusLabel({ connected }: { connected: boolean }) {
   const t = useTranslations("settings.integrations");
@@ -281,6 +291,192 @@ function FcmConnected({ integration }: { integration: FcmIntegration }) {
         })}
       </p>
     </>
+  );
+}
+
+// --- Serveur email (SMTP) ---------------------------------------------------------
+
+const SMTP_ENCRYPTIONS = ["tls", "ssl", "none"] as const;
+
+/** Carte « Email (SMTP) » : codes de vérification et emails de commande. */
+export function SmtpCard() {
+  const t = useTranslations("settings.integrations.smtp");
+  const { data, isLoading, isError, refetch } = useSmtpIntegration();
+  return (
+    <CardShell
+      isLoading={isLoading}
+      isError={isError || (!isLoading && !data)}
+      onRetry={() => refetch()}
+    >
+      {data && (
+        <SectionCard
+          title={t("title")}
+          description={t("description")}
+          action={<StatusLabel connected={data.is_connected} />}
+          bodyClassName="gap-6"
+        >
+          <Separator className="-mx-6 w-auto!" />
+          {data.is_connected ? <SmtpConnected integration={data} /> : <SmtpConnectForm />}
+          <IntegrationFooter integration={data} />
+        </SectionCard>
+      )}
+    </CardShell>
+  );
+}
+
+function SmtpConnectForm() {
+  const t = useTranslations("settings.integrations.smtp");
+  const tc = useTranslations("common");
+  const { connect } = useSmtpMutations();
+  const translate = useFieldErrorMessage();
+  const form = useForm<SmtpCredentialsInput, unknown, SmtpCredentialsValues>({
+    resolver: zodResolver(smtpCredentialsSchema),
+    defaultValues: {
+      host: "",
+      port: "587",
+      encryption: "tls",
+      username: "",
+      password: "",
+      from_email: "",
+      from_name: "",
+    },
+  });
+  const { errors } = form.formState;
+
+  const onSubmit = form.handleSubmit(async (values) => {
+    try {
+      await connect.mutateAsync(values);
+      toast.success(t("connectedToast"));
+    } catch (error) {
+      if (!applyApiErrors(error, form.setError)) toast.error(errorMessage(error, tc("saveError")));
+    }
+  });
+
+  const text = (
+    name: "host" | "port" | "username" | "from_email" | "from_name",
+    options: { required?: boolean; hint?: string; placeholder?: string } = {},
+  ) => (
+    <FormField
+      id={`smtp_${name}`}
+      label={t(name)}
+      hint={options.hint}
+      error={translate(errors[name]?.message)}
+      required={options.required}
+    >
+      <Input
+        id={`smtp_${name}`}
+        autoComplete="off"
+        inputMode={name === "port" ? "numeric" : undefined}
+        placeholder={options.placeholder}
+        aria-invalid={Boolean(errors[name])}
+        {...form.register(name)}
+      />
+    </FormField>
+  );
+
+  return (
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-6">
+        {text("host", { required: true, hint: t("hostHint"), placeholder: "smtp-relay.brevo.com" })}
+        <div className="grid grid-cols-2 gap-6">
+          {text("port", { required: true })}
+          <FormField id="smtp_encryption" label={t("encryption")} required>
+            <Controller
+              control={form.control}
+              name="encryption"
+              render={({ field }) => (
+                <Select value={field.value} onValueChange={field.onChange}>
+                  <SelectTrigger id="smtp_encryption">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SMTP_ENCRYPTIONS.map((value) => (
+                      <SelectItem key={value} value={value}>
+                        {t(`encryptions.${value}`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+          </FormField>
+        </div>
+        {text("username")}
+        <FormField
+          id="smtp_password"
+          label={t("password")}
+          hint={t("passwordHint")}
+          error={translate(errors.password?.message)}
+        >
+          <Input
+            id="smtp_password"
+            type="password"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            {...form.register("password")}
+          />
+        </FormField>
+        {text("from_email", { required: true, hint: t("fromEmailHint") })}
+        {text("from_name", { placeholder: t("fromNamePlaceholder") })}
+      </div>
+      <div className="flex justify-end">
+        <Button type="submit" size="lg" className="w-50" disabled={connect.isPending}>
+          {connect.isPending ? t("connecting") : t("connect")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function SmtpConnected({ integration }: { integration: SmtpIntegration }) {
+  const t = useTranslations("settings.integrations.smtp");
+  const ti = useTranslations("settings.integrations");
+  const tc = useTranslations("common");
+  const { test, disconnect } = useSmtpMutations();
+  const { credentials } = integration;
+  const sender = credentials.from_name
+    ? `${credentials.from_name} <${credentials.from_email}>`
+    : credentials.from_email;
+  return (
+    <div className="flex items-end gap-6">
+      <div className="grid flex-1 grid-cols-3 gap-6">
+        <FormField id="smtp_server_ro" label={t("host")}>
+          <Input
+            id="smtp_server_ro"
+            value={`${credentials.host}:${credentials.port}`}
+            readOnly
+          />
+        </FormField>
+        <FormField id="smtp_username_ro" label={t("username")}>
+          <Input id="smtp_username_ro" value={credentials.username} readOnly />
+        </FormField>
+        <FormField id="smtp_sender_ro" label={t("sender")}>
+          <Input id="smtp_sender_ro" value={sender} readOnly />
+        </FormField>
+      </div>
+      <ConnectedActions
+        name={t("title")}
+        testPending={test.isPending}
+        disconnectPending={disconnect.isPending}
+        disconnectDescription={t("disconnectDescription")}
+        onTest={async () => {
+          try {
+            await test.mutateAsync();
+            toast.success(t("testSent"));
+          } catch (error) {
+            toast.error(errorMessage(error, ti("testFailed")));
+          }
+        }}
+        onDisconnect={async () => {
+          try {
+            await disconnect.mutateAsync();
+            toast.success(ti("disconnectedToast", { name: t("title") }));
+          } catch (error) {
+            toast.error(errorMessage(error, tc("saveError")));
+          }
+        }}
+      />
+    </div>
   );
 }
 

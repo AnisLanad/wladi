@@ -19,33 +19,35 @@ void main() {
   });
 
   test('fetch parse le panier', () async {
-    when(() => api.get<Map<String, dynamic>>(ApiEndpoints.cart)).thenAnswer(
-      (_) async => cartJson([lineJson('p1')]),
-    );
+    when(
+      () => api.get<Map<String, dynamic>>(ApiEndpoints.cart),
+    ).thenAnswer((_) async => cartJson([lineJson('p1')]));
     expect((await ds.fetch()).items.single.productId, 'p1');
   });
 
-  test('add envoie product_id / variant_id / quantity (variant omis si null)',
-      () async {
-    when(
-      () => api.post<Map<String, dynamic>>(
-        ApiEndpoints.cartItems,
-        data: any(named: 'data'),
-      ),
-    ).thenAnswer((_) async => cartJson([lineJson('p1')]));
+  test(
+    'add envoie product_id / variant_id / quantity (variant omis si null)',
+    () async {
+      when(
+        () => api.post<Map<String, dynamic>>(
+          ApiEndpoints.cartItems,
+          data: any(named: 'data'),
+        ),
+      ).thenAnswer((_) async => cartJson([lineJson('p1')]));
 
-    await ds.add(productId: 'p1', quantity: 2);
-    await ds.add(productId: 'p1', variantId: 9, quantity: 1);
+      await ds.add(productId: 'p1', quantity: 2);
+      await ds.add(productId: 'p1', variantId: 9, quantity: 1);
 
-    final calls = verify(
-      () => api.post<Map<String, dynamic>>(
-        ApiEndpoints.cartItems,
-        data: captureAny(named: 'data'),
-      ),
-    ).captured;
-    expect(calls[0], {'product_id': 'p1', 'quantity': 2});
-    expect(calls[1], {'product_id': 'p1', 'variant_id': 9, 'quantity': 1});
-  });
+      final calls = verify(
+        () => api.post<Map<String, dynamic>>(
+          ApiEndpoints.cartItems,
+          data: captureAny(named: 'data'),
+        ),
+      ).captured;
+      expect(calls[0], {'product_id': 'p1', 'quantity': 2});
+      expect(calls[1], {'product_id': 'p1', 'variant_id': 9, 'quantity': 1});
+    },
+  );
 
   test('updateItem n\'envoie que les champs fournis', () async {
     when(
@@ -84,36 +86,38 @@ void main() {
     verify(() => api.delete<void>(ApiEndpoints.cart)).called(1);
   });
 
-  test('merge et preview envoient les entrées ; preview vide sans appel',
-      () async {
-    when(
-      () => api.post<Map<String, dynamic>>(any(), data: any(named: 'data')),
-    ).thenAnswer((_) async => cartJson([lineJson('p1')]));
-    const entries = [GuestCartEntry(productId: 'p1', quantity: 2)];
+  test(
+    'merge et preview envoient les entrées ; preview vide sans appel',
+    () async {
+      when(
+        () => api.post<Map<String, dynamic>>(any(), data: any(named: 'data')),
+      ).thenAnswer((_) async => cartJson([lineJson('p1')]));
+      const entries = [GuestCartEntry(productId: 'p1', quantity: 2)];
 
-    await ds.merge(entries);
-    await ds.preview(entries);
-    verify(
-      () => api.post<Map<String, dynamic>>(
-        ApiEndpoints.cartMerge,
-        data: {
-          'items': [entries.first.toJson()],
-        },
-      ),
-    ).called(1);
-    verify(
-      () => api.post<Map<String, dynamic>>(
-        ApiEndpoints.cartPreview,
-        data: {
-          'items': [entries.first.toJson()],
-        },
-      ),
-    ).called(1);
+      await ds.merge(entries);
+      await ds.preview(entries);
+      verify(
+        () => api.post<Map<String, dynamic>>(
+          ApiEndpoints.cartMerge,
+          data: {
+            'items': [entries.first.toJson()],
+          },
+        ),
+      ).called(1);
+      verify(
+        () => api.post<Map<String, dynamic>>(
+          ApiEndpoints.cartPreview,
+          data: {
+            'items': [entries.first.toJson()],
+          },
+        ),
+      ).called(1);
 
-    clearInteractions(api);
-    expect(await ds.preview(const []), Cart.empty);
-    verifyZeroInteractions(api);
-  });
+      clearInteractions(api);
+      expect(await ds.preview(const []), Cart.empty);
+      verifyZeroInteractions(api);
+    },
+  );
 
   test('recommendations : product_ids joints, data parsé', () async {
     when(

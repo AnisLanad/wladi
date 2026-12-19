@@ -13,9 +13,9 @@ void main() {
 
   setUp(() {
     repository = MockProfileRepository();
-    when(
-      repository.summary,
-    ).thenAnswer((_) async => const ProfileSummary(orders: 7, cart: 1, favorites: 2));
+    when(repository.summary).thenAnswer(
+      (_) async => const ProfileSummary(orders: 7, cart: 1, favorites: 2),
+    );
   });
 
   testWidgets('affiche nom, téléphone et compteurs', (tester) async {
@@ -64,7 +64,9 @@ void main() {
   ) async {
     await pumpScreen(
       tester,
-      const ProfileScreen(user: User(id: 'u', email: 'a@b.co')),
+      const ProfileScreen(
+        user: User(id: 'u', email: 'a@b.co'),
+      ),
       repository: repository,
     );
     expect(find.text('a@b.co'), findsNWidgets(2));
@@ -143,5 +145,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(refreshed, 1);
     verify(repository.summary).called(2);
+  });
+
+  testWidgets('Module 14 : entrées Mes enfants / Centres d\'intérêt', (
+    tester,
+  ) async {
+    var children = 0;
+    var interests = 0;
+    await pumpScreen(
+      tester,
+      ProfileScreen(
+        user: sara,
+        onOpenChildren: () => children++,
+        onOpenInterests: () => interests++,
+      ),
+      repository: repository,
+    );
+    await tester.tap(find.byKey(const Key('profile-children')));
+    await tester.tap(find.byKey(const Key('profile-interests')));
+    expect(children, 1);
+    expect(interests, 1);
+  });
+
+  testWidgets('Module 14 : entrées masquées sans callbacks', (tester) async {
+    await pumpScreen(
+      tester,
+      const ProfileScreen(user: sara),
+      repository: repository,
+    );
+    expect(find.text('Mes enfants'), findsNothing);
+    expect(find.text('Centres d’intérêt'), findsNothing);
   });
 }

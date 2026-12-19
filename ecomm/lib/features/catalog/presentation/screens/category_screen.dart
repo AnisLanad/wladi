@@ -172,7 +172,7 @@ class _SidebarItem extends StatelessWidget {
     selected: selected,
     button: true,
     child: Material(
-      color: selected ? AppColors.bgMainSubtle : Colors.transparent,
+      color: selected ? AppColors.bgAccentSubtle : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Container(
@@ -180,7 +180,7 @@ class _SidebarItem extends StatelessWidget {
           decoration: BoxDecoration(
             border: Border(
               left: BorderSide(
-                color: selected ? AppColors.borderMain : Colors.transparent,
+                color: selected ? AppColors.borderAccent : Colors.transparent,
                 width: 3,
               ),
             ),
@@ -188,7 +188,7 @@ class _SidebarItem extends StatelessWidget {
           child: Text(
             label,
             style: AppTypography.body2Medium.copyWith(
-              color: selected ? AppColors.textMain : AppColors.textPrimary,
+              color: selected ? AppColors.textAccent : AppColors.textPrimary,
             ),
           ),
         ),

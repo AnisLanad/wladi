@@ -110,7 +110,7 @@ export function ReviewList() {
       cell: (row) => (
         <Button
           variant="ghost"
-          className="h-auto max-w-80 flex-col items-start gap-0.5 px-1 py-1 text-left whitespace-normal"
+          className="h-auto max-w-80 flex-col items-start gap-0.5 px-1 py-1 text-start whitespace-normal"
           onClick={() => setViewingId(row.id)}
         >
           {row.title && <span className="font-medium text-primary">{row.title}</span>}

@@ -160,7 +160,7 @@ export function TemplatesManager() {
             { value: "sms", label: tch("sms") },
           ]}
         />
-        <Button className="ml-auto" onClick={() => setEditing({})}>
+        <Button className="ms-auto" onClick={() => setEditing({})}>
           {t("add")}
           <Plus data-icon="inline-end" />
         </Button>
@@ -273,7 +273,7 @@ export function TemplateDialog({
           id={formId}
           noValidate
           onSubmit={onSubmit}
-          className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pr-1"
+          className="flex max-h-[65vh] flex-col gap-4 overflow-y-auto pe-1"
         >
           {!template && (
             <div className="grid grid-cols-2 gap-4">

@@ -216,9 +216,11 @@ function ConfirmationCallView({ order }: { order: ConfirmationDetail }) {
           {tn("confirmations")}
         </Link>
         <ChevronRight className="size-4 text-icon-secondary" aria-hidden />
-        <span className="text-body-3 text-secondary">#{order.number}</span>
+        <span className="text-body-3 text-secondary">
+          <bdi dir="ltr">#{order.number}</bdi>
+        </span>
         {queueMode && (
-          <span className="ml-auto text-body-3 text-success" role="status">
+          <span className="ms-auto text-body-3 text-success" role="status">
             {t("queueMode")}
           </span>
         )}
@@ -264,7 +266,7 @@ function ConfirmationCallView({ order }: { order: ConfirmationDetail }) {
                             aria-checked={checked}
                             onClick={() => field.onChange(value)}
                             className={cn(
-                              "flex items-center gap-3 rounded-lg border px-3 py-4 text-left text-body-2 transition-colors",
+                              "flex items-center gap-3 rounded-lg border px-3 py-4 text-start text-body-2 transition-colors",
                               checked
                                 ? "border-2 border-main bg-main-subtle text-main"
                                 : "border-primary bg-surface text-secondary hover:bg-secondary",
@@ -388,7 +390,7 @@ function OrderCard({ order, locale }: { order: ConfirmationDetail; locale: strin
         <div className="flex min-w-0 flex-col">
           <p className="truncate text-headline-2 font-bold text-primary">{order.customer_name}</p>
           <a href={`tel:${order.customer_phone}`} className="text-body-1 text-main hover:underline">
-            {order.customer_phone}
+            <bdi dir="ltr">{order.customer_phone}</bdi>
           </a>
         </div>
         <div className="flex flex-col items-end">
@@ -456,7 +458,7 @@ function HistoryCard({ order }: { order: ConfirmationDetail }) {
             key={stat.label}
             className={cn(
               "flex items-end justify-between gap-2 px-6 py-3",
-              index > 0 && "border-l border-primary",
+              index > 0 && "border-s border-primary",
             )}
           >
             <span className="self-start text-body-2 text-secondary">{stat.label}</span>
@@ -475,7 +477,7 @@ function AttemptsCard({ order, locale }: { order: ConfirmationDetail; locale: st
     <SectionCard title={t("attemptsTitle", { count: order.attempts.length })}>
       <ol className="flex flex-col gap-3">
         {order.attempts.map((attempt) => (
-          <li key={attempt.id} className="flex flex-col gap-0.5 border-l-2 border-main pl-3">
+          <li key={attempt.id} className="flex flex-col gap-0.5 border-s-2 border-main ps-3">
             <span className="text-body-3 text-primary">{t(`results.${attempt.result}`)}</span>
             <span className="text-label text-secondary">
               {formatDateTime(attempt.created_at, locale)}

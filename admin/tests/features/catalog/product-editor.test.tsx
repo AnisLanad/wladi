@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -35,12 +35,16 @@ function product(overrides: Partial<AdminProduct> = {}): AdminProduct {
     video_url: "",
     fit: "",
     season: "",
+    age_ranges: [],
+    audience: "unisex",
     rating_avg: "0.00",
     rating_count: 0,
     published_at: null,
     images: [{ id: 1, image: "/img.jpg", thumbnail: "/img-thumb.jpg", position: 0 }],
     attributes: [],
-    variants: [{ id: 1, options: { size: "M" }, sku: "SKU-M", price: null, stock: 5, sold_count: 0 }],
+    variants: [
+      { id: 1, options: { size: "M" }, sku: "SKU-M", price: null, stock: 5, sold_count: 0 },
+    ],
     completion: {
       percent: 100,
       items: {
@@ -68,7 +72,22 @@ function mockBrandsAndColors() {
     ),
     http.get(proxyUrl("admin/categories"), () =>
       HttpResponse.json({
-        data: [{ id: 1, parent: null, name: "Polos", slug: "polos", image: null, position: 0, is_active: true, is_featured: false, product_count: 0, children_count: 0, created_at: "", updated_at: "" }],
+        data: [
+          {
+            id: 1,
+            parent: null,
+            name: "Polos",
+            slug: "polos",
+            image: null,
+            position: 0,
+            is_active: true,
+            is_featured: false,
+            product_count: 0,
+            children_count: 0,
+            created_at: "",
+            updated_at: "",
+          },
+        ],
         meta: { page: 1, limit: 100, total: 1 },
       }),
     ),
@@ -223,6 +242,115 @@ describe("ProductEditor — création d'un produit", () => {
     await waitFor(() => expect(postBody).toMatchObject({ name: "Produit neuf" }));
     await waitFor(() =>
       expect(routerMock.replace).toHaveBeenCalledWith("/catalogue/new-id?tab=media"),
+    );
+  });
+});
+
+describe("ProductEditor — âges et public (Module 14)", () => {
+  it("affiche les tranches du produit (aria-pressed) et le public", async () => {
+    mockBrandsAndColors();
+    server.use(
+      http.get(proxyUrl("admin/products/p1"), () =>
+        HttpResponse.json(product({ age_ranges: ["3-5", "10-13"], audience: "girl" })),
+      ),
+    );
+    renderWithProviders(<ProductEditor productId="p1" />);
+    await screen.findByLabelText(/Titre du produit/);
+
+    const group = screen.getByRole("group", { name: "Tranches d'âge" });
+    const pressed = (label: string) =>
+      within(group).getByRole("button", { name: label }).getAttribute("aria-pressed");
+    expect(pressed("0-2 ans")).toBe("false");
+    expect(pressed("3-5 ans")).toBe("true");
+    expect(pressed("6-9 ans")).toBe("false");
+    expect(pressed("10-13 ans")).toBe("true");
+    expect(pressed("14-18 ans")).toBe("false");
+    expect(screen.getByRole("combobox", { name: "Public" })).toHaveTextContent("Fille");
+  });
+
+  it("basculer des tranches puis changer d'onglet envoie age_ranges ordonné dans le PATCH", async () => {
+    mockBrandsAndColors();
+    const current = product({ age_ranges: ["10-13"] });
+    server.use(http.get(proxyUrl("admin/products/p1"), () => HttpResponse.json(current)));
+    let patchBody: Record<string, unknown> | null = null;
+    server.use(
+      http.patch(proxyUrl("admin/products/p1"), async ({ request }) => {
+        patchBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(current);
+      }),
+    );
+    renderWithProviders(<ProductEditor productId="p1" />);
+    await screen.findByLabelText(/Titre du produit/);
+
+    const group = screen.getByRole("group", { name: "Tranches d'âge" });
+    fireEvent.click(within(group).getByRole("button", { name: "6-9 ans" }));
+    fireEvent.click(within(group).getByRole("button", { name: "0-2 ans" }));
+    expect(within(group).getByRole("button", { name: "6-9 ans" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    // Désélection
+    fireEvent.click(within(group).getByRole("button", { name: "10-13 ans" }));
+    expect(within(group).getByRole("button", { name: "10-13 ans" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    fireEvent.click(within(group).getByRole("button", { name: "10-13 ans" }));
+
+    fireEvent.click(screen.getByRole("tab", { name: "Médias" }));
+
+    await waitFor(() => expect(patchBody).not.toBeNull());
+    expect(patchBody).toMatchObject({ age_ranges: ["0-2", "6-9", "10-13"], audience: "unisex" });
+  });
+
+  it("changer le public envoie audience dans le PATCH", async () => {
+    mockBrandsAndColors();
+    const current = product();
+    server.use(http.get(proxyUrl("admin/products/p1"), () => HttpResponse.json(current)));
+    let patchBody: Record<string, unknown> | null = null;
+    server.use(
+      http.patch(proxyUrl("admin/products/p1"), async ({ request }) => {
+        patchBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(current);
+      }),
+    );
+    renderWithProviders(<ProductEditor productId="p1" />);
+    await screen.findByLabelText(/Titre du produit/);
+
+    expect(screen.getByRole("combobox", { name: "Public" })).toHaveTextContent("Mixte");
+    fireEvent.click(screen.getByRole("combobox", { name: "Public" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Garçon" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Médias" }));
+
+    await waitFor(() => expect(patchBody).not.toBeNull());
+    expect(patchBody).toMatchObject({ audience: "boy", age_ranges: [] });
+  });
+
+  it("une erreur 400 sur age_ranges garde l'onglet", async () => {
+    mockBrandsAndColors();
+    const current = product();
+    server.use(http.get(proxyUrl("admin/products/p1"), () => HttpResponse.json(current)));
+    server.use(
+      http.patch(proxyUrl("admin/products/p1"), () =>
+        HttpResponse.json(
+          apiError("VALIDATION_ERROR", "Invalide.", { age_ranges: ["Choix invalide."] }),
+          {
+            status: 400,
+          },
+        ),
+      ),
+    );
+    renderWithProviders(<ProductEditor productId="p1" />);
+    await screen.findByLabelText(/Titre du produit/);
+    const group = screen.getByRole("group", { name: "Tranches d'âge" });
+    fireEvent.click(within(group).getByRole("button", { name: "3-5 ans" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Médias" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("tab", { name: "Information" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      ),
     );
   });
 });

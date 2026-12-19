@@ -17,6 +17,7 @@ from .serializers import (
     CodeSerializer,
     DeleteAccountSerializer,
     EmailSerializer,
+    GoogleLoginSerializer,
     LoginSerializer,
     PasswordChangeSerializer,
     ProfileUpdateSerializer,
@@ -62,6 +63,13 @@ def register(request):
 @public_endpoint(LoginThrottle)
 def login(request):
     return Response(services.login(request, **_validated(LoginSerializer, request)))
+
+
+@api_view(["POST"])
+@public_endpoint(LoginThrottle)
+def google_login(request):
+    """Connexion / inscription avec Google (jeton d'identite Firebase)."""
+    return Response(services.google_login(request, **_validated(GoogleLoginSerializer, request)))
 
 
 @api_view(["POST"])
@@ -142,8 +150,9 @@ class UserMeView(APIView):
         return Response(UserSerializer(services.update_customer_profile(request.user, data)).data)
 
     def delete(self, request):
-        data = _validated(DeleteAccountSerializer, request)
-        services.delete_customer_account(request.user, **data)
+        serializer = DeleteAccountSerializer(data=request.data, context={"user": request.user})
+        serializer.is_valid(raise_exception=True)
+        services.delete_customer_account(request.user, **serializer.validated_data)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

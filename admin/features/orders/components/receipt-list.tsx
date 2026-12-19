@@ -46,7 +46,7 @@ export function ReceiptList() {
       sortField: "number",
       cell: (row) => (
         <Link href={`/orders/${row.order.id}`} className="text-main hover:underline">
-          #{row.order.number}
+          <bdi dir="ltr">#{row.order.number}</bdi>
         </Link>
       ),
       className: "whitespace-nowrap",

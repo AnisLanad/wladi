@@ -7,7 +7,7 @@ from apps.content.models import Page, SupportTicket
 
 SYSTEM_SLUGS = {
     "faq", "about", "terms", "privacy-policy", "return-refund-policy", "safety-privacy",
-    "legal-notice",
+    "legal-notice", "account-deletion",
 }
 
 
@@ -35,6 +35,110 @@ def test_system_pages_created_by_migration():
     system = Page.objects.filter(is_system=True)
     assert set(system.values_list("slug", flat=True)) == SYSTEM_SLUGS
     assert all(p.title_fr for p in system)
+
+
+@pytest.mark.django_db
+def test_account_deletion_page_public_fr_and_en(api_client):
+    r = api_client.get("/api/content/account-deletion")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["title"] == "Suppression du compte"
+    assert "ma_tabti@esi.dz" in body["body"]
+    r = api_client.get("/api/content/account-deletion?lang=en")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["title"] == "Account deletion"
+    assert "You can delete your Wladi account" in body["body"]
+    assert "ma_tabti@esi.dz" in body["body"]
+
+
+@pytest.mark.django_db
+def test_privacy_policy_rewritten_by_migration():
+    from importlib import import_module
+
+    mig = import_module("apps.content.migrations.0003_account_deletion_page")
+    page = Page.objects.get(slug="privacy-policy")
+    url = "https://ecom-webapp-delta.vercel.app/#/pages/account-deletion"
+    assert page.body_fr != mig.PLACEHOLDER_FR
+    assert page.body_en != mig.PLACEHOLDER_EN
+    assert url in page.body_fr
+    assert url in page.body_en
+
+
+@pytest.mark.django_db
+def test_account_deletion_is_system_page_admin_rules(admin_client):
+    p = Page.objects.get(slug="account-deletion")
+    assert p.is_system and p.is_published
+    r = admin_client.delete(f"/api/admin/pages/{p.pk}")
+    assert r.status_code == 422
+    assert err(r)["code"] == "SYSTEM_PAGE"
+    assert Page.objects.filter(pk=p.pk).exists()
+    r = admin_client.patch(f"/api/admin/pages/{p.pk}", {"slug": "autre"}, format="json")
+    assert r.status_code == 400
+    r = admin_client.patch(
+        f"/api/admin/pages/{p.pk}", {"slug": "account-deletion", "body_fr": "Nouveau corps"}, format="json"
+    )
+    assert r.status_code == 200
+    p.refresh_from_db()
+    assert p.body_fr == "Nouveau corps"
+
+
+@pytest.mark.django_db
+def test_migration_0003_forwards_preserves_customised_content():
+    from importlib import import_module
+
+    from django.apps import apps
+
+    mig = import_module("apps.content.migrations.0003_account_deletion_page")
+    privacy = Page.objects.get(slug="privacy-policy")
+    privacy.body_fr, privacy.body_en = "Politique perso FR", "Custom policy EN"
+    privacy.save()
+    deletion = Page.objects.get(slug="account-deletion")
+    deletion.body_fr = "Corps modifie"
+    deletion.save()
+
+    mig.forwards(apps, None)
+    privacy.refresh_from_db()
+    deletion.refresh_from_db()
+    assert privacy.body_fr == "Politique perso FR"
+    assert privacy.body_en == "Custom policy EN"
+    assert deletion.body_fr == "Corps modifie"
+    assert Page.objects.filter(slug="account-deletion").count() == 1
+
+    # le texte provisoire, lui, est remplace
+    Page.objects.filter(pk=privacy.pk).update(body_fr=mig.PLACEHOLDER_FR, body_en=mig.PLACEHOLDER_EN)
+    mig.forwards(apps, None)
+    privacy.refresh_from_db()
+    assert privacy.body_fr == mig.PRIVACY_FR
+    assert privacy.body_en == mig.PRIVACY_EN
+
+
+@pytest.mark.django_db
+def test_terms_first_draft_written_by_migration(client):
+    """Migration 0004 : les CGU ne contiennent plus le texte provisoire (FR et EN)."""
+    page = Page.objects.get(slug="terms")
+    assert "à rédiger" not in page.body_fr and "to be written" not in page.body_en
+    assert "14. Contact" in page.body_fr and "14. Contact" in page.body_en
+    # Migration 0005 : plus de renvoi a la politique de retour (page encore vide).
+    assert "Politique de retour" not in page.body_fr and "refund policy" not in page.body_en
+    assert "7. Retours, échanges et remboursements" in page.body_fr
+    r = client.get("/api/content/terms?lang=en")
+    assert r.status_code == 200
+    assert "ma_tabti@esi.dz" in r.json()["body"]
+
+
+@pytest.mark.django_db
+def test_migration_0004_keeps_customised_terms():
+    import importlib
+
+    from django.apps import apps as django_apps
+
+    migration = importlib.import_module("apps.content.migrations.0004_terms_first_draft")
+    Page.objects.filter(slug="terms").update(body_fr="CGU maison", body_en=migration.PLACEHOLDER_EN)
+    migration.forwards(django_apps, None)
+    page = Page.objects.get(slug="terms")
+    assert page.body_fr == "CGU maison"
+    assert page.body_en == migration.TERMS_EN
 
 
 # --- public pages ------------------------------------------------------------
@@ -229,7 +333,7 @@ def test_admin_pages_list_search_sort_filter(admin_client):
     r = admin_client.get("/api/admin/pages?limit=100")
     assert r.status_code == 200
     body = r.json()
-    assert body["meta"]["total"] == 9
+    assert body["meta"]["total"] == 10  # 8 pages systeme + 2
     assert [p["slug"] for p in body["data"]][-2:] == ["aaa", "zzz"]  # tri par position
     assert [p["slug"] for p in admin_client.get("/api/admin/pages?q=alpha").json()["data"]] == ["aaa"]
     assert admin_client.get("/api/admin/pages?is_published=false").json()["meta"]["total"] == 1

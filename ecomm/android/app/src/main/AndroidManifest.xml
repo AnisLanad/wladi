@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Appels à l'API et chargement des images (obligatoire en release). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="ecomm"
+        android:label="Wladi"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

@@ -2,8 +2,8 @@
 
 - appareils : enregistrement / suppression des jetons FCM ;
 - boite de reception : liste, non lues, marquer comme lu ;
-- integrations : Firebase Cloud Messaging (compte de service) et fournisseur SMS
-  optionnel, identifiants chiffres dans `shipping.IntegrationSettings` ;
+- integrations : Firebase Cloud Messaging (compte de service), serveur email (SMTP)
+  et fournisseur SMS optionnel, identifiants chiffres dans `shipping.IntegrationSettings` ;
 - transactionnel : a chaque evenement de commande (statut, recu), les modeles actifs
   du declencheur sont rendus dans la langue du client puis envoyes en respectant ses
   preferences (push / SMS) ; la notification est toujours ajoutee a la boite de
@@ -27,6 +27,7 @@ from apps.shipping import crypto
 from apps.shipping.models import IntegrationSettings
 
 from . import sms as sms_providers
+from . import smtp
 from .fcm import FcmClient, FcmError, parse_service_account
 from .models import (
     CampaignAudience,
@@ -124,6 +125,11 @@ def sms_provider():
     return sms_providers.build_provider(creds) if creds else None
 
 
+def smtp_credentials():
+    """Identifiants SMTP enregistres, ou `{}` (emails via `EMAIL_BACKEND`)."""
+    return _credentials(Provider.SMTP)
+
+
 def _status(row, extra):
     return {
         "provider": row.provider,
@@ -169,6 +175,17 @@ def sms_status():
     })
 
 
+def smtp_status():
+    row = _row(Provider.SMTP)
+    creds = crypto.decrypt(row.encrypted_credentials) if row.is_connected else {}
+    public = {
+        field: (crypto.mask(str(creds.get(field, ""))) if field in smtp.SECRET_FIELDS
+                else creds.get(field, ""))
+        for field in smtp.FIELDS
+    }
+    return _status(row, {"name": "Email (SMTP)", "credentials": public})
+
+
 def _integration_error(name, exc):
     if exc.status is not None and exc.status < 500:
         return api_error(f"Identifiants {name} refusés.", "INVALID_CREDENTIALS")
@@ -184,9 +201,21 @@ def _record_check(row, error=""):
     row.save(update_fields=["last_checked_at", "last_error", "updated_at"])
 
 
+def _smtp_error(exc):
+    if exc.status == 401:
+        return api_error(str(exc), "INVALID_CREDENTIALS")
+    if exc.status is not None:
+        return api_error(str(exc)[:300], "SMTP_ERROR")
+    return api_error(str(exc), "INTEGRATION_UNAVAILABLE", status.HTTP_502_BAD_GATEWAY)
+
+
 def _test(provider, name, client, *, stored):
     try:
         client.test_connection()
+    except smtp.SmtpError as exc:
+        if stored:
+            _record_check(_row(provider), str(exc))
+        raise _smtp_error(exc) from exc
     except (FcmError, sms_providers.SmsError) as exc:
         if stored:
             _record_check(_row(provider), str(exc))
@@ -256,6 +285,42 @@ def connect_sms(actor, *, credentials, request=None):
     creds = {"provider": provider.code, **{f: credentials[f] for f in provider.fields}}
     public = {"provider": provider.code, "sender": creds.get("sender", "")}
     return _save_connection(actor, Provider.SMS, creds, public, request)
+
+
+class _SmtpClient:
+    def __init__(self, credentials):
+        self.credentials = credentials
+
+    def test_connection(self):
+        return smtp.test_connection(self.credentials)
+
+
+def test_smtp(actor):
+    """Verifie la connexion puis envoie un email de test a l'administrateur connecte."""
+    from apps.core.emails import send_email
+
+    creds = smtp_credentials()
+    if not creds:
+        raise _not_configured("SMTP")
+    _test(Provider.SMTP, "SMTP", _SmtpClient(creds), stored=True)
+    sent = send_email(
+        actor.email,
+        "Test de l'envoi d'emails",
+        "Cet email confirme que le serveur SMTP de la boutique fonctionne.",
+    )
+    if not sent:
+        message = "Connexion SMTP réussie mais l'envoi a échoué (adresse d'expéditeur validée ?)."
+        _record_check(_row(Provider.SMTP), message)
+        raise api_error(message, "SMTP_ERROR")
+    return actor.email
+
+
+@transaction.atomic
+def connect_smtp(actor, *, credentials, request=None):
+    """Verifie les identifiants aupres du serveur puis les enregistre chiffres."""
+    _test(Provider.SMTP, "SMTP", _SmtpClient(credentials), stored=False)
+    public = {f: credentials[f] for f in smtp.FIELDS if f not in smtp.SECRET_FIELDS}
+    return _save_connection(actor, Provider.SMTP, credentials, public, request)
 
 
 @transaction.atomic

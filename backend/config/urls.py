@@ -33,6 +33,7 @@ urlpatterns = [
     path("api/", include("apps.notifications.urls")),
     path("api/", include("apps.reviews.urls")),
     path("api/", include("apps.promotions.urls")),
+    path("api/", include("apps.kids.urls")),
 ]
 
 if settings.DEBUG:

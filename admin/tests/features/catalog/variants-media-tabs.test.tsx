@@ -37,6 +37,8 @@ function product(overrides: Partial<AdminProduct> = {}): AdminProduct {
     video_url: "",
     fit: "",
     season: "",
+    age_ranges: [],
+    audience: "unisex",
     rating_avg: "0.00",
     rating_count: 0,
     published_at: null,
@@ -152,7 +154,7 @@ describe("MediaTab (via ProductEditor, ?tab=media)", () => {
       </>,
     );
 
-    await screen.findByLabelText("URL vidéo (optionnelle)");
+    await screen.findByText("parcourez vos fichiers");
     // Le champ fichier n'a pas de label direct (bouton "parcourez vos fichiers") ; on le cible par id.
     const input = document.getElementById("product-images") as HTMLInputElement;
     const bigFile = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", {
@@ -178,7 +180,7 @@ describe("MediaTab (via ProductEditor, ?tab=media)", () => {
       </>,
     );
 
-    await screen.findByLabelText("URL vidéo (optionnelle)");
+    await screen.findByText("parcourez vos fichiers");
     const input = document.getElementById("product-images") as HTMLInputElement;
     const pdf = new File([new Uint8Array(10)], "doc.pdf", { type: "application/pdf" });
     // userEvent.upload filtre selon l'attribut `accept` ; un renommage d'extension ou un
@@ -210,7 +212,7 @@ describe("MediaTab (via ProductEditor, ?tab=media)", () => {
       </>,
     );
 
-    await screen.findByLabelText("URL vidéo (optionnelle)");
+    await screen.findByText("parcourez vos fichiers");
     const input = document.getElementById("product-images") as HTMLInputElement;
     const image = new File([new Uint8Array(10)], "ok.png", { type: "image/png" });
     await userEvent.upload(input, image);

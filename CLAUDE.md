@@ -1,10 +1,10 @@
-# CLAUDE.md — Ecomm Lajouzi
+# CLAUDE.md — Wladi (ex-Ecomm Lajouzi)
 
 Instructions de travail pour toute session de développement sur ce projet.
 
 ## 1. Le projet en 30 secondes
 
-Application e-commerce mobile **Lajouzi**.
+Application e-commerce mobile **Wladi** (« mes enfants » en darija) : les parents y achètent vêtements, fournitures scolaires, jouets et équipements de sport pour leurs enfants de 0 à 18 ans. Nom de code historique du repo : Lajouzi / Ecom (identifiants techniques conservés : projet Firebase `laajouzi-c3faa`, canal FCM `lajouzi_default`, `/srv/lajouzi`…).
 
 | Partie | Dossier | Stack |
 |--------|---------|-------|
@@ -12,13 +12,13 @@ Application e-commerce mobile **Lajouzi**.
 | API | `backend/` | Python 3.12, Django 5.2 + Django REST Framework, PostgreSQL 17 |
 | Back-office admin | `admin/` | Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, **application web indépendante orientée PC** (≥ 1280 px), consomme `/api/admin/*` |
 | Infra locale | `docker-compose.yml` | Postgres sur `localhost:5433`, API sur `localhost:3000` |
-| Design | [Figma Ecomm-lajouzi](https://www.figma.com/design/8aUmR9muRDvkkdrwrtHbfh/Ecomm-lajouzi?node-id=3-3214) (clé `8aUmR9muRDvkkdrwrtHbfh`) | Pages `Colors + Typography` (3:3214), `screens` (11:1357 : écrans mobile + admin + component sets), `icons` (15:18396) ; captures de secours dans `app-images/` et `admin-app-images/` ; carte des node IDs en tête de `PROGRESS.md` |
+| Design | [Figma Wladi](https://www.figma.com/design/JX8ljdkQyaDYjTf4fydNZI/Ecomm-lajouzi?node-id=11-1357) (clé `JX8ljdkQyaDYjTf4fydNZI`) | Pages `Colors + Typography` (3:3214), `screens` (11:1357 : écrans mobile + admin + onboarding + component sets), `icons` (15:18396) ; mêmes node IDs que l'ancien fichier `8aUmR9muRDvkkdrwrtHbfh` (obsolète depuis le 2026-11-11) ; captures de secours (ancienne charte) dans `app-images/` et `admin-app-images/` ; carte des node IDs en tête de `PROGRESS.md` |
 
 Le back est **Django / DRF** : ne pas introduire de code Node/Express côté API. Le seul code Node/TypeScript du repo est l'app admin Next.js dans `admin/`. Si un changement de stack est décidé, mettre ce fichier à jour d'abord.
 
 Trois « fronts » consomment la même API : l'app mobile Flutter (client), l'app admin Next.js (back-office) et le Django admin (dépannage uniquement, pas un livrable). Dans `PROGRESS.md`, chaque module a jusqu'à trois sections : **Back-end**, **Front-end (mobile)** et **Admin (Next.js)**.
 
-pour le figma utilise : https://www.figma.com/design/8aUmR9muRDvkkdrwrtHbfh/Ecomm-lajouzi?node-id=3-3214&p=f&t=DB9LqKh4GeM4itZ7-0 
+pour le figma utilise : https://www.figma.com/design/JX8ljdkQyaDYjTf4fydNZI/Ecomm-lajouzi?node-id=11-1357 (fichier Wladi ; l'ancien fichier `8aUmR9muRDvkkdrwrtHbfh` n'est plus la référence)
 ## 2. Règle n°1 : suivre PROGRESS.md
 
 - `PROGRESS.md` est la **source de vérité** de l'avancement. On développe **module par module, dans l'ordre**, et **on ne commence pas un module tant que le précédent n'est pas ✅** (sauf instruction contraire dans le prompt, voir §4).
@@ -82,19 +82,21 @@ lib/
 - **HTTP :** `dio` via `ApiClient` unique. Les datasources ne construisent jamais leur propre client.
 - **Modèles :** `freezed` + `json_serializable`. Entités immuables. Lancer `dart run build_runner build -d` après modification.
 - **Stockage :** tokens → `flutter_secure_storage` ; préférences → `shared_preferences`.
-- **Images :** `cached_network_image`. **Police :** `google_fonts` (Outfit) ou assets locaux.
+- **Images :** `cached_network_image`. **Police :** Nunito Sans en assets locaux (`assets/fonts/`).
 - **Lint :** `flutter_lints` (déjà configuré). `flutter analyze` doit être vierge avant de cocher une tâche.
 
 ### Design system (source : page Figma « Colors + Typography »)
 
 - **Toujours utiliser les tokens sémantiques**, jamais les primitives ni des `Color(0x...)` en dur dans les widgets. Convention Figma : `[category]/[component]/[property]/[state]` → en Dart `AppColors.textPrimary`, `AppColors.buttonPrimaryBgHover`, `AppColors.inputBorderError`.
-- Primitives (`core/theme/app_colors.dart`, section privée) : échelles `blue`, `yellow`, `green`, `red`, `grey` de 50 à 900. Couleur de marque `blue-500 = #2AA4E7`.
+- Primitives (`core/theme/app_colors.dart`, section privée) : échelles `blue`, `pink`, `yellow`, `green`, `red`, `grey` de 50 à 900. Couleur de marque `blue-500 = #3585EB` ; accent `pink-500 = #FD72A1` ; gris chauds (`grey-50 = #FDFDFC`, `grey-900 = #292638`).
+- Accent rose (tokens `textAccent` / `bgAccent*` / `borderAccent` sur mobile, `text-highlight` / `bg-highlight*` / `border-highlight` sur l'admin) : prix promo, onglet actif de la bottom nav, onglet actif de l'accueil, catégorie sélectionnée, étape courante du suivi, bandeau « Se connecter » du panier, valeurs des KPI et montants admin, carte « Revenue ». Le bleu reste la couleur d'action (boutons pilule `blue-500`, liens, focus).
 - Sémantiques principaux : `text/primary=grey-900`, `text/secondary=grey-500`, `text/tertiary=grey-400`, `text/disabled=grey-300`, `text/inverse=grey-50`, `text/main=blue-500`, `text/success=green-700`, `text/warning=yellow-500`, `text/error=red-500` ; `bg/primary=grey-50`, `bg/secondary=grey-100`, `bg/tertiary=grey-200`, `bg/inverse=grey-900` ; alertes `{success,warning,error}` → bg `-50`, border/icon/text `-600`.
-- Typographie : famille **Outfit**, letter-spacing **-2 %**. Échelle Phone : Display 1/2/3 = 64/48/40, Header 1/2/3 = 28/24/18, Body 1/2 = 14/12, Captions = 10 ; graisses bold / medium / regular. Exposer via `AppTypography` et `Theme.of(context).textTheme`.
+- Typographie : famille **Nunito Sans** (arabe : **Tajawal**), letter-spacing **-2 %**. Échelle Phone : Display 1/2/3 = 64/48/40, Header 1/2/3 = 28/24/18, Body 1/2 = 14/12, Captions = 10 ; graisses bold / medium / **light** (le « regular » du corps de texte est Nunito Sans Light dans le Figma) / regular (légendes) ; Black 900 pour les titres d'onboarding. Exposer via `AppTypography` et `Theme.of(context).textTheme`.
+- Logo : mot-symbole « WLADI », icône seule et version arabe « ولادي » (composants Figma `Logo` 164:6948, `icon` 170:6688, `Arabic` 170:6690) → `AppLogo` (mobile, `assets/icons/logo*.svg`) et `components/shared/app-logo.tsx` (admin). Splash et icônes d'app : fond `blue-500`, icône blanche.
 - Thème clair uniquement (pas de tokens dark dans le Figma).
 - Avant de coder un écran : charger le skill `figma-design-to-code` puis `get_design_context` sur le node de l'écran (IDs dans `PROGRESS.md`), et implémenter avec les composants `shared/widgets/` existants plutôt que du code généré brut. Les component sets de la page `screens` (`Button`, `Input fields`, `Nav_bar`, `Product Card`, `Filters`, `cart cards`, `orderStatus`, `Notification card`, `Stats cards`, `Dashboard_*`…) sont la référence des widgets partagés.
 - Pièges MCP Figma : (1) `get_metadata` **sans** `nodeId` ne liste que la première page → pour énumérer pages / écrans, charger le skill `figma-use` et exécuter `use_figma` avec `figma.root.children` puis `setCurrentPageAsync` ; (2) le plan **Starter** limite le nombre d'appels par période (≈ 15–20) — grouper les requêtes, préférer un `use_figma` qui extrait textes / variables en une fois à N `get_screenshot`, et télécharger les screenshots avec `curl` dès réception (URLs éphémères) ; (3) les variables `Colors-layer-02` ont un « Mode 2 » incohérent : n'utiliser que « Mode 1 ».
-- Écarts connus entre variables Figma et écrans (boutons primaires noirs sur les écrans vs `blue-500` dans les variables ; Body 14/12 dans la doc vs styles de texte 16/14) : **le code suit les écrans** ; ne pas changer sans décision du designer (détails dans `PROGRESS.md`, Module 0).
+- Écarts connus entre variables Figma et écrans (Body 14/12 dans la doc vs styles de texte 16/14 ; texte des boutons secondaires `grey-500` dans le composant vs `blue-600` dans les variables) : **le code suit les écrans / composants** ; ne pas changer sans décision du designer (détails dans `PROGRESS.md`, Module 0). Depuis le rebranding Wladi (2026-11-11), les boutons primaires sont bleus (`blue-500`) sur les écrans comme dans les variables.
 
 ### Tests Flutter
 
@@ -135,7 +137,7 @@ admin/
 - Next.js **App Router**, TypeScript `strict`, pas de `any`. Server Components par défaut ; `"use client"` uniquement pour l'interactivité (formulaires, tables, toggles).
 - **Données :** TanStack Query pour tout appel API (clés de cache par module, invalidation après mutation). Pas de `fetch` direct dans les composants.
 - **Formulaires :** `react-hook-form` + `zod` ; les `details` des erreurs `400 VALIDATION_ERROR` de l'API sont mappés sur les champs.
-- **UI :** Tailwind v4 + shadcn/ui, thème clair uniquement, tokens du design system dans `app/globals.css` (`@theme`, pas de `tailwind.config.ts` en v4 ; mêmes noms sémantiques que le mobile : `text-primary`, `bg-secondary`, `bg-alert-success-bg`, … ; `bg/primary` s'écrit `bg-page` car `bg-primary` reste la couleur d'action shadcn). Police Outfit, échelle typographique **Desktop** du Figma (`text-headline-3`, `text-body-2`, `text-label`…). Aucune couleur / taille en dur. Toute nouvelle taille de texte doit aussi être déclarée dans `lib/utils.ts` (`extendTailwindMerge`).
+- **UI :** Tailwind v4 + shadcn/ui, thème clair uniquement, tokens du design system dans `app/globals.css` (`@theme`, pas de `tailwind.config.ts` en v4 ; mêmes noms sémantiques que le mobile : `text-primary`, `bg-secondary`, `bg-alert-success-bg`, … ; `bg/primary` s'écrit `bg-page` car `bg-primary` reste la couleur d'action shadcn). Police Nunito Sans (Tajawal pour l'arabe, via `next/font`), échelle typographique **Desktop** du Figma (`text-headline-3`, `text-body-2`, `text-label`…). Aucune couleur / taille en dur. Toute nouvelle taille de texte doit aussi être déclarée dans `lib/utils.ts` (`extendTailwindMerge`).
 - **Desktop only :** conçu pour ≥ 1280 px ; pas de version mobile, mais rien ne doit casser (tables avec scroll horizontal).
 - **Auth :** même JWT que le mobile, mais `POST /api/admin/auth/login` refuse les non-admins. Tokens en cookies httpOnly posés par les route handlers `app/api/auth/*` ; le navigateur appelle l'API uniquement via le proxy `app/api/proxy/[...path]` (`api.get("admin/…")` dans `lib/api.ts`), qui ajoute le Bearer et rafraîchit les jetons. `middleware.ts` protège tout sauf `/login`.
 - **Tables :** un seul composant `DataTable` pour toutes les listes (catalogue, orders, validations, confirmations, templates). Pagination, tri, recherche et filtres passent par l'URL (`?page=&sort=&q=`) pour être partageables.
@@ -220,6 +222,8 @@ cd admin && npm run test:e2e
 ```
 
 Sur émulateur Android, l'API locale est joignable via `http://10.0.2.2:3000`.
+
+Déploiement du back sur le VPS (Docker + nginx + TLS, scripts `deploy/`) : voir `deploy/README.md` (`./deploy/deploy.sh` pousse le code, `lajouzi <cmd>` sur l'hôte).
 
 ## 9. Définition de « terminé » pour une tâche
 

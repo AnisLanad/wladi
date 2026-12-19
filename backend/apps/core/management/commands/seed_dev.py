@@ -11,9 +11,9 @@ from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-DEV_ADMIN = {"email": "admin@lajouzi.dev", "first_name": "Admin", "last_name": "Lajouzi"}
+DEV_ADMIN = {"email": "admin@demo.app", "first_name": "Admin", "last_name": "Wladi"}
 DEV_CUSTOMER = {
-    "email": "client@lajouzi.dev",
+    "email": "client@demo.app",
     "first_name": "Yacine",
     "last_name": "Belouifa",
     "phone": "+213555000000",
@@ -97,7 +97,7 @@ class Command(BaseCommand):
         reviewers = []
         for first, last in (("Amira", "Kaci"), ("Nassim", "Haddad"), ("Lina", "Bensalem"),
                             ("Karim", "Touati")):
-            email = f"{first.lower()}.{last[0].lower()}@demo.lajouzi.dev"
+            email = f"{first.lower()}.{last[0].lower()}@demo.app"
             user, created = User.objects.get_or_create(
                 email=email,
                 defaults={"first_name": first, "last_name": last, "is_verified": True},
@@ -186,7 +186,7 @@ class Command(BaseCommand):
 
         store = StoreSettings.load()
         if not store.contact_email:
-            store.contact_email = "contact@lajouzi.dev"
+            store.contact_email = "contact@demo.app"
             store.contact_phone = "+213550000000"
             store.save()
         self.stdout.write("  - parametres boutique : ok")
@@ -199,7 +199,7 @@ class Command(BaseCommand):
             payment.bank_name = "CPA — Crédit Populaire d'Algérie"
             payment.ccp_account = "0012345678 — Clé 67"
             payment.rib = "002 00012 345678901 23"
-            payment.account_holder = "SARL Lajouzi"
+            payment.account_holder = "SARL Wladi"
             payment.save()
         self.stdout.write("  - parametres de paiement : ok")
 

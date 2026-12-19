@@ -29,6 +29,8 @@ class ProfileScreen extends ConsumerWidget {
     this.onOpenOffers,
     this.onOpenNotifications,
     this.onOpenSettings,
+    this.onOpenChildren,
+    this.onOpenInterests,
   });
 
   /// `null` tant que `/api/auth/me` n'a pas répondu.
@@ -46,6 +48,10 @@ class ProfileScreen extends ConsumerWidget {
   final VoidCallback? onOpenOffers;
   final VoidCallback? onOpenNotifications;
   final VoidCallback? onOpenSettings;
+
+  /// « Mes enfants » et « Centres d'intérêt » (Module 14).
+  final VoidCallback? onOpenChildren;
+  final VoidCallback? onOpenInterests;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -81,6 +87,20 @@ class ProfileScreen extends ConsumerWidget {
                   label: 'Modifier le profil',
                   onTap: onEditProfile,
                 ),
+                if (onOpenChildren != null)
+                  ProfileMenuItem(
+                    key: const Key('profile-children'),
+                    icon: Icons.child_care_outlined,
+                    label: 'Mes enfants',
+                    onTap: onOpenChildren,
+                  ),
+                if (onOpenInterests != null)
+                  ProfileMenuItem(
+                    key: const Key('profile-interests'),
+                    icon: Icons.interests_outlined,
+                    label: 'Centres d’intérêt',
+                    onTap: onOpenInterests,
+                  ),
                 ProfileMenuItem(
                   key: const Key('profile-favorites'),
                   icon: Icons.sell_outlined,

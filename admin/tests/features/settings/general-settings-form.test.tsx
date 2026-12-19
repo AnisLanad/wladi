@@ -9,8 +9,8 @@ import { apiError, proxyUrl, server } from "../../msw/server";
 import { renderWithProviders } from "../../utils";
 
 const SETTINGS = {
-  store_name: "Lajouzi",
-  contact_email: "contact@lajouzi.dz",
+  store_name: "Ecom",
+  contact_email: "contact@demo.app",
   contact_phone: "0555123456",
   timezone: "Africa/Algiers",
   currency: "DZD",

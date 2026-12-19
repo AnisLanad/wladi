@@ -12,8 +12,7 @@ export const customerKeys = {
   lists: () => [...customerKeys.all, "list"] as const,
   list: (params: QueryParams) => [...customerKeys.lists(), params] as const,
   detail: (id: string) => [...customerKeys.all, "detail", id] as const,
-  orders: (id: string, params: QueryParams) =>
-    [...customerKeys.all, "orders", id, params] as const,
+  orders: (id: string, params: QueryParams) => [...customerKeys.all, "orders", id, params] as const,
 };
 
 export function useCustomers(params: QueryParams) {

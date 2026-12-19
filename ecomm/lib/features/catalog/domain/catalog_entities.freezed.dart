@@ -3123,7 +3123,9 @@ as String,
 /// @nodoc
 mixin _$HomeFeed {
 
- List<HomeTab> get tabs; List<HomeBanner> get banners; PromoStrip? get promoStrip; List<Category> get categories; List<Product> get newProducts; List<Product> get dailyDeals; List<Product> get bestSellers;
+ List<HomeTab> get tabs; List<HomeBanner> get banners; PromoStrip? get promoStrip; List<Category> get categories; List<Product> get newProducts; List<Product> get dailyDeals; List<Product> get bestSellers;/// « Pour vos enfants » (Module 14) : sélection d'après les enfants et
+/// centres d'intérêt du parent connecté ; vide pour un invité.
+ List<Product> get forYou;
 /// Create a copy of HomeFeed
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3134,16 +3136,16 @@ $HomeFeedCopyWith<HomeFeed> get copyWith => _$HomeFeedCopyWithImpl<HomeFeed>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeFeed&&const DeepCollectionEquality().equals(other.tabs, tabs)&&const DeepCollectionEquality().equals(other.banners, banners)&&(identical(other.promoStrip, promoStrip) || other.promoStrip == promoStrip)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.newProducts, newProducts)&&const DeepCollectionEquality().equals(other.dailyDeals, dailyDeals)&&const DeepCollectionEquality().equals(other.bestSellers, bestSellers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeFeed&&const DeepCollectionEquality().equals(other.tabs, tabs)&&const DeepCollectionEquality().equals(other.banners, banners)&&(identical(other.promoStrip, promoStrip) || other.promoStrip == promoStrip)&&const DeepCollectionEquality().equals(other.categories, categories)&&const DeepCollectionEquality().equals(other.newProducts, newProducts)&&const DeepCollectionEquality().equals(other.dailyDeals, dailyDeals)&&const DeepCollectionEquality().equals(other.bestSellers, bestSellers)&&const DeepCollectionEquality().equals(other.forYou, forYou));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(tabs),const DeepCollectionEquality().hash(banners),promoStrip,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(newProducts),const DeepCollectionEquality().hash(dailyDeals),const DeepCollectionEquality().hash(bestSellers));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(tabs),const DeepCollectionEquality().hash(banners),promoStrip,const DeepCollectionEquality().hash(categories),const DeepCollectionEquality().hash(newProducts),const DeepCollectionEquality().hash(dailyDeals),const DeepCollectionEquality().hash(bestSellers),const DeepCollectionEquality().hash(forYou));
 
 @override
 String toString() {
-  return 'HomeFeed(tabs: $tabs, banners: $banners, promoStrip: $promoStrip, categories: $categories, newProducts: $newProducts, dailyDeals: $dailyDeals, bestSellers: $bestSellers)';
+  return 'HomeFeed(tabs: $tabs, banners: $banners, promoStrip: $promoStrip, categories: $categories, newProducts: $newProducts, dailyDeals: $dailyDeals, bestSellers: $bestSellers, forYou: $forYou)';
 }
 
 
@@ -3154,7 +3156,7 @@ abstract mixin class $HomeFeedCopyWith<$Res>  {
   factory $HomeFeedCopyWith(HomeFeed value, $Res Function(HomeFeed) _then) = _$HomeFeedCopyWithImpl;
 @useResult
 $Res call({
- List<HomeTab> tabs, List<HomeBanner> banners, PromoStrip? promoStrip, List<Category> categories, List<Product> newProducts, List<Product> dailyDeals, List<Product> bestSellers
+ List<HomeTab> tabs, List<HomeBanner> banners, PromoStrip? promoStrip, List<Category> categories, List<Product> newProducts, List<Product> dailyDeals, List<Product> bestSellers, List<Product> forYou
 });
 
 
@@ -3171,7 +3173,7 @@ class _$HomeFeedCopyWithImpl<$Res>
 
 /// Create a copy of HomeFeed
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? tabs = null,Object? banners = null,Object? promoStrip = freezed,Object? categories = null,Object? newProducts = null,Object? dailyDeals = null,Object? bestSellers = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? tabs = null,Object? banners = null,Object? promoStrip = freezed,Object? categories = null,Object? newProducts = null,Object? dailyDeals = null,Object? bestSellers = null,Object? forYou = null,}) {
   return _then(_self.copyWith(
 tabs: null == tabs ? _self.tabs : tabs // ignore: cast_nullable_to_non_nullable
 as List<HomeTab>,banners: null == banners ? _self.banners : banners // ignore: cast_nullable_to_non_nullable
@@ -3180,6 +3182,7 @@ as PromoStrip?,categories: null == categories ? _self.categories : categories //
 as List<Category>,newProducts: null == newProducts ? _self.newProducts : newProducts // ignore: cast_nullable_to_non_nullable
 as List<Product>,dailyDeals: null == dailyDeals ? _self.dailyDeals : dailyDeals // ignore: cast_nullable_to_non_nullable
 as List<Product>,bestSellers: null == bestSellers ? _self.bestSellers : bestSellers // ignore: cast_nullable_to_non_nullable
+as List<Product>,forYou: null == forYou ? _self.forYou : forYou // ignore: cast_nullable_to_non_nullable
 as List<Product>,
   ));
 }
@@ -3277,10 +3280,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers,  List<Product> forYou)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeFeed() when $default != null:
-return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers);case _:
+return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers,_that.forYou);case _:
   return orElse();
 
 }
@@ -3298,10 +3301,10 @@ return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers,  List<Product> forYou)  $default,) {final _that = this;
 switch (_that) {
 case _HomeFeed():
-return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers);case _:
+return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers,_that.forYou);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3318,10 +3321,10 @@ return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<HomeTab> tabs,  List<HomeBanner> banners,  PromoStrip? promoStrip,  List<Category> categories,  List<Product> newProducts,  List<Product> dailyDeals,  List<Product> bestSellers,  List<Product> forYou)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeFeed() when $default != null:
-return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers);case _:
+return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that.newProducts,_that.dailyDeals,_that.bestSellers,_that.forYou);case _:
   return null;
 
 }
@@ -3333,7 +3336,7 @@ return $default(_that.tabs,_that.banners,_that.promoStrip,_that.categories,_that
 
 
 class _HomeFeed implements HomeFeed {
-  const _HomeFeed({final  List<HomeTab> tabs = const <HomeTab>[], final  List<HomeBanner> banners = const <HomeBanner>[], this.promoStrip, final  List<Category> categories = const <Category>[], final  List<Product> newProducts = const <Product>[], final  List<Product> dailyDeals = const <Product>[], final  List<Product> bestSellers = const <Product>[]}): _tabs = tabs,_banners = banners,_categories = categories,_newProducts = newProducts,_dailyDeals = dailyDeals,_bestSellers = bestSellers;
+  const _HomeFeed({final  List<HomeTab> tabs = const <HomeTab>[], final  List<HomeBanner> banners = const <HomeBanner>[], this.promoStrip, final  List<Category> categories = const <Category>[], final  List<Product> newProducts = const <Product>[], final  List<Product> dailyDeals = const <Product>[], final  List<Product> bestSellers = const <Product>[], final  List<Product> forYou = const <Product>[]}): _tabs = tabs,_banners = banners,_categories = categories,_newProducts = newProducts,_dailyDeals = dailyDeals,_bestSellers = bestSellers,_forYou = forYou;
   
 
  final  List<HomeTab> _tabs;
@@ -3379,6 +3382,17 @@ class _HomeFeed implements HomeFeed {
   return EqualUnmodifiableListView(_bestSellers);
 }
 
+/// « Pour vos enfants » (Module 14) : sélection d'après les enfants et
+/// centres d'intérêt du parent connecté ; vide pour un invité.
+ final  List<Product> _forYou;
+/// « Pour vos enfants » (Module 14) : sélection d'après les enfants et
+/// centres d'intérêt du parent connecté ; vide pour un invité.
+@override@JsonKey() List<Product> get forYou {
+  if (_forYou is EqualUnmodifiableListView) return _forYou;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_forYou);
+}
+
 
 /// Create a copy of HomeFeed
 /// with the given fields replaced by the non-null parameter values.
@@ -3390,16 +3404,16 @@ _$HomeFeedCopyWith<_HomeFeed> get copyWith => __$HomeFeedCopyWithImpl<_HomeFeed>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeFeed&&const DeepCollectionEquality().equals(other._tabs, _tabs)&&const DeepCollectionEquality().equals(other._banners, _banners)&&(identical(other.promoStrip, promoStrip) || other.promoStrip == promoStrip)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._newProducts, _newProducts)&&const DeepCollectionEquality().equals(other._dailyDeals, _dailyDeals)&&const DeepCollectionEquality().equals(other._bestSellers, _bestSellers));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeFeed&&const DeepCollectionEquality().equals(other._tabs, _tabs)&&const DeepCollectionEquality().equals(other._banners, _banners)&&(identical(other.promoStrip, promoStrip) || other.promoStrip == promoStrip)&&const DeepCollectionEquality().equals(other._categories, _categories)&&const DeepCollectionEquality().equals(other._newProducts, _newProducts)&&const DeepCollectionEquality().equals(other._dailyDeals, _dailyDeals)&&const DeepCollectionEquality().equals(other._bestSellers, _bestSellers)&&const DeepCollectionEquality().equals(other._forYou, _forYou));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_tabs),const DeepCollectionEquality().hash(_banners),promoStrip,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_newProducts),const DeepCollectionEquality().hash(_dailyDeals),const DeepCollectionEquality().hash(_bestSellers));
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_tabs),const DeepCollectionEquality().hash(_banners),promoStrip,const DeepCollectionEquality().hash(_categories),const DeepCollectionEquality().hash(_newProducts),const DeepCollectionEquality().hash(_dailyDeals),const DeepCollectionEquality().hash(_bestSellers),const DeepCollectionEquality().hash(_forYou));
 
 @override
 String toString() {
-  return 'HomeFeed(tabs: $tabs, banners: $banners, promoStrip: $promoStrip, categories: $categories, newProducts: $newProducts, dailyDeals: $dailyDeals, bestSellers: $bestSellers)';
+  return 'HomeFeed(tabs: $tabs, banners: $banners, promoStrip: $promoStrip, categories: $categories, newProducts: $newProducts, dailyDeals: $dailyDeals, bestSellers: $bestSellers, forYou: $forYou)';
 }
 
 
@@ -3410,7 +3424,7 @@ abstract mixin class _$HomeFeedCopyWith<$Res> implements $HomeFeedCopyWith<$Res>
   factory _$HomeFeedCopyWith(_HomeFeed value, $Res Function(_HomeFeed) _then) = __$HomeFeedCopyWithImpl;
 @override @useResult
 $Res call({
- List<HomeTab> tabs, List<HomeBanner> banners, PromoStrip? promoStrip, List<Category> categories, List<Product> newProducts, List<Product> dailyDeals, List<Product> bestSellers
+ List<HomeTab> tabs, List<HomeBanner> banners, PromoStrip? promoStrip, List<Category> categories, List<Product> newProducts, List<Product> dailyDeals, List<Product> bestSellers, List<Product> forYou
 });
 
 
@@ -3427,7 +3441,7 @@ class __$HomeFeedCopyWithImpl<$Res>
 
 /// Create a copy of HomeFeed
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? tabs = null,Object? banners = null,Object? promoStrip = freezed,Object? categories = null,Object? newProducts = null,Object? dailyDeals = null,Object? bestSellers = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? tabs = null,Object? banners = null,Object? promoStrip = freezed,Object? categories = null,Object? newProducts = null,Object? dailyDeals = null,Object? bestSellers = null,Object? forYou = null,}) {
   return _then(_HomeFeed(
 tabs: null == tabs ? _self._tabs : tabs // ignore: cast_nullable_to_non_nullable
 as List<HomeTab>,banners: null == banners ? _self._banners : banners // ignore: cast_nullable_to_non_nullable
@@ -3436,6 +3450,7 @@ as PromoStrip?,categories: null == categories ? _self._categories : categories /
 as List<Category>,newProducts: null == newProducts ? _self._newProducts : newProducts // ignore: cast_nullable_to_non_nullable
 as List<Product>,dailyDeals: null == dailyDeals ? _self._dailyDeals : dailyDeals // ignore: cast_nullable_to_non_nullable
 as List<Product>,bestSellers: null == bestSellers ? _self._bestSellers : bestSellers // ignore: cast_nullable_to_non_nullable
+as List<Product>,forYou: null == forYou ? _self._forYou : forYou // ignore: cast_nullable_to_non_nullable
 as List<Product>,
   ));
 }
@@ -3748,7 +3763,8 @@ $PromoStripCopyWith<$Res>? get promoStrip {
 /// @nodoc
 mixin _$ProductFacets {
 
- List<Brand> get brands; List<String> get sizes; List<ColorOption> get colors; List<String> get fits; List<String> get seasons; double get minPrice; double get maxPrice;
+ List<Brand> get brands; List<String> get sizes; List<ColorOption> get colors; List<String> get fits; List<String> get seasons;/// Tranches d'âge présentes (codes de l'API, dans l'ordre 0-2 → 14-18).
+ List<String> get ageRanges; double get minPrice; double get maxPrice;
 /// Create a copy of ProductFacets
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3759,16 +3775,16 @@ $ProductFacetsCopyWith<ProductFacets> get copyWith => _$ProductFacetsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductFacets&&const DeepCollectionEquality().equals(other.brands, brands)&&const DeepCollectionEquality().equals(other.sizes, sizes)&&const DeepCollectionEquality().equals(other.colors, colors)&&const DeepCollectionEquality().equals(other.fits, fits)&&const DeepCollectionEquality().equals(other.seasons, seasons)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProductFacets&&const DeepCollectionEquality().equals(other.brands, brands)&&const DeepCollectionEquality().equals(other.sizes, sizes)&&const DeepCollectionEquality().equals(other.colors, colors)&&const DeepCollectionEquality().equals(other.fits, fits)&&const DeepCollectionEquality().equals(other.seasons, seasons)&&const DeepCollectionEquality().equals(other.ageRanges, ageRanges)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(brands),const DeepCollectionEquality().hash(sizes),const DeepCollectionEquality().hash(colors),const DeepCollectionEquality().hash(fits),const DeepCollectionEquality().hash(seasons),minPrice,maxPrice);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(brands),const DeepCollectionEquality().hash(sizes),const DeepCollectionEquality().hash(colors),const DeepCollectionEquality().hash(fits),const DeepCollectionEquality().hash(seasons),const DeepCollectionEquality().hash(ageRanges),minPrice,maxPrice);
 
 @override
 String toString() {
-  return 'ProductFacets(brands: $brands, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minPrice: $minPrice, maxPrice: $maxPrice)';
+  return 'ProductFacets(brands: $brands, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, ageRanges: $ageRanges, minPrice: $minPrice, maxPrice: $maxPrice)';
 }
 
 
@@ -3779,7 +3795,7 @@ abstract mixin class $ProductFacetsCopyWith<$Res>  {
   factory $ProductFacetsCopyWith(ProductFacets value, $Res Function(ProductFacets) _then) = _$ProductFacetsCopyWithImpl;
 @useResult
 $Res call({
- List<Brand> brands, List<String> sizes, List<ColorOption> colors, List<String> fits, List<String> seasons, double minPrice, double maxPrice
+ List<Brand> brands, List<String> sizes, List<ColorOption> colors, List<String> fits, List<String> seasons, List<String> ageRanges, double minPrice, double maxPrice
 });
 
 
@@ -3796,13 +3812,14 @@ class _$ProductFacetsCopyWithImpl<$Res>
 
 /// Create a copy of ProductFacets
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? brands = null,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minPrice = null,Object? maxPrice = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? brands = null,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? ageRanges = null,Object? minPrice = null,Object? maxPrice = null,}) {
   return _then(_self.copyWith(
 brands: null == brands ? _self.brands : brands // ignore: cast_nullable_to_non_nullable
 as List<Brand>,sizes: null == sizes ? _self.sizes : sizes // ignore: cast_nullable_to_non_nullable
 as List<String>,colors: null == colors ? _self.colors : colors // ignore: cast_nullable_to_non_nullable
 as List<ColorOption>,fits: null == fits ? _self.fits : fits // ignore: cast_nullable_to_non_nullable
 as List<String>,seasons: null == seasons ? _self.seasons : seasons // ignore: cast_nullable_to_non_nullable
+as List<String>,ageRanges: null == ageRanges ? _self.ageRanges : ageRanges // ignore: cast_nullable_to_non_nullable
 as List<String>,minPrice: null == minPrice ? _self.minPrice : minPrice // ignore: cast_nullable_to_non_nullable
 as double,maxPrice: null == maxPrice ? _self.maxPrice : maxPrice // ignore: cast_nullable_to_non_nullable
 as double,
@@ -3890,10 +3907,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  double minPrice,  double maxPrice)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  List<String> ageRanges,  double minPrice,  double maxPrice)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ProductFacets() when $default != null:
-return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minPrice,_that.maxPrice);case _:
+return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.ageRanges,_that.minPrice,_that.maxPrice);case _:
   return orElse();
 
 }
@@ -3911,10 +3928,10 @@ return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  double minPrice,  double maxPrice)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  List<String> ageRanges,  double minPrice,  double maxPrice)  $default,) {final _that = this;
 switch (_that) {
 case _ProductFacets():
-return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minPrice,_that.maxPrice);case _:
+return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.ageRanges,_that.minPrice,_that.maxPrice);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -3931,10 +3948,10 @@ return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  double minPrice,  double maxPrice)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Brand> brands,  List<String> sizes,  List<ColorOption> colors,  List<String> fits,  List<String> seasons,  List<String> ageRanges,  double minPrice,  double maxPrice)?  $default,) {final _that = this;
 switch (_that) {
 case _ProductFacets() when $default != null:
-return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.minPrice,_that.maxPrice);case _:
+return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_that.ageRanges,_that.minPrice,_that.maxPrice);case _:
   return null;
 
 }
@@ -3946,7 +3963,7 @@ return $default(_that.brands,_that.sizes,_that.colors,_that.fits,_that.seasons,_
 
 
 class _ProductFacets implements ProductFacets {
-  const _ProductFacets({final  List<Brand> brands = const <Brand>[], final  List<String> sizes = const <String>[], final  List<ColorOption> colors = const <ColorOption>[], final  List<String> fits = const <String>[], final  List<String> seasons = const <String>[], this.minPrice = 0, this.maxPrice = 0}): _brands = brands,_sizes = sizes,_colors = colors,_fits = fits,_seasons = seasons;
+  const _ProductFacets({final  List<Brand> brands = const <Brand>[], final  List<String> sizes = const <String>[], final  List<ColorOption> colors = const <ColorOption>[], final  List<String> fits = const <String>[], final  List<String> seasons = const <String>[], final  List<String> ageRanges = const <String>[], this.minPrice = 0, this.maxPrice = 0}): _brands = brands,_sizes = sizes,_colors = colors,_fits = fits,_seasons = seasons,_ageRanges = ageRanges;
   
 
  final  List<Brand> _brands;
@@ -3984,6 +4001,15 @@ class _ProductFacets implements ProductFacets {
   return EqualUnmodifiableListView(_seasons);
 }
 
+/// Tranches d'âge présentes (codes de l'API, dans l'ordre 0-2 → 14-18).
+ final  List<String> _ageRanges;
+/// Tranches d'âge présentes (codes de l'API, dans l'ordre 0-2 → 14-18).
+@override@JsonKey() List<String> get ageRanges {
+  if (_ageRanges is EqualUnmodifiableListView) return _ageRanges;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_ageRanges);
+}
+
 @override@JsonKey() final  double minPrice;
 @override@JsonKey() final  double maxPrice;
 
@@ -3997,16 +4023,16 @@ _$ProductFacetsCopyWith<_ProductFacets> get copyWith => __$ProductFacetsCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductFacets&&const DeepCollectionEquality().equals(other._brands, _brands)&&const DeepCollectionEquality().equals(other._sizes, _sizes)&&const DeepCollectionEquality().equals(other._colors, _colors)&&const DeepCollectionEquality().equals(other._fits, _fits)&&const DeepCollectionEquality().equals(other._seasons, _seasons)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProductFacets&&const DeepCollectionEquality().equals(other._brands, _brands)&&const DeepCollectionEquality().equals(other._sizes, _sizes)&&const DeepCollectionEquality().equals(other._colors, _colors)&&const DeepCollectionEquality().equals(other._fits, _fits)&&const DeepCollectionEquality().equals(other._seasons, _seasons)&&const DeepCollectionEquality().equals(other._ageRanges, _ageRanges)&&(identical(other.minPrice, minPrice) || other.minPrice == minPrice)&&(identical(other.maxPrice, maxPrice) || other.maxPrice == maxPrice));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_brands),const DeepCollectionEquality().hash(_sizes),const DeepCollectionEquality().hash(_colors),const DeepCollectionEquality().hash(_fits),const DeepCollectionEquality().hash(_seasons),minPrice,maxPrice);
+int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_brands),const DeepCollectionEquality().hash(_sizes),const DeepCollectionEquality().hash(_colors),const DeepCollectionEquality().hash(_fits),const DeepCollectionEquality().hash(_seasons),const DeepCollectionEquality().hash(_ageRanges),minPrice,maxPrice);
 
 @override
 String toString() {
-  return 'ProductFacets(brands: $brands, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, minPrice: $minPrice, maxPrice: $maxPrice)';
+  return 'ProductFacets(brands: $brands, sizes: $sizes, colors: $colors, fits: $fits, seasons: $seasons, ageRanges: $ageRanges, minPrice: $minPrice, maxPrice: $maxPrice)';
 }
 
 
@@ -4017,7 +4043,7 @@ abstract mixin class _$ProductFacetsCopyWith<$Res> implements $ProductFacetsCopy
   factory _$ProductFacetsCopyWith(_ProductFacets value, $Res Function(_ProductFacets) _then) = __$ProductFacetsCopyWithImpl;
 @override @useResult
 $Res call({
- List<Brand> brands, List<String> sizes, List<ColorOption> colors, List<String> fits, List<String> seasons, double minPrice, double maxPrice
+ List<Brand> brands, List<String> sizes, List<ColorOption> colors, List<String> fits, List<String> seasons, List<String> ageRanges, double minPrice, double maxPrice
 });
 
 
@@ -4034,13 +4060,14 @@ class __$ProductFacetsCopyWithImpl<$Res>
 
 /// Create a copy of ProductFacets
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? brands = null,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? minPrice = null,Object? maxPrice = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? brands = null,Object? sizes = null,Object? colors = null,Object? fits = null,Object? seasons = null,Object? ageRanges = null,Object? minPrice = null,Object? maxPrice = null,}) {
   return _then(_ProductFacets(
 brands: null == brands ? _self._brands : brands // ignore: cast_nullable_to_non_nullable
 as List<Brand>,sizes: null == sizes ? _self._sizes : sizes // ignore: cast_nullable_to_non_nullable
 as List<String>,colors: null == colors ? _self._colors : colors // ignore: cast_nullable_to_non_nullable
 as List<ColorOption>,fits: null == fits ? _self._fits : fits // ignore: cast_nullable_to_non_nullable
 as List<String>,seasons: null == seasons ? _self._seasons : seasons // ignore: cast_nullable_to_non_nullable
+as List<String>,ageRanges: null == ageRanges ? _self._ageRanges : ageRanges // ignore: cast_nullable_to_non_nullable
 as List<String>,minPrice: null == minPrice ? _self.minPrice : minPrice // ignore: cast_nullable_to_non_nullable
 as double,maxPrice: null == maxPrice ? _self.maxPrice : maxPrice // ignore: cast_nullable_to_non_nullable
 as double,

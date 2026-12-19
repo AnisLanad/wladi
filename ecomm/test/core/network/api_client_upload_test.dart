@@ -39,31 +39,33 @@ class _CapturingAdapter implements HttpClientAdapter {
 }
 
 void main() {
-  test('upload() envoie un multipart avec le champ et le nom de fichier',
-      () async {
-    final adapter = _CapturingAdapter(201, {'id': 'o1'});
-    final client = ApiClient(
-      Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter,
-    );
+  test(
+    'upload() envoie un multipart avec le champ et le nom de fichier',
+    () async {
+      final adapter = _CapturingAdapter(201, {'id': 'o1'});
+      final client = ApiClient(
+        Dio(BaseOptions(baseUrl: 'http://test'))..httpClientAdapter = adapter,
+      );
 
-    final data = await client.upload<Map<String, dynamic>>(
-      '/api/orders/o1/receipt',
-      field: 'file',
-      bytes: utf8.encode('PDFDATA'),
-      filename: 'recu.pdf',
-    );
+      final data = await client.upload<Map<String, dynamic>>(
+        '/api/orders/o1/receipt',
+        field: 'file',
+        bytes: utf8.encode('PDFDATA'),
+        filename: 'recu.pdf',
+      );
 
-    expect(data, {'id': 'o1'});
-    expect(adapter.captured!.method, 'POST');
-    expect(adapter.captured!.path, '/api/orders/o1/receipt');
-    expect(
-      adapter.captured!.headers[Headers.contentTypeHeader].toString(),
-      contains('multipart/form-data'),
-    );
-    expect(adapter.rawBody, contains('name="file"'));
-    expect(adapter.rawBody, contains('filename="recu.pdf"'));
-    expect(adapter.rawBody, contains('PDFDATA'));
-  });
+      expect(data, {'id': 'o1'});
+      expect(adapter.captured!.method, 'POST');
+      expect(adapter.captured!.path, '/api/orders/o1/receipt');
+      expect(
+        adapter.captured!.headers[Headers.contentTypeHeader].toString(),
+        contains('multipart/form-data'),
+      );
+      expect(adapter.rawBody, contains('name="file"'));
+      expect(adapter.rawBody, contains('filename="recu.pdf"'));
+      expect(adapter.rawBody, contains('PDFDATA'));
+    },
+  );
 
   test('upload() lève une Failure (jamais une DioException)', () async {
     final adapter = _CapturingAdapter(409, {

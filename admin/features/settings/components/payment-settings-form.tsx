@@ -187,7 +187,7 @@ function PaymentSettingsEditor({ settings }: { settings: PaymentSettings }) {
             {preview.map((row) => (
               <div key={row.label} className="contents">
                 <dt className="text-secondary">{row.label}</dt>
-                <dd className="text-right text-primary">{row.value?.trim() || "—"}</dd>
+                <dd className="text-end text-primary">{row.value?.trim() || "—"}</dd>
               </div>
             ))}
           </dl>

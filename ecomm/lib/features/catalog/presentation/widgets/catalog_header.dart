@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../shared/widgets/app_logo.dart';
 import '../../../../shared/widgets/badged_icon.dart';
 
 /// En-tête Accueil / Catégories : dégradé bleu clair, cœur (favoris),
@@ -48,13 +49,7 @@ class CatalogHeader extends StatelessWidget {
                   icon: const Icon(Icons.favorite_border),
                   color: AppColors.iconPrimary,
                 ),
-                Expanded(
-                  child: Text(
-                    'Lajouzi',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.header2,
-                  ),
-                ),
+                const Expanded(child: Center(child: AppLogo())),
                 IconButton(
                   tooltip: unreadNotifications > 0
                       ? 'Notifications ($unreadNotifications non lues)'

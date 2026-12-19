@@ -32,8 +32,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('COD : numéro, étapes, pas d\'encart de validation',
-      (tester) async {
+  testWidgets('COD : numéro, étapes, pas d\'encart de validation', (
+    tester,
+  ) async {
     await pump(tester, placedOrder());
     expect(find.text('Commande passée !'), findsOneWidget);
     expect(find.text('CMD-2026-000001'), findsOneWidget);
@@ -43,24 +44,26 @@ void main() {
     expect(find.text('Annuler la commande'), findsOneWidget);
   });
 
-  testWidgets('virement : encart de validation avec le délai et bouton d\'envoi',
-      (tester) async {
-    await pump(
-      tester,
-      placedOrder(
-        method: PaymentMethod.bankTransfer,
-        canSubmitReceipt: true,
-      ),
-    );
-    expect(find.text('Validation du paiement'), findsOneWidget);
-    expect(find.textContaining('Validation manuelle sous 24h ouvrées'),
-        findsOneWidget);
-    await tester.tap(find.text('Envoyer mon reçu'));
-    expect(upload, 1);
-  });
+  testWidgets(
+    'virement : encart de validation avec le délai et bouton d\'envoi',
+    (tester) async {
+      await pump(
+        tester,
+        placedOrder(method: PaymentMethod.bankTransfer, canSubmitReceipt: true),
+      );
+      expect(find.text('Validation du paiement'), findsOneWidget);
+      expect(
+        find.textContaining('Validation manuelle sous 24h ouvrées'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Envoyer mon reçu'));
+      expect(upload, 1);
+    },
+  );
 
-  testWidgets('reçu en attente : bannière, plus de bouton d\'envoi',
-      (tester) async {
+  testWidgets('reçu en attente : bannière, plus de bouton d\'envoi', (
+    tester,
+  ) async {
     await pump(
       tester,
       placedOrder(
@@ -92,22 +95,26 @@ void main() {
     expect(upload, 1);
   });
 
-  testWidgets('pas de bouton « Annuler » si la commande n\'est plus annulable',
-      (tester) async {
-    await pump(tester, placedOrder(canCancel: false, status: 'preparing'));
-    expect(find.text('Annuler la commande'), findsNothing);
-  });
+  testWidgets(
+    'pas de bouton « Annuler » si la commande n\'est plus annulable',
+    (tester) async {
+      await pump(tester, placedOrder(canCancel: false, status: 'preparing'));
+      expect(find.text('Annuler la commande'), findsNothing);
+    },
+  );
 
-  testWidgets('« Annuler la commande » ouvre le pop-up de motif',
-      (tester) async {
+  testWidgets('« Annuler la commande » ouvre le pop-up de motif', (
+    tester,
+  ) async {
     await pump(tester, placedOrder());
     await tester.tap(find.text('Annuler la commande'));
     await tester.pumpAndSettle();
     expect(find.text('Pourquoi annuler ?'), findsOneWidget);
   });
 
-  testWidgets('annulation : la commande se recharge en « Commande annulée »',
-      (tester) async {
+  testWidgets('annulation : la commande se recharge en « Commande annulée »', (
+    tester,
+  ) async {
     var cancelled = false;
     when(() => repo.order('o1')).thenAnswer(
       (_) async => cancelled
@@ -182,8 +189,9 @@ void main() {
     expect(find.text('Commande passée !'), findsOneWidget);
   });
 
-  testWidgets('retour arrière : renvoie vers la poursuite des achats',
-      (tester) async {
+  testWidgets('retour arrière : renvoie vers la poursuite des achats', (
+    tester,
+  ) async {
     await pump(tester, placedOrder());
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

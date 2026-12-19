@@ -153,13 +153,14 @@ class DeliveryService(TimeStampedModel):
 class IntegrationSettings(TimeStampedModel):
     """Identifiants d'une integration externe, chiffres au repos (Fernet).
 
-    Une ligne par fournisseur : `yalidine` (Module 6), `fcm` et `sms` (Module 10).
+    Une ligne par fournisseur : `yalidine` (Module 6), `fcm`, `sms` et `smtp` (Module 10).
     """
 
     class Provider(models.TextChoices):
         YALIDINE = "yalidine", "Yalidine"
         FCM = "fcm", "Firebase Cloud Messaging"
         SMS = "sms", "Fournisseur SMS"
+        SMTP = "smtp", "Serveur email (SMTP)"
 
     provider = models.CharField(max_length=32, choices=Provider.choices, unique=True)
     # JSON chiffre (cf. `apps.shipping.crypto`) : jamais renvoye en clair par l'API.

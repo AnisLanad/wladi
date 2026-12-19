@@ -65,36 +65,44 @@ void main() {
     expect(find.text('30 résultats'), findsOneWidget);
   });
 
-  testWidgets('etat vide avec "Effacer les filtres" quand un filtre est actif', (
-    tester,
-  ) async {
-    final repository = MockCatalogRepository();
-    when(
-      () => repository.getProducts(
-        any(),
-        page: any(named: 'page'),
-        limit: any(named: 'limit'),
-      ),
-    ).thenAnswer(
-      (_) async => const PageResult<Product>(items: [], page: 1, limit: 20, total: 0),
-    );
-    when(() => repository.getFilters(category: any(named: 'category'), q: any(named: 'q')))
-        .thenAnswer((_) async => const ProductFacets(minPrice: 0, maxPrice: 100));
-    when(repository.getCategories).thenAnswer(
-      (_) async => const CategoryCatalog(),
-    );
-    final container = await pumpApp(tester, repository: repository);
+  testWidgets(
+    'etat vide avec "Effacer les filtres" quand un filtre est actif',
+    (tester) async {
+      final repository = MockCatalogRepository();
+      when(
+        () => repository.getProducts(
+          any(),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        ),
+      ).thenAnswer(
+        (_) async =>
+            const PageResult<Product>(items: [], page: 1, limit: 20, total: 0),
+      );
+      when(
+        () => repository.getFilters(
+          category: any(named: 'category'),
+          q: any(named: 'q'),
+        ),
+      ).thenAnswer(
+        (_) async => const ProductFacets(minPrice: 0, maxPrice: 100),
+      );
+      when(
+        repository.getCategories,
+      ).thenAnswer((_) async => const CategoryCatalog());
+      final container = await pumpApp(tester, repository: repository);
 
-    await goToResults(tester, container, query: {'brand': 'inconnu'});
+      await goToResults(tester, container, query: {'brand': 'inconnu'});
 
-    expect(find.text('Aucun produit trouvé'), findsOneWidget);
-    expect(find.text('Effacer les filtres'), findsOneWidget);
+      expect(find.text('Aucun produit trouvé'), findsOneWidget);
+      expect(find.text('Effacer les filtres'), findsOneWidget);
 
-    await tester.tap(find.text('Effacer les filtres'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Effacer les filtres'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Filtrer'), findsOneWidget);
-  });
+      expect(find.text('Filtrer'), findsOneWidget);
+    },
+  );
 
   testWidgets('etat d\'erreur avec bouton "Réessayer"', (tester) async {
     final container = await pumpApp(

@@ -26,10 +26,12 @@ void main() {
   setUp(() => repo = MockCheckoutRepository());
 
   group('PaymentMethodsSection', () {
-    testWidgets('affiche les deux moyens ; pas d\'encart virement par défaut',
-        (tester) async {
-      when(() => repo.paymentOptions())
-          .thenAnswer((_) async => paymentOptions());
+    testWidgets('affiche les deux moyens ; pas d\'encart virement par défaut', (
+      tester,
+    ) async {
+      when(
+        () => repo.paymentOptions(),
+      ).thenAnswer((_) async => paymentOptions());
       await pumpCheckout(
         tester,
         const SingleChildScrollView(child: PaymentMethodsSection()),
@@ -43,33 +45,42 @@ void main() {
       expect(find.text('Informations de virement'), findsNothing);
     });
 
-    testWidgets('choisir le reçu affiche l\'encart virement, puis COD le masque',
-        (tester) async {
-      when(() => repo.paymentOptions())
-          .thenAnswer((_) async => paymentOptions());
-      final container = await pumpCheckout(
-        tester,
-        const SingleChildScrollView(child: PaymentMethodsSection()),
-        repo: repo,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Paiement par reçu'));
-      await tester.pumpAndSettle();
-      expect(container.read(checkoutProvider).paymentMethod,
-          PaymentMethod.bankTransfer);
-      expect(find.text('Informations de virement'), findsOneWidget);
-      expect(find.text('0012345'), findsOneWidget);
-      expect(find.text('Téléchargez votre reçu à l’étape suivante'),
-          findsOneWidget);
-      await tester.tap(find.text('Paiement à la livraison'));
-      await tester.pumpAndSettle();
-      expect(find.text('Informations de virement'), findsNothing);
-    });
+    testWidgets(
+      'choisir le reçu affiche l\'encart virement, puis COD le masque',
+      (tester) async {
+        when(
+          () => repo.paymentOptions(),
+        ).thenAnswer((_) async => paymentOptions());
+        final container = await pumpCheckout(
+          tester,
+          const SingleChildScrollView(child: PaymentMethodsSection()),
+          repo: repo,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Paiement par reçu'));
+        await tester.pumpAndSettle();
+        expect(
+          container.read(checkoutProvider).paymentMethod,
+          PaymentMethod.bankTransfer,
+        );
+        expect(find.text('Informations de virement'), findsOneWidget);
+        expect(find.text('0012345'), findsOneWidget);
+        expect(
+          find.text('Téléchargez votre reçu à l’étape suivante'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Paiement à la livraison'));
+        await tester.pumpAndSettle();
+        expect(find.text('Informations de virement'), findsNothing);
+      },
+    );
 
-    testWidgets('moyen désactivé : mention « Indisponible » et tap ignoré',
-        (tester) async {
-      when(() => repo.paymentOptions())
-          .thenAnswer((_) async => paymentOptions(cod: false));
+    testWidgets('moyen désactivé : mention « Indisponible » et tap ignoré', (
+      tester,
+    ) async {
+      when(
+        () => repo.paymentOptions(),
+      ).thenAnswer((_) async => paymentOptions(cod: false));
       final container = await pumpCheckout(
         tester,
         const SingleChildScrollView(child: PaymentMethodsSection()),
@@ -85,8 +96,9 @@ void main() {
     });
 
     testWidgets('aucun moyen actif : alerte', (tester) async {
-      when(() => repo.paymentOptions())
-          .thenAnswer((_) async => paymentOptions(cod: false, bank: false));
+      when(
+        () => repo.paymentOptions(),
+      ).thenAnswer((_) async => paymentOptions(cod: false, bank: false));
       await pumpCheckout(
         tester,
         const SingleChildScrollView(child: PaymentMethodsSection()),
@@ -151,8 +163,10 @@ void main() {
         const BankDetailsBox(details: BankDetails()),
         repo: repo,
       );
-      expect(find.textContaining('lors de l’appel de confirmation'),
-          findsOneWidget);
+      expect(
+        find.textContaining('lors de l’appel de confirmation'),
+        findsOneWidget,
+      );
     });
   });
 
@@ -238,7 +252,8 @@ void main() {
         tester,
         Builder(
           builder: (context) => TextButton(
-            onPressed: () => showCancelOrderSheet(context, order ?? placedOrder()),
+            onPressed: () =>
+                showCancelOrderSheet(context, order ?? placedOrder()),
             child: const Text('OUVRIR'),
           ),
         ),
@@ -248,21 +263,24 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('motif requis : « Continuer » désactivé tant que rien n\'est choisi',
-        (tester) async {
-      await open(tester);
-      expect(find.text('Pourquoi annuler ?'), findsOneWidget);
-      for (final label in cancelReasons.values) {
-        expect(find.text(label), findsOneWidget);
-      }
-      expect(button('Continuer').onPressed, isNull);
-      await tester.tap(find.text(cancelReasons['changed_mind']!));
-      await tester.pump();
-      expect(button('Continuer').onPressed, isNotNull);
-    });
+    testWidgets(
+      'motif requis : « Continuer » désactivé tant que rien n\'est choisi',
+      (tester) async {
+        await open(tester);
+        expect(find.text('Pourquoi annuler ?'), findsOneWidget);
+        for (final label in cancelReasons.values) {
+          expect(find.text(label), findsOneWidget);
+        }
+        expect(button('Continuer').onPressed, isNull);
+        await tester.tap(find.text(cancelReasons['changed_mind']!));
+        await tester.pump();
+        expect(button('Continuer').onPressed, isNotNull);
+      },
+    );
 
-    testWidgets('« other » sans note : erreur, pas de confirmation',
-        (tester) async {
+    testWidgets('« other » sans note : erreur, pas de confirmation', (
+      tester,
+    ) async {
       await open(tester);
       await tester.tap(find.text(cancelReasons['other']!));
       await tester.pump();
@@ -272,8 +290,9 @@ void main() {
       expect(find.text('Confirmer l’annulation ?'), findsNothing);
     });
 
-    testWidgets('« other » avec note : passe à la confirmation puis annule',
-        (tester) async {
+    testWidgets('« other » avec note : passe à la confirmation puis annule', (
+      tester,
+    ) async {
       when(
         () => repo.cancel(
           'o1',
@@ -291,14 +310,16 @@ void main() {
       expect(find.textContaining('CMD-2026-000001'), findsOneWidget);
       await tester.tap(find.text('Oui, annuler la commande'));
       await tester.pumpAndSettle();
-      verify(() => repo.cancel('o1', reason: 'other', note: 'Trop cher'))
-          .called(1);
+      verify(
+        () => repo.cancel('o1', reason: 'other', note: 'Trop cher'),
+      ).called(1);
       expect(find.text('Confirmer l’annulation ?'), findsNothing);
       expect(find.textContaining('a été annulée'), findsOneWidget);
     });
 
-    testWidgets('motif standard sans note ; « Retour » revient à la liste',
-        (tester) async {
+    testWidgets('motif standard sans note ; « Retour » revient à la liste', (
+      tester,
+    ) async {
       when(
         () => repo.cancel(
           'o1',
@@ -318,12 +339,14 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Oui, annuler la commande'));
       await tester.pumpAndSettle();
-      verify(() => repo.cancel('o1', reason: 'found_cheaper', note: ''))
-          .called(1);
+      verify(
+        () => repo.cancel('o1', reason: 'found_cheaper', note: ''),
+      ).called(1);
     });
 
-    testWidgets('échec de l\'API : message affiché, feuille conservée',
-        (tester) async {
+    testWidgets('échec de l\'API : message affiché, feuille conservée', (
+      tester,
+    ) async {
       when(
         () => repo.cancel(
           any(),
@@ -343,8 +366,10 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Oui, annuler la commande'));
       await tester.pumpAndSettle();
-      expect(find.text('Cette commande ne peut plus être annulée.'),
-          findsOneWidget);
+      expect(
+        find.text('Cette commande ne peut plus être annulée.'),
+        findsOneWidget,
+      );
       expect(find.text('Confirmer l’annulation ?'), findsOneWidget);
     });
 

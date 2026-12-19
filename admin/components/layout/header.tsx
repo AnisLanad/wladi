@@ -26,7 +26,7 @@ export function Header() {
       : []);
 
   return (
-    <header className="sticky top-0 z-20 flex h-header items-center justify-between border-b border-primary bg-surface px-7">
+    <header className="sticky top-0 z-20 flex h-header items-center justify-between border-b border-primary bg-chrome px-7">
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="truncate text-headline-3 text-primary">{title}</h1>
         {meta.subtitle && <p className="text-label text-primary">{meta.subtitle}</p>}

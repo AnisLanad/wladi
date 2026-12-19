@@ -20,6 +20,7 @@ abstract class UserModel with _$UserModel {
     String? birthDate,
     @Default('') String gender,
     @Default(false) bool isVerified,
+    @Default(true) bool hasPassword,
     @Default('customer') String role,
   }) = _UserModel;
 
@@ -38,6 +39,7 @@ abstract class UserModel with _$UserModel {
     birthDate: birthDate == null ? null : DateTime.tryParse(birthDate!),
     gender: Gender.fromApi(gender),
     isVerified: isVerified,
+    hasPassword: hasPassword,
     role: role == 'admin' ? UserRole.admin : UserRole.customer,
   );
 }

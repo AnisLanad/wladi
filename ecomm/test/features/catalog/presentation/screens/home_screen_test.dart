@@ -1,5 +1,6 @@
 import 'package:ecomm/app.dart';
 import 'package:ecomm/core/errors/failure.dart';
+import 'package:ecomm/features/catalog/domain/catalog_entities.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,7 +82,7 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    expect(find.text('All'), findsOneWidget);
+    expect(find.text('Tout'), findsOneWidget);
     expect(find.text("Men's"), findsWidgets);
 
     await tester.tap(find.text("Men's").first);
@@ -114,5 +115,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('bientôt disponible'), findsOneWidget);
+  });
+
+  testWidgets('Module 14 : section « Pour vos enfants » si for_you rempli', (
+    tester,
+  ) async {
+    final feed = HomeFeed(
+      tabs: CatalogFixtures.home.tabs,
+      banners: CatalogFixtures.home.banners,
+      categories: CatalogFixtures.home.categories,
+      newProducts: CatalogFixtures.home.newProducts,
+      forYou: [CatalogFixtures.product(20)],
+    );
+    await pumpApp(tester, repository: FakeCatalogRepository(homeFeed: feed));
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Pour vos enfants'),
+      -300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Pour vos enfants'), findsOneWidget);
+  });
+
+  testWidgets('Module 14 : pas de section « Pour vos enfants » sinon', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    expect(find.text('Pour vos enfants'), findsNothing);
   });
 }

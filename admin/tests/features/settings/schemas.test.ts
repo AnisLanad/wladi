@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { generalSettingsSchema } from "@/features/settings/schemas";
 
 const base = {
-  store_name: "Lajouzi",
+  store_name: "Ecom",
   contact_email: "",
   contact_phone: "",
   timezone: "Africa/Algiers",

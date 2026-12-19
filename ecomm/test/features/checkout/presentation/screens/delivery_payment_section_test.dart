@@ -31,15 +31,18 @@ void main() {
     addresses = MockAddressesRepository();
     shipping = MockShippingRepository();
     checkout = MockCheckoutRepository();
-    when(() => addresses.addresses())
-        .thenAnswer((_) async => [addr('a', isDefault: true)]);
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => quoteOf());
-    when(() => shipping.stopdesks(any())).thenAnswer(
-      (_) async => const StopdeskList(items: [], available: false),
-    );
-    when(() => checkout.paymentOptions())
-        .thenAnswer((_) async => paymentOptions());
+    when(
+      () => addresses.addresses(),
+    ).thenAnswer((_) async => [addr('a', isDefault: true)]);
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) async => quoteOf());
+    when(
+      () => shipping.stopdesks(any()),
+    ).thenAnswer((_) async => const StopdeskList(items: [], available: false));
+    when(
+      () => checkout.paymentOptions(),
+    ).thenAnswer((_) async => paymentOptions());
   });
 
   Future<void> pump(WidgetTester tester, {Widget? section}) async {

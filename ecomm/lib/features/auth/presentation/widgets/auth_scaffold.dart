@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../shared/widgets/app_alert.dart';
+import '../../../../shared/widgets/step_label.dart';
 
 /// Mise en page commune des écrans d'authentification : titre, sous-titre,
 /// alerte d'erreur éventuelle et contenu défilant.
@@ -15,6 +16,7 @@ class AuthScaffold extends StatelessWidget {
     required this.children,
     this.showBack = true,
     this.leading,
+    this.step,
   });
 
   final String title;
@@ -24,12 +26,16 @@ class AuthScaffold extends StatelessWidget {
   final bool showBack;
   final Widget? leading;
 
+  /// Étape du parcours d'inscription Wladi (« Étape n sur 4 »), si fournie.
+  final int? step;
+
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.bgSurface,
     appBar: AppBar(
       automaticallyImplyLeading: showBack,
       leading: leading,
+      actions: [if (step != null) StepLabel(step: step!)],
       backgroundColor: AppColors.bgSurface,
       elevation: 0,
       scrolledUnderElevation: 0,

@@ -22,10 +22,7 @@ void main() {
   group('CouponTicket.benefit', () {
     test('pourcentage entier ou décimal', () {
       expect(CouponTicket.benefit(percent), '-10 %');
-      expect(
-        CouponTicket.benefit(percent.copyWith(value: 12.5)),
-        '-12.5 %',
-      );
+      expect(CouponTicket.benefit(percent.copyWith(value: 12.5)), '-12.5 %');
     });
 
     test('montant fixe et livraison offerte', () {

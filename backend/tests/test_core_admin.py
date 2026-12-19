@@ -4,7 +4,7 @@ from django.contrib import admin
 
 
 def test_site_header_personnalise():
-    assert admin.site.site_header == "Lajouzi — Administration"
+    assert admin.site.site_header == "Wladi — Administration"
 
 
 @pytest.mark.django_db

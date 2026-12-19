@@ -240,23 +240,26 @@ void main() {
       expect(added?.variantId, 2);
     });
 
-    test('add sur ligne existante : optimiste puis rollback si refus', () async {
-      final a = line('a', quantity: 2);
-      final c = await loaded([a]);
-      final gate = Completer<Cart>();
-      when(
-        () => repo.add(productId: 'a', variantId: null, quantity: 1),
-      ).thenAnswer((_) => gate.future);
-      final f = c.read(cartProvider.notifier).add(productId: 'a');
-      final expectation = expectLater(f, throwsA(isA<BusinessFailure>()));
-      await Future<void>.delayed(Duration.zero);
-      expect(c.read(cartProvider).value!.items.single.quantity, 3);
-      gate.completeError(
-        const BusinessFailure('max', code: 'MAX_QUANTITY_EXCEEDED'),
-      );
-      await expectation;
-      expect(c.read(cartProvider).value!.items.single.quantity, 2);
-    });
+    test(
+      'add sur ligne existante : optimiste puis rollback si refus',
+      () async {
+        final a = line('a', quantity: 2);
+        final c = await loaded([a]);
+        final gate = Completer<Cart>();
+        when(
+          () => repo.add(productId: 'a', variantId: null, quantity: 1),
+        ).thenAnswer((_) => gate.future);
+        final f = c.read(cartProvider.notifier).add(productId: 'a');
+        final expectation = expectLater(f, throwsA(isA<BusinessFailure>()));
+        await Future<void>.delayed(Duration.zero);
+        expect(c.read(cartProvider).value!.items.single.quantity, 3);
+        gate.completeError(
+          const BusinessFailure('max', code: 'MAX_QUANTITY_EXCEEDED'),
+        );
+        await expectation;
+        expect(c.read(cartProvider).value!.items.single.quantity, 2);
+      },
+    );
 
     test('opérations sérialisées dans l\'ordre des gestes', () async {
       final a = line('a', quantity: 1);
@@ -332,43 +335,52 @@ void main() {
       expect(c.read(cartProductIdsProvider), 'a,b');
     });
 
-    test('cartProductIdsProvider stable quand seule la quantité change', () async {
-      when(() => repo.fetch()).thenAnswer((_) async => cartOf([line('a')]));
-      final c = build(AuthStatus.unauthenticated);
-      await c.read(cartProvider.future);
-      var notifications = 0;
-      c.listen(cartProductIdsProvider, (_, _) => notifications++);
-      when(
-        () => repo.updateQuantity(any(), 2),
-      ).thenAnswer((_) async => cartOf([line('a', quantity: 2)]));
-      await c.read(cartProvider.notifier).setQuantity(line('a'), 2);
-      expect(notifications, 0);
-    });
+    test(
+      'cartProductIdsProvider stable quand seule la quantité change',
+      () async {
+        when(() => repo.fetch()).thenAnswer((_) async => cartOf([line('a')]));
+        final c = build(AuthStatus.unauthenticated);
+        await c.read(cartProvider.future);
+        var notifications = 0;
+        c.listen(cartProductIdsProvider, (_, _) => notifications++);
+        when(
+          () => repo.updateQuantity(any(), 2),
+        ).thenAnswer((_) async => cartOf([line('a', quantity: 2)]));
+        await c.read(cartProvider.notifier).setQuantity(line('a'), 2);
+        expect(notifications, 0);
+      },
+    );
 
-    test('cartRecommendationsProvider : appelle le dépôt avec les ids', () async {
-      when(
-        () => repo.fetch(),
-      ).thenAnswer((_) async => cartOf([line('b'), line('a')]));
-      when(() => repo.recommendations(['a', 'b'])).thenAnswer(
-        (_) async => [Product(id: 'r', slug: 'r', name: 'R', price: 1)],
-      );
-      final c = build(AuthStatus.unauthenticated);
-      await c.read(cartProvider.future);
-      final products = await c.read(cartRecommendationsProvider.future);
-      expect(products.single.id, 'r');
-    });
+    test(
+      'cartRecommendationsProvider : appelle le dépôt avec les ids',
+      () async {
+        when(
+          () => repo.fetch(),
+        ).thenAnswer((_) async => cartOf([line('b'), line('a')]));
+        when(() => repo.recommendations(['a', 'b'])).thenAnswer(
+          (_) async => [Product(id: 'r', slug: 'r', name: 'R', price: 1)],
+        );
+        final c = build(AuthStatus.unauthenticated);
+        await c.read(cartProvider.future);
+        final products = await c.read(cartRecommendationsProvider.future);
+        expect(products.single.id, 'r');
+      },
+    );
 
-    test('cartRecommendationsProvider : panier vide et erreur mappée', () async {
-      when(() => repo.fetch()).thenAnswer((_) async => Cart.empty);
-      when(
-        () => repo.recommendations(const []),
-      ).thenAnswer((_) async => throw const NetworkFailure());
-      final c = build(AuthStatus.unauthenticated);
-      await c.read(cartProvider.future);
-      await expectLater(
-        c.read(cartRecommendationsProvider.future),
-        throwsA(isA<NetworkFailure>()),
-      );
-    });
+    test(
+      'cartRecommendationsProvider : panier vide et erreur mappée',
+      () async {
+        when(() => repo.fetch()).thenAnswer((_) async => Cart.empty);
+        when(
+          () => repo.recommendations(const []),
+        ).thenAnswer((_) async => throw const NetworkFailure());
+        final c = build(AuthStatus.unauthenticated);
+        await c.read(cartProvider.future);
+        await expectLater(
+          c.read(cartRecommendationsProvider.future),
+          throwsA(isA<NetworkFailure>()),
+        );
+      },
+    );
   });
 }

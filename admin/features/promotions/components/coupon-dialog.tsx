@@ -102,7 +102,7 @@ export function CouponDialog({ coupon, onClose }: { coupon?: AdminCoupon; onClos
         id={formId}
         noValidate
         onSubmit={onSubmit}
-        className="grid max-h-[65vh] grid-cols-2 gap-4 overflow-y-auto pr-1"
+        className="grid max-h-[65vh] grid-cols-2 gap-4 overflow-y-auto pe-1"
       >
         <FormField
           id="coupon-code"

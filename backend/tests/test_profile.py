@@ -12,6 +12,7 @@ from apps.accounts.models import DeviceSession, OtpCode, User, UserPreferences
 from apps.addresses.models import Address
 from apps.cart.models import Cart, CartItem
 from apps.favorites.models import Favorite
+from apps.kids.models import Child, Interest
 from apps.orders.models import Order
 from apps.shipping.models import Commune
 from tests.test_catalog import make_product
@@ -453,6 +454,8 @@ def test_delete_anonymizes_and_cleans(client_of, user, django_capture_on_commit_
     cart = Cart.objects.create(user=user)
     CartItem.objects.create(cart=cart, product=p)
     services.preferences_for(user)
+    Child.objects.create(user=user, gender="girl", age_range="3-5")
+    user.interests.add(Interest.objects.get(slug="toys-games"))
     OtpCode.objects.create(
         user=user, purpose=OtpCode.Purpose.VERIFY, code_hash="x",
         expires_at=user.created_at + timedelta(days=1),
@@ -476,6 +479,9 @@ def test_delete_anonymizes_and_cleans(client_of, user, django_capture_on_commit_
     assert not user.has_usable_password()
     assert not Address.objects.filter(user=user).exists()
     assert not Favorite.objects.filter(user=user).exists()
+    assert not Child.objects.filter(user=user).exists()
+    assert not user.interests.exists()
+    assert Interest.objects.filter(slug="toys-games").exists()
     assert not Cart.objects.filter(user=user).exists()
     assert not UserPreferences.objects.filter(user=user).exists()
     assert not OtpCode.objects.filter(user=user).exists()

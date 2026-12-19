@@ -30,7 +30,9 @@ void main() {
     promoStrip: null,
   );
 
-  final brandsResult = [const BrandModel(id: 1, name: 'Lacoste', slug: 'lacoste')];
+  final brandsResult = [
+    const BrandModel(id: 1, name: 'Lacoste', slug: 'lacoste'),
+  ];
 
   final facetsJson = ProductFacetsModel.fromJson(const {
     'brands': [],
@@ -63,13 +65,16 @@ void main() {
   });
 
   group('cache mémoire (5 min)', () {
-    test('getHome ne rappelle pas la source dans la fenetre de 5 min', () async {
-      await repository.getHome(tab: 'all');
-      now = now.add(const Duration(minutes: 4, seconds: 59));
-      await repository.getHome(tab: 'all');
+    test(
+      'getHome ne rappelle pas la source dans la fenetre de 5 min',
+      () async {
+        await repository.getHome(tab: 'all');
+        now = now.add(const Duration(minutes: 4, seconds: 59));
+        await repository.getHome(tab: 'all');
 
-      verify(() => remote.home('all')).called(1);
-    });
+        verify(() => remote.home('all')).called(1);
+      },
+    );
 
     test('getHome rappelle la source apres expiration du cache', () async {
       await repository.getHome(tab: 'all');
@@ -86,13 +91,16 @@ void main() {
       verify(() => remote.home('all')).called(2);
     });
 
-    test('des onglets differents ont des entrees de cache distinctes', () async {
-      await repository.getHome(tab: 'all');
-      await repository.getHome(tab: 'mens');
+    test(
+      'des onglets differents ont des entrees de cache distinctes',
+      () async {
+        await repository.getHome(tab: 'all');
+        await repository.getHome(tab: 'mens');
 
-      verify(() => remote.home('all')).called(1);
-      verify(() => remote.home('mens')).called(1);
-    });
+        verify(() => remote.home('all')).called(1);
+        verify(() => remote.home('mens')).called(1);
+      },
+    );
 
     test('getCategories est cache', () async {
       await repository.getCategories();
@@ -154,7 +162,11 @@ void main() {
   group('listes et recherche : jamais cachees', () {
     test('getProducts rappelle toujours la source', () async {
       when(
-        () => remote.products(any(), page: any(named: 'page'), limit: any(named: 'limit')),
+        () => remote.products(
+          any(),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        ),
       ).thenAnswer(
         (_) async => const PageResult(items: [], page: 1, limit: 20, total: 0),
       );
@@ -163,7 +175,11 @@ void main() {
       await repository.getProducts(const ProductQuery());
 
       verify(
-        () => remote.products(any(), page: any(named: 'page'), limit: any(named: 'limit')),
+        () => remote.products(
+          any(),
+          page: any(named: 'page'),
+          limit: any(named: 'limit'),
+        ),
       ).called(2);
     });
 

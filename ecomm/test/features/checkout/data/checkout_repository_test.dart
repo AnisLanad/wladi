@@ -48,12 +48,14 @@ void main() {
         ),
       );
       expect(preview.summary.total, 2600);
-      final sent = verify(
-        () => api.post<Map<String, dynamic>>(
-          ApiEndpoints.ordersPreview,
-          data: captureAny(named: 'data'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final sent =
+          verify(
+                () => api.post<Map<String, dynamic>>(
+                  ApiEndpoints.ordersPreview,
+                  data: captureAny(named: 'data'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(sent['address_id'], 'addr-1');
       expect(sent['stopdesk'], {'id': '5', 'name': 'B'});
       expect(sent['coupon_code'], 'X');
@@ -70,12 +72,14 @@ void main() {
         request.copyWith(paymentMethod: PaymentMethod.cod),
       );
       expect(order.number, 'CMD-2026-000001');
-      final sent = verify(
-        () => api.post<Map<String, dynamic>>(
-          ApiEndpoints.orders,
-          data: captureAny(named: 'data'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final sent =
+          verify(
+                () => api.post<Map<String, dynamic>>(
+                  ApiEndpoints.orders,
+                  data: captureAny(named: 'data'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(sent['payment_method'], 'cod');
     });
 
@@ -133,7 +137,9 @@ void main() {
       ).thenThrow(const BusinessFailure('Panier vide', code: 'EMPTY_CART'));
       expect(
         () => ds.placeOrder(request),
-        throwsA(isA<BusinessFailure>().having((f) => f.code, 'code', 'EMPTY_CART')),
+        throwsA(
+          isA<BusinessFailure>().having((f) => f.code, 'code', 'EMPTY_CART'),
+        ),
       );
     });
   });
@@ -149,11 +155,13 @@ void main() {
     });
 
     test('paymentOptions / preview / placeOrder / order', () async {
-      when(() => remote.paymentOptions())
-          .thenAnswer((_) async => paymentOptions());
+      when(
+        () => remote.paymentOptions(),
+      ).thenAnswer((_) async => paymentOptions());
       when(() => remote.preview(any())).thenAnswer((_) async => previewOf());
-      when(() => remote.placeOrder(any()))
-          .thenAnswer((_) async => placedOrder());
+      when(
+        () => remote.placeOrder(any()),
+      ).thenAnswer((_) async => placedOrder());
       when(() => remote.order('o1')).thenAnswer((_) async => placedOrder());
       expect((await repo.paymentOptions()).methods.length, 2);
       expect((await repo.preview(request)).summary.total, 2600);
@@ -180,10 +188,12 @@ void main() {
       await repo.submitReceipt('o1', bytes: [9], filename: 'a.pdf');
       final cancelled = await repo.cancel('o1', reason: 'changed_mind');
       expect(cancelled.isCancelled, isTrue);
-      verify(() => remote.submitReceipt('o1', bytes: [9], filename: 'a.pdf'))
-          .called(1);
-      verify(() => remote.cancel('o1', reason: 'changed_mind', note: ''))
-          .called(1);
+      verify(
+        () => remote.submitReceipt('o1', bytes: [9], filename: 'a.pdf'),
+      ).called(1);
+      verify(
+        () => remote.cancel('o1', reason: 'changed_mind', note: ''),
+      ).called(1);
     });
   });
 }

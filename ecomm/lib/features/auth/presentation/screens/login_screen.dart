@@ -8,13 +8,16 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../../../../shared/widgets/app_text_field.dart';
+import '../../data/social/firebase_social_sign_in.dart';
 import '../auth_error_messages.dart';
 import '../providers/auth_form_controller.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_scaffold.dart';
+import '../widgets/social_sign_in.dart';
 
-/// Connexion email + mot de passe (maquette « Greetings! Welcome to luxury
-/// clothing shop »). Après succès, le routeur rejoint [redirectTo].
+/// Connexion email + mot de passe ou avec Google (maquette « Greetings!
+/// Welcome to luxury clothing shop »). Après succès, le routeur rejoint
+/// [redirectTo].
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.redirectTo});
 
@@ -31,6 +34,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // Web : la fenêtre Google doit s'ouvrir aussitôt après le clic.
+    ref.read(socialSignInProvider).prepare();
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
@@ -39,6 +49,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    ref.read(authFormControllerProvider(AuthForm.google).notifier).clearError();
     final controller = ref.read(
       authFormControllerProvider(AuthForm.login).notifier,
     );
@@ -65,6 +76,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    ref.read(authFormControllerProvider(AuthForm.login).notifier).clearError();
+    // Succès : la redirection go_router prend le relais ; annulation : rien.
+    await ref
+        .read(authFormControllerProvider(AuthForm.google).notifier)
+        .submit(() => ref.read(authProvider.notifier).signInWithGoogle());
+  }
+
   void _continueAsGuest() {
     final from = widget.redirectTo;
     // Une route protégée renverrait aussitôt ici : on retourne à l'accueil.
@@ -78,11 +97,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authFormControllerProvider(AuthForm.login));
+    final google = ref.watch(authFormControllerProvider(AuthForm.google));
     final failure = state.failure;
+    final busy = state.isLoading || google.isLoading;
     final from = AppRoutes.query({'from': widget.redirectTo});
 
     return AuthScaffold(
-      title: 'Bonjour ! Bienvenue chez Lajouzi',
+      title: 'Bonjour ! Bienvenue chez Wladi',
       subtitle:
           'Connectez-vous pour retrouver votre panier, vos favoris et '
           'vos commandes.',
@@ -91,7 +112,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         icon: const Icon(Icons.close),
         onPressed: _continueAsGuest,
       ),
-      errorMessage: authFormMessage(failure),
+      errorMessage: authFormMessage(failure) ?? google.failure?.message,
       children: [
         Form(
           key: _formKey,
@@ -107,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.email],
-                  enabled: !state.isLoading,
+                  enabled: !busy,
                   errorText: authFieldError(failure, 'email'),
                   validator: Validators.email,
                 ),
@@ -120,7 +141,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   obscureText: true,
                   textInputAction: TextInputAction.done,
                   autofillHints: const [AutofillHints.password],
-                  enabled: !state.isLoading,
+                  enabled: !busy,
                   errorText: authFieldError(failure, 'password'),
                   validator: Validators.required,
                   onSubmitted: (_) => _submit(),
@@ -134,7 +155,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           child: AppButton.tertiary(
             label: 'Mot de passe oublié ?',
             size: AppButtonSize.small,
-            onPressed: state.isLoading
+            onPressed: busy
                 ? null
                 : () => context.pushNamed(
                     AppRoutes.forgotPassword,
@@ -148,13 +169,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         AppButton(
           label: 'Se connecter',
           isLoading: state.isLoading,
-          onPressed: _submit,
+          onPressed: google.isLoading ? null : _submit,
+        ),
+        const SizedBox(height: 12),
+        const AuthOrDivider(),
+        const SizedBox(height: 12),
+        SocialSignInButton.google(
+          key: const Key('login-google'),
+          isLoading: google.isLoading,
+          onPressed: state.isLoading ? null : _signInWithGoogle,
         ),
         const SizedBox(height: 8),
         AuthLinkRow(
           text: 'Pas encore de compte ?',
           linkLabel: "S'inscrire",
-          onTap: state.isLoading
+          onTap: busy
               ? null
               : () => context.pushNamed(
                   AppRoutes.register,
@@ -165,7 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         Center(
           child: AppButton.tertiary(
             label: 'Continuer sans compte',
-            onPressed: state.isLoading ? null : _continueAsGuest,
+            onPressed: busy ? null : _continueAsGuest,
           ),
         ),
         const SizedBox(height: 8),

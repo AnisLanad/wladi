@@ -1,0 +1,42 @@
+# Image de production Lajouzi : build multi-etapes, utilisateur non-root, gunicorn (gthread).
+# Le Dockerfile "dev" (./Dockerfile) reste utilise par docker-compose.yml a la racine du repo.
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --prefix=/install -r requirements.txt
+
+FROM python:3.12-slim
+
+ARG APP_UID=1500
+ARG APP_GID=1500
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    DJANGO_SETTINGS_MODULE=config.settings
+
+# libpq (client Postgres) uniquement ; pas de compilateur ni de curl dans l'image finale.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq5 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g "${APP_GID}" app \
+    && useradd -u "${APP_UID}" -g app -m -s /usr/sbin/nologin app
+
+COPY --from=builder /install /usr/local
+WORKDIR /app
+COPY --chown=app:app manage.py entrypoint.sh ./
+COPY --chown=app:app config ./config
+COPY --chown=app:app apps ./apps
+RUN chmod +x entrypoint.sh \
+    && mkdir -p /app/staticfiles /app/media \
+    && chown -R app:app /app/staticfiles /app/media
+
+USER app
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=4).status == 200 else 1)"
+
+ENTRYPOINT ["./entrypoint.sh"]
+# Workers / threads surchargeables via GUNICORN_* dans .env (cf. deploy/docker-compose.yml).
+CMD ["gunicorn", "config.wsgi:application"]

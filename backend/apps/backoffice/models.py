@@ -8,6 +8,7 @@ from apps.core.models import TimeStampedModel
 class Language(models.TextChoices):
     FR = "fr", "Français"
     EN = "en", "English"
+    AR = "ar", "العربية"
 
 
 class StoreSettings(TimeStampedModel):
@@ -20,7 +21,7 @@ class StoreSettings(TimeStampedModel):
     SINGLETON_PK = 1
 
     id = models.PositiveSmallIntegerField(primary_key=True, default=SINGLETON_PK, editable=False)
-    store_name = models.CharField("nom de la boutique", max_length=120, default="Lajouzi")
+    store_name = models.CharField("nom de la boutique", max_length=120, default="Wladi")
     contact_email = models.EmailField("email de contact", blank=True)
     contact_phone = models.CharField("telephone de contact", max_length=20, blank=True)
     timezone = models.CharField("fuseau horaire", max_length=64, default="Africa/Algiers")

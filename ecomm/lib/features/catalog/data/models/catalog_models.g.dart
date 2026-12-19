@@ -313,6 +313,11 @@ _HomeFeedModel _$HomeFeedModelFromJson(Map<String, dynamic> json) =>
               ?.map((e) => ProductCardModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <ProductCardModel>[],
+      forYou:
+          (json['for_you'] as List<dynamic>?)
+              ?.map((e) => ProductCardModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [],
     );
 
 Map<String, dynamic> _$HomeFeedModelToJson(_HomeFeedModel instance) =>
@@ -324,6 +329,7 @@ Map<String, dynamic> _$HomeFeedModelToJson(_HomeFeedModel instance) =>
       'new_products': instance.newProducts,
       'daily_deals': instance.dailyDeals,
       'best_sellers': instance.bestSellers,
+      'for_you': instance.forYou,
     };
 
 _PriceBoundsModel _$PriceBoundsModelFromJson(Map<String, dynamic> json) =>
@@ -358,6 +364,11 @@ _ProductFacetsModel _$ProductFacetsModelFromJson(Map<String, dynamic> json) =>
               ?.map((e) => e as String)
               .toList() ??
           const <String>[],
+      ageRanges:
+          (json['age_ranges'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const <String>[],
       price: json['price'] == null
           ? null
           : PriceBoundsModel.fromJson(json['price'] as Map<String, dynamic>),
@@ -370,6 +381,7 @@ Map<String, dynamic> _$ProductFacetsModelToJson(_ProductFacetsModel instance) =>
       'colors': instance.colors,
       'fits': instance.fits,
       'seasons': instance.seasons,
+      'age_ranges': instance.ageRanges,
       'price': instance.price,
     };
 

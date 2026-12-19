@@ -30,7 +30,7 @@ const CONNECTED = {
   api_id: "ID-123",
   api_token_masked: "••••••••9876",
   connected_at: "2026-09-01T10:00:00Z",
-  connected_by: "admin@lajouzi.dz",
+  connected_by: "admin@demo.app",
   stats: { shipments: 42, delivered: 30, returned: 3 },
 };
 
@@ -194,7 +194,7 @@ describe("IntegrationsSettings - connecté", () => {
     expect(screen.getByText("30")).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.getByText(/Statistiques du mois en cours/)).toBeInTheDocument();
-    expect(screen.getByText(/connecté le .* par admin@lajouzi\.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/connecté le .* par admin@demo\.app/)).toBeInTheDocument();
   });
 
   it("stats nulles : tirets et mention « indisponibles »", async () => {

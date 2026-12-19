@@ -4,8 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 
-/// Prix des maquettes : montant en gras + suffixe « DZD » réduit ; bleu
-/// ([AppColors.textMain]) quand le produit est en promotion.
+/// Prix des maquettes : montant en gras + suffixe « DZD » réduit ; rose
+/// ([AppColors.textAccent]) quand le produit est en promotion.
 class PriceText extends StatelessWidget {
   const PriceText({
     super.key,
@@ -23,7 +23,7 @@ class PriceText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = (style ?? AppTypography.body1Bold).copyWith(
-      color: highlighted ? AppColors.textMain : AppColors.textPrimary,
+      color: highlighted ? AppColors.textAccent : AppColors.textPrimary,
     );
     final suffix = (base.fontSize ?? 14) >= 18
         ? AppTypography.body2

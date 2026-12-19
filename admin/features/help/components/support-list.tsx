@@ -37,9 +37,7 @@ const TABS = ["open", "resolved", "all"] as const;
 
 export function TicketStatusBadge({ status }: { status: SupportStatus }) {
   const t = useTranslations("help.support.status");
-  return (
-    <StatusBadge tone={status === "open" ? "warning" : "success"}>{t(status)}</StatusBadge>
-  );
+  return <StatusBadge tone={status === "open" ? "warning" : "success"}>{t(status)}</StatusBadge>;
 }
 
 /** Messages « Nous contacter » de l'app mobile : /api/admin/support (?ticket=<id> ouvre la fiche). */
@@ -139,7 +137,7 @@ export function SupportList() {
           placeholder={t("searchPlaceholder")}
           clearLabel={tc("clear")}
         />
-        <div className="ml-auto">
+        <div className="ms-auto">
           <ExportButton path="admin/support" params={params} label={tc("export")} />
         </div>
       </div>
@@ -245,7 +243,7 @@ function TicketDialog({
                   className="flex items-center gap-2 text-main hover:underline"
                 >
                   <Phone className="size-4" aria-hidden />
-                  {ticket.phone}
+                  <bdi dir="ltr">{ticket.phone}</bdi>
                 </a>
               )}
               {ticket.order_number && (

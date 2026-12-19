@@ -66,24 +66,25 @@ void main() {
     expect(find.text('Polos'), findsWidgets);
   });
 
-  testWidgets('valider la recherche ouvre les resultats et l\'ajoute a l\'historique', (
-    tester,
-  ) async {
-    final container = await pumpApp(tester);
+  testWidgets(
+    'valider la recherche ouvre les resultats et l\'ajoute a l\'historique',
+    (tester) async {
+      final container = await pumpApp(tester);
 
-    await tester.enterText(find.byType(TextField), 'polo');
-    await tester.testTextInput.receiveAction(TextInputAction.search);
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'polo');
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
 
-    expect(find.text('30 résultats'), findsOneWidget);
-    final location = container
-        .read(appRouterProvider)
-        .routerDelegate
-        .currentConfiguration
-        .uri
-        .toString();
-    expect(location, contains('q=polo'));
-  });
+      expect(find.text('30 résultats'), findsOneWidget);
+      final location = container
+          .read(appRouterProvider)
+          .routerDelegate
+          .currentConfiguration
+          .uri
+          .toString();
+      expect(location, contains('q=polo'));
+    },
+  );
 
   testWidgets('taper une entree de l\'historique relance la recherche', (
     tester,

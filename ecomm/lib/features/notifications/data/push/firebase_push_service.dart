@@ -1,12 +1,11 @@
 import 'dart:async';
-import 'dart:io' show Platform;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/app_config.dart';
+import '../../../../firebase_options.dart';
 import '../../domain/notification_entities.dart';
 import '../../domain/push_service.dart';
 
@@ -23,35 +22,25 @@ PushMessage _toPushMessage(RemoteMessage message) => PushMessage(
 
 /// Implémentation Firebase Cloud Messaging de [PushService].
 ///
-/// Options lues dans `AppConfig` (`--dart-define-from-file=env/*.json`) : aucun
-/// fichier `google-services.json` / `GoogleService-Info.plist` n'est requis.
+/// Projet Firebase `laajouzi-c3faa` : options générées par
+/// `flutterfire configure` dans `lib/firebase_options.dart` (Android, iOS, web).
 class FirebasePushService implements PushService {
   bool _ready = false;
 
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
 
-  static FirebaseOptions? get _options {
-    if (!AppConfig.pushEnabled || kIsWeb) return null;
-    final appId = Platform.isIOS
-        ? AppConfig.firebaseIosAppId
-        : AppConfig.firebaseAndroidAppId;
-    if (appId.isEmpty) return null;
-    return FirebaseOptions(
-      apiKey: AppConfig.firebaseApiKey,
-      appId: appId,
-      messagingSenderId: AppConfig.firebaseMessagingSenderId,
-      projectId: AppConfig.firebaseProjectId,
-    );
-  }
-
   @override
   Future<bool> initialize() async {
     if (_ready) return true;
-    final options = _options;
-    if (options == null) return false;
     try {
-      await Firebase.initializeApp(options: options);
-      FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      );
+      // Web : les messages en arrière-plan passent par
+      // `web/firebase-messaging-sw.js`.
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+      }
       // iOS : la notification reste affichée au premier plan.
       await _messaging.setForegroundNotificationPresentationOptions(
         alert: true,
@@ -91,7 +80,11 @@ class FirebasePushService implements PushService {
   }
 
   @override
-  String get platform => !kIsWeb && Platform.isIOS ? 'ios' : 'android';
+  String get platform => switch (defaultTargetPlatform) {
+    _ when kIsWeb => 'web',
+    TargetPlatform.iOS => 'ios',
+    _ => 'android',
+  };
 
   @override
   Stream<String> get onTokenRefresh =>

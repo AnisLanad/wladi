@@ -26,6 +26,8 @@ services:
       DATABASE_URL: postgres://ecomm:ecomm@db:5432/ecomm
       DATABASE_URL_TEST: postgres://ecomm:ecomm@db:5432/ecomm_test
       CORS_ORIGIN: http://localhost:8080
+      # Connexion Google : projet Firebase de l'app mobile / web.
+      FIREBASE_PROJECT_ID: laajouzi-c3faa
     ports:
       - "3000:8000"
     volumes:
@@ -41,16 +43,17 @@ services:
       retries: 5
       start_period: 20s
 
-  # Taches periodiques : publication planifiee des produits (Module 3).
+  # Taches periodiques (publication planifiee, recus, confirmations, Yalidine, campagnes, promos, rapport) :
+  # un seul processus Django en boucle (apps/core/management/commands/run_scheduler.py).
   scheduler:
     build: ./backend
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["while true; do python manage.py publish_scheduled_products; python manage.py check_payment_receipts; python manage.py check_confirmations; python manage.py sync_yalidine; python manage.py send_scheduled_campaigns; python manage.py apply_promotions; python manage.py send_weekly_report; sleep 60; done"]
+    command: ["python", "manage.py", "run_scheduler"]
     environment:
       DJANGO_SECRET_KEY: dev-insecure-change-me
       DJANGO_DEBUG: "true"
       DATABASE_URL: postgres://ecomm:ecomm@db:5432/ecomm
+      MIGRATE_ON_START: "0"   # le service backend s'en charge
     volumes:
       - media_data:/app/media
     depends_on:

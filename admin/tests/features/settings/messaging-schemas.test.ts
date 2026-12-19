@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { fcmCredentialsSchema, smsCredentialsSchema } from "@/features/settings/schemas";
 
-function messages(schema: typeof fcmCredentialsSchema | typeof smsCredentialsSchema, values: unknown) {
+function messages(
+  schema: typeof fcmCredentialsSchema | typeof smsCredentialsSchema,
+  values: unknown,
+) {
   const result = schema.safeParse(values);
   if (result.success) return {};
   // Comme react-hook-form : la première erreur de chaque champ est celle affichée.
@@ -24,7 +27,9 @@ describe("fcmCredentialsSchema", () => {
   });
 
   it("vide ou espaces : required", () => {
-    expect(messages(fcmCredentialsSchema, { service_account: "" }).service_account).toBe("required");
+    expect(messages(fcmCredentialsSchema, { service_account: "" }).service_account).toBe(
+      "required",
+    );
     expect(messages(fcmCredentialsSchema, { service_account: "   " }).service_account).toBe(
       "required",
     );
@@ -53,12 +58,14 @@ describe("fcmCredentialsSchema", () => {
 
   it("limite de 10 000 caractères", () => {
     const big = JSON.stringify({ private_key: "x".repeat(10_000) });
-    expect(messages(fcmCredentialsSchema, { service_account: big }).service_account).toBe("tooLong");
+    expect(messages(fcmCredentialsSchema, { service_account: big }).service_account).toBe(
+      "tooLong",
+    );
   });
 });
 
 describe("smsCredentialsSchema", () => {
-  const valid = { provider: "twilio", account_sid: "AC1", auth_token: "tok", sender: "Lajouzi" };
+  const valid = { provider: "twilio", account_sid: "AC1", auth_token: "tok", sender: "Ecom" };
 
   it("accepte des identifiants complets", () => {
     expect(smsCredentialsSchema.safeParse(valid).success).toBe(true);
@@ -74,9 +81,15 @@ describe("smsCredentialsSchema", () => {
   });
 
   it("limites : sid 100, jeton 200, expéditeur 30", () => {
-    expect(messages(smsCredentialsSchema, { ...valid, account_sid: "x".repeat(101) }).account_sid).toBe("tooLong");
-    expect(messages(smsCredentialsSchema, { ...valid, auth_token: "x".repeat(201) }).auth_token).toBe("tooLong");
-    expect(messages(smsCredentialsSchema, { ...valid, sender: "x".repeat(31) }).sender).toBe("tooLong");
+    expect(
+      messages(smsCredentialsSchema, { ...valid, account_sid: "x".repeat(101) }).account_sid,
+    ).toBe("tooLong");
+    expect(
+      messages(smsCredentialsSchema, { ...valid, auth_token: "x".repeat(201) }).auth_token,
+    ).toBe("tooLong");
+    expect(messages(smsCredentialsSchema, { ...valid, sender: "x".repeat(31) }).sender).toBe(
+      "tooLong",
+    );
     expect(smsCredentialsSchema.safeParse({ ...valid, sender: "x".repeat(30) }).success).toBe(true);
   });
 });

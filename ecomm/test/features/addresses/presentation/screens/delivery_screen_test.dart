@@ -26,7 +26,12 @@ class MockAddressesRepository extends Mock implements AddressesRepository {}
 class MockShippingRepository extends Mock implements ShippingRepository {}
 
 const desks = [
-  Stopdesk(id: 1, name: 'Bureau Alger Centre', address: '1 rue A', commune: 'Alger'),
+  Stopdesk(
+    id: 1,
+    name: 'Bureau Alger Centre',
+    address: '1 rue A',
+    commune: 'Alger',
+  ),
   Stopdesk(id: 2, name: 'Bureau Hydra', address: '2 rue B', commune: 'Hydra'),
 ];
 
@@ -41,12 +46,17 @@ void main() {
     shipping = MockShippingRepository();
     continued = 0;
     when(() => repo.addresses()).thenAnswer(
-      (_) async => [addr('a', isDefault: true), addr('b', wilaya: oran, firstName: 'Sara')],
+      (_) async => [
+        addr('a', isDefault: true),
+        addr('b', wilaya: oran, firstName: 'Sara'),
+      ],
     );
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => quoteOf());
-    when(() => shipping.stopdesks(any()))
-        .thenAnswer((_) async => const StopdeskList(items: [], available: false));
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) async => quoteOf());
+    when(
+      () => shipping.stopdesks(any()),
+    ).thenAnswer((_) async => const StopdeskList(items: [], available: false));
   });
 
   Future<void> pump(
@@ -61,10 +71,8 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => DeliveryScreen(
-            subtotal: subtotal,
-            onContinue: () => continued++,
-          ),
+          builder: (_, _) =>
+              DeliveryScreen(subtotal: subtotal, onContinue: () => continued++),
         ),
         GoRoute(
           name: AppRoutes.addresses,
@@ -101,7 +109,10 @@ void main() {
       child: Consumer(
         builder: (context, ref, _) {
           container = ProviderScope.containerOf(context);
-          return MaterialApp.router(theme: AppTheme.light, routerConfig: router);
+          return MaterialApp.router(
+            theme: AppTheme.light,
+            routerConfig: router,
+          );
         },
       ),
     );
@@ -114,7 +125,9 @@ void main() {
     }
   }
 
-  testWidgets('adresse par défaut, deux modes avec tarifs et délais', (t) async {
+  testWidgets('adresse par défaut, deux modes avec tarifs et délais', (
+    t,
+  ) async {
     await pump(t);
     expect(find.text('Livraison & paiement'), findsOneWidget);
     expect(find.text('Amine Benali'), findsOneWidget);
@@ -128,34 +141,44 @@ void main() {
     verify(() => shipping.quote(16, subtotal: 3000)).called(1);
   });
 
-  testWidgets('livraison offerte : badge « Offerte » et pas de rappel du seuil', (t) async {
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => quoteOf(free: true, freeFrom: 2500));
-    await pump(t);
-    expect(find.text('Offerte'), findsNWidgets(2));
-    expect(find.text('600 DA'), findsNothing);
-    expect(find.textContaining('Livraison offerte dès'), findsNothing);
-  });
+  testWidgets(
+    'livraison offerte : badge « Offerte » et pas de rappel du seuil',
+    (t) async {
+      when(
+        () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+      ).thenAnswer((_) async => quoteOf(free: true, freeFrom: 2500));
+      await pump(t);
+      expect(find.text('Offerte'), findsNWidgets(2));
+      expect(find.text('600 DA'), findsNothing);
+      expect(find.textContaining('Livraison offerte dès'), findsNothing);
+    },
+  );
 
   testWidgets('sous le seuil : rappel « Livraison offerte dès … »', (t) async {
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => quoteOf(freeFrom: 5000));
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) async => quoteOf(freeFrom: 5000));
     await pump(t);
     expect(find.text('Livraison offerte dès 5000 DA d’achat.'), findsOneWidget);
   });
 
   testWidgets('chargement du devis : Continuer désactivé', (t) async {
     final completer = Completer<ShippingQuote>();
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) => completer.future);
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) => completer.future);
     await pump(t, settle: false);
     // Le loader tourne encore : le bouton doit être inactif
-    final button = t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'));
+    final button = t.widget<AppButton>(
+      find.widgetWithText(AppButton, 'Continuer'),
+    );
     expect(button.onPressed, isNull);
     completer.complete(quoteOf());
     await t.pumpAndSettle();
     expect(
-      t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer')).onPressed,
+      t
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'))
+          .onPressed,
       isNotNull,
     );
   });
@@ -165,13 +188,18 @@ void main() {
     expect(container.read(deliverySelectionProvider).mode, DeliveryMode.home);
     await t.tap(find.text('Retrait en bureau Yalidine'));
     await t.pumpAndSettle();
-    expect(container.read(deliverySelectionProvider).mode, DeliveryMode.stopdesk);
+    expect(
+      container.read(deliverySelectionProvider).mode,
+      DeliveryMode.stopdesk,
+    );
     final cards = t.widgetList<RadioCard>(find.byType(RadioCard)).toList();
     expect(cards[0].selected, isFalse);
     expect(cards[1].selected, isTrue);
   });
 
-  testWidgets('Continuer : enregistre l\'adresse et appelle onContinue', (t) async {
+  testWidgets('Continuer : enregistre l\'adresse et appelle onContinue', (
+    t,
+  ) async {
     await pump(t);
     await t.tap(find.widgetWithText(AppButton, 'Continuer'));
     await t.pump();
@@ -179,55 +207,90 @@ void main() {
     expect(container.read(deliverySelectionProvider).addressId, 'a');
   });
 
-  testWidgets('422 WILAYA_NOT_DELIVERED : alerte, Continuer désactivé', (t) async {
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal'))).thenAnswer(
-      (_) async => throw const BusinessFailure('Non livrée', code: 'WILAYA_NOT_DELIVERED'),
+  testWidgets('422 WILAYA_NOT_DELIVERED : alerte, Continuer désactivé', (
+    t,
+  ) async {
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer(
+      (_) async => throw const BusinessFailure(
+        'Non livrée',
+        code: 'WILAYA_NOT_DELIVERED',
+      ),
     );
     await pump(t);
     expect(find.text('Wilaya non livrée'), findsOneWidget);
     expect(find.textContaining('Alger'), findsWidgets);
     expect(find.byType(RadioCard), findsNothing);
     expect(
-      t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer')).onPressed,
+      t
+          .widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'))
+          .onPressed,
       isNull,
     );
   });
 
-  testWidgets('autre erreur de devis : état d\'erreur avec Réessayer', (t) async {
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => throw const NetworkFailure());
+  testWidgets('autre erreur de devis : état d\'erreur avec Réessayer', (
+    t,
+  ) async {
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) async => throw const NetworkFailure());
     await pump(t);
     expect(find.text('Réessayer'), findsOneWidget);
-    when(() => shipping.quote(any(), subtotal: any(named: 'subtotal')))
-        .thenAnswer((_) async => quoteOf());
+    when(
+      () => shipping.quote(any(), subtotal: any(named: 'subtotal')),
+    ).thenAnswer((_) async => quoteOf());
     await t.tap(find.text('Réessayer'));
     await t.pumpAndSettle();
     expect(find.byType(RadioCard), findsNWidgets(2));
   });
 
   group('stop-desk', () {
-    testWidgets('Yalidine non connecté : encart « confirmé lors de l\'appel », non bloquant', (t) async {
-      await pump(t);
-      await t.tap(find.text('Retrait en bureau Yalidine'));
-      await t.pumpAndSettle();
-      expect(find.textContaining('vous sera confirmé lors de l’appel'), findsOneWidget);
-      expect(find.byWidgetPredicate((w) => w is AppTextField && w.label == 'Bureau Yalidine'), findsNothing);
-      expect(
-        t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer')).onPressed,
-        isNotNull,
-      );
-    });
+    testWidgets(
+      'Yalidine non connecté : encart « confirmé lors de l\'appel », non bloquant',
+      (t) async {
+        await pump(t);
+        await t.tap(find.text('Retrait en bureau Yalidine'));
+        await t.pumpAndSettle();
+        expect(
+          find.textContaining('vous sera confirmé lors de l’appel'),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is AppTextField && w.label == 'Bureau Yalidine',
+          ),
+          findsNothing,
+        );
+        expect(
+          t
+              .widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'))
+              .onPressed,
+          isNotNull,
+        );
+      },
+    );
 
-    testWidgets('bureaux disponibles : choix obligatoire avant Continuer', (t) async {
+    testWidgets('bureaux disponibles : choix obligatoire avant Continuer', (
+      t,
+    ) async {
       when(() => shipping.stopdesks(16)).thenAnswer(
         (_) async => const StopdeskList(items: desks, available: true),
       );
       await pump(t);
       await t.tap(find.text('Retrait en bureau Yalidine'));
       await t.pumpAndSettle();
-      expect(find.byWidgetPredicate((w) => w is AppTextField && w.label == 'Bureau Yalidine'), findsOneWidget);
       expect(
-        t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer')).onPressed,
+        find.byWidgetPredicate(
+          (w) => w is AppTextField && w.label == 'Bureau Yalidine',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        t
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'))
+            .onPressed,
         isNull,
       );
 
@@ -238,7 +301,10 @@ void main() {
       await t.pumpAndSettle();
 
       expect(container.read(deliverySelectionProvider).stopdeskId, 2);
-      expect(container.read(deliverySelectionProvider).stopdeskName, 'Bureau Hydra');
+      expect(
+        container.read(deliverySelectionProvider).stopdeskName,
+        'Bureau Hydra',
+      );
       expect(find.text('Bureau Hydra'), findsOneWidget);
       await t.tap(find.widgetWithText(AppButton, 'Continuer'));
       await t.pump();
@@ -246,22 +312,27 @@ void main() {
     });
 
     testWidgets('liste vide malgré available : non bloquant', (t) async {
-      when(() => shipping.stopdesks(16)).thenAnswer(
-        (_) async => const StopdeskList(items: [], available: true),
-      );
+      when(
+        () => shipping.stopdesks(16),
+      ).thenAnswer((_) async => const StopdeskList(items: [], available: true));
       await pump(t);
       await t.tap(find.text('Retrait en bureau Yalidine'));
       await t.pumpAndSettle();
       expect(find.textContaining('lors de l’appel'), findsOneWidget);
       expect(
-        t.widget<AppButton>(find.widgetWithText(AppButton, 'Continuer')).onPressed,
+        t
+            .widget<AppButton>(find.widgetWithText(AppButton, 'Continuer'))
+            .onPressed,
         isNotNull,
       );
     });
 
-    testWidgets('erreur de chargement des bureaux : encart, non bloquant', (t) async {
-      when(() => shipping.stopdesks(16))
-          .thenAnswer((_) async => throw const NetworkFailure());
+    testWidgets('erreur de chargement des bureaux : encart, non bloquant', (
+      t,
+    ) async {
+      when(
+        () => shipping.stopdesks(16),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       await pump(t);
       await t.tap(find.text('Retrait en bureau Yalidine'));
       await t.pumpAndSettle();
@@ -270,17 +341,20 @@ void main() {
   });
 
   group('adresse', () {
-    testWidgets('« Changer d\'adresse » ouvre la sélection et applique le choix', (t) async {
-      await pump(t);
-      await t.tap(find.text('Changer d’adresse'));
-      await t.pumpAndSettle();
-      expect(find.textContaining('select: 1'), findsOneWidget);
-      expect(find.textContaining('selected: a'), findsOneWidget);
-      await t.tap(find.text('CHOISIR B'));
-      await t.pumpAndSettle();
-      expect(container.read(deliverySelectionProvider).addressId, 'b');
-      verify(() => shipping.quote(31, subtotal: 3000)).called(1);
-    });
+    testWidgets(
+      '« Changer d\'adresse » ouvre la sélection et applique le choix',
+      (t) async {
+        await pump(t);
+        await t.tap(find.text('Changer d’adresse'));
+        await t.pumpAndSettle();
+        expect(find.textContaining('select: 1'), findsOneWidget);
+        expect(find.textContaining('selected: a'), findsOneWidget);
+        await t.tap(find.text('CHOISIR B'));
+        await t.pumpAndSettle();
+        expect(container.read(deliverySelectionProvider).addressId, 'b');
+        verify(() => shipping.quote(31, subtotal: 3000)).called(1);
+      },
+    );
 
     testWidgets('changer d\'adresse remet le bureau choisi à null', (t) async {
       when(() => shipping.stopdesks(any())).thenAnswer(
@@ -299,14 +373,18 @@ void main() {
       expect(container.read(deliverySelectionProvider).stopdeskId, isNull);
     });
 
-    testWidgets('sélection existante : adresse correspondante affichée', (t) async {
+    testWidgets('sélection existante : adresse correspondante affichée', (
+      t,
+    ) async {
       await pump(t);
       container.read(deliverySelectionProvider.notifier).selectAddress('b');
       await t.pumpAndSettle();
       expect(find.text('Sara Benali'), findsOneWidget);
     });
 
-    testWidgets('carnet vide : invitation à ajouter (sous-total conservé)', (t) async {
+    testWidgets('carnet vide : invitation à ajouter (sous-total conservé)', (
+      t,
+    ) async {
       when(() => repo.addresses()).thenAnswer((_) async => []);
       await pump(t, subtotal: 1234.5);
       expect(find.text('Aucune adresse de livraison'), findsOneWidget);
@@ -316,7 +394,9 @@ void main() {
     });
 
     testWidgets('erreur de chargement des adresses : Réessayer', (t) async {
-      when(() => repo.addresses()).thenAnswer((_) async => throw const NetworkFailure());
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       await pump(t);
       expect(find.text('Réessayer'), findsOneWidget);
     });

@@ -110,11 +110,11 @@ describe("ConfirmationList", () => {
   });
 
   it("commande verrouillée : titre du bouton Appeler", async () => {
-    mockList([confirmationRow({ locked_by: "autre@lajouzi.dz" })]);
+    mockList([confirmationRow({ locked_by: "autre@demo.app" })]);
     renderList();
     expect(await screen.findByRole("button", { name: /Appeler/ })).toHaveAttribute(
       "title",
-      "En cours de traitement par autre@lajouzi.dz",
+      "En cours de traitement par autre@demo.app",
     );
   });
 

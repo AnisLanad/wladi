@@ -13,7 +13,7 @@ function entry(overrides: Partial<AuditLogEntry> = {}): AuditLogEntry {
   return {
     id: 1,
     actor: "1",
-    actor_email: "admin@lajouzi.dev",
+    actor_email: "admin@demo.app",
     action: "settings.update",
     target_type: "StoreSettings",
     target_id: "1",

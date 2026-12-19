@@ -14,6 +14,7 @@ from .serializers import (
     FcmConnectSerializer,
     NotificationTemplateSerializer,
     SmsConnectSerializer,
+    SmtpConnectSerializer,
 )
 
 
@@ -228,3 +229,29 @@ class SmsTestView(AdminAPIView):
     def post(self, request):
         services.test_sms()
         return Response({"ok": True, **services.sms_status()})
+
+
+class SmtpIntegrationView(AdminAPIView):
+    """GET / PATCH (connexion) / DELETE /api/admin/settings/integrations/smtp"""
+
+    def get(self, request):
+        return Response(services.smtp_status())
+
+    def patch(self, request):
+        serializer = SmtpConnectSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        services.connect_smtp(request.user, credentials=serializer.validated_data,
+                              request=request)
+        return Response(services.smtp_status())
+
+    def delete(self, request):
+        services.disconnect(request.user, IntegrationSettings.Provider.SMTP, request=request)
+        return Response(services.smtp_status())
+
+
+class SmtpTestView(AdminAPIView):
+    """POST /api/admin/settings/integrations/smtp/test : email de test a l'admin connecte."""
+
+    def post(self, request):
+        sent_to = services.test_smtp(request.user)
+        return Response({"ok": True, "sent_to": sent_to, **services.smtp_status()})

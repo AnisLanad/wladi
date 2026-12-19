@@ -84,7 +84,9 @@ function OrderDetailView({ order }: { order: AdminOrder }) {
             {tn("orders")}
           </Link>
           <ChevronRight className="size-4 text-icon-secondary" aria-hidden />
-          <span className="text-body-3 text-secondary">#{order.number}</span>
+          <span className="text-body-3 text-secondary">
+            <bdi dir="ltr">#{order.number}</bdi>
+          </span>
           <OrderStatusBadge status={order.status} />
         </nav>
         <Button variant="outline" asChild>
@@ -136,7 +138,7 @@ function CustomerCard({ order }: { order: AdminOrder }) {
         <InfoBox label={t("clientName")}>{order.customer_name}</InfoBox>
         <InfoBox label={t("phone")}>
           <a href={`tel:${order.customer_phone}`} className="text-main hover:underline">
-            {order.customer_phone}
+            <bdi dir="ltr">{order.customer_phone}</bdi>
           </a>
         </InfoBox>
         <InfoBox label={t("wilaya")}>{order.wilaya || "—"}</InfoBox>
@@ -158,7 +160,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <>
       <dt className="text-secondary">{label}</dt>
-      <dd className="text-right text-primary">{children}</dd>
+      <dd className="text-end text-primary">{children}</dd>
     </>
   );
 }
@@ -195,7 +197,7 @@ function OrderInfoCard({ order, locale }: { order: AdminOrder; locale: string })
           </Row>
         )}
         <dt className="self-center text-secondary">{t("total")}</dt>
-        <dd className="text-right text-headline-3 font-semibold text-main">{money(order.total)}</dd>
+        <dd className="text-end text-headline-3 font-semibold text-highlight">{money(order.total)}</dd>
       </dl>
     </SectionCard>
   );

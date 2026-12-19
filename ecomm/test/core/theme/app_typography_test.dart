@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTypography', () {
-    test('famille Outfit sur tous les styles', () {
+    test('famille Nunito Sans sur tous les styles', () {
       for (final style in [
         AppTypography.display1,
         AppTypography.display2,
@@ -17,7 +17,7 @@ void main() {
         AppTypography.body2,
         AppTypography.caption,
       ]) {
-        expect(style.fontFamily, 'Outfit');
+        expect(style.fontFamily, 'Nunito Sans');
       }
     });
 
@@ -42,16 +42,20 @@ void main() {
     test('les graisses attendues sont exposees', () {
       expect(AppTypography.display1.fontWeight, AppTypography.bold);
       expect(AppTypography.body1Medium.fontWeight, AppTypography.medium);
-      expect(AppTypography.body1.fontWeight, AppTypography.regular);
+      // Body regular = Nunito Sans Light (styles Phone/Body/*/regular du Figma).
+      expect(AppTypography.body1.fontWeight, AppTypography.light);
+      expect(AppTypography.body2.fontWeight, AppTypography.light);
+      expect(AppTypography.caption.fontWeight, AppTypography.regular);
+      expect(AppTypography.onboardingTitle.fontWeight, AppTypography.black);
     });
   });
 
   group('AppTheme.light', () {
-    test('Material 3, police Outfit, fond de scaffold = bgSurface', () {
+    test('Material 3, police Nunito Sans, fond de scaffold = bgSurface', () {
       final theme = AppTheme.light;
 
       expect(theme.useMaterial3, isTrue);
-      expect(theme.textTheme.bodyLarge?.fontFamily, 'Outfit');
+      expect(theme.textTheme.bodyLarge?.fontFamily, 'Nunito Sans');
       expect(theme.scaffoldBackgroundColor, AppColors.bgSurface);
     });
   });

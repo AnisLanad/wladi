@@ -41,7 +41,7 @@ class HomeTabs extends StatelessWidget {
                 border: Border(
                   bottom: BorderSide(
                     color: isSelected
-                        ? AppColors.borderMain
+                        ? AppColors.borderAccent
                         : Colors.transparent,
                     width: 2,
                   ),
@@ -51,7 +51,7 @@ class HomeTabs extends StatelessWidget {
                 tab.name,
                 style: AppTypography.body1Medium.copyWith(
                   color: isSelected
-                      ? AppColors.textMain
+                      ? AppColors.textAccent
                       : AppColors.textPrimary,
                 ),
               ),

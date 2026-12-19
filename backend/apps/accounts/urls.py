@@ -5,6 +5,7 @@ from . import views
 urlpatterns = [
     path("auth/register", views.register, name="auth-register"),
     path("auth/login", views.login, name="auth-login"),
+    path("auth/google", views.google_login, name="auth-google"),
     path("auth/refresh", views.refresh, name="auth-refresh"),
     path("auth/logout", views.logout, name="auth-logout"),
     path("auth/verify-email", views.verify_email, name="auth-verify-email"),

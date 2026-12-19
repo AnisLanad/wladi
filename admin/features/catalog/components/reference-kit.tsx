@@ -49,7 +49,7 @@ export function ReferenceToolbar({
         clearLabel={tc("clear")}
       />
       {children}
-      <Button className="ml-auto" onClick={onAdd}>
+      <Button className="ms-auto" onClick={onAdd}>
         {addLabel}
         <Plus data-icon="inline-end" />
       </Button>

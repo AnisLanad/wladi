@@ -110,8 +110,10 @@ void main() {
       expect(page.body, '');
       expect(page.updatedAt, DateTime.utc(2026, 3, 4, 10));
       expect(
-        ContentPageModel.fromJson({'slug': 'a', 'title': 'b'}).toEntity()
-            .updatedAt,
+        ContentPageModel.fromJson({
+          'slug': 'a',
+          'title': 'b',
+        }).toEntity().updatedAt,
         isNull,
       );
     });

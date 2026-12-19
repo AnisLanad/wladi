@@ -1,0 +1,12 @@
+# Cles de comptes de service (Firebase Admin SDK...) : jamais dans le depot.
+*-firebase-adminsdk-*.json
+.DS_Store
+.vercel
+.env*
+
+# Notes locales (identifiants de prod) : jamais dans le depot.
+admin-app.txt
+application-web.txt
+# Artefacts d'outils / de build
+.playwright-mcp/
+ecomm/android/build/

@@ -5,6 +5,8 @@ from rest_framework import serializers
 
 from . import services
 from .models import (
+    AgeRange,
+    Audience,
     Banner,
     Brand,
     Category,
@@ -199,6 +201,8 @@ class ProductDetailSerializer(ProductListSerializer):
             "video_url",
             "fit",
             "season",
+            "age_ranges",
+            "audience",
             "images",
             "attributes",
             "variants",
@@ -261,6 +265,10 @@ class ProductQuerySerializer(serializers.Serializer):
     color = serializers.CharField(required=False)
     fit = serializers.CharField(required=False)
     season = serializers.CharField(required=False)
+    # Wladi : `?age=6-9,10-13` (produits de ces tranches + tous ages), `?audience=girl`
+    # (produits fille + mixtes).
+    age = serializers.CharField(required=False)
+    audience = serializers.ChoiceField(choices=Audience.choices, required=False)
     min_rating = serializers.DecimalField(max_digits=3, decimal_places=2, required=False,
                                           min_value=0, max_value=5)
     in_stock = serializers.BooleanField(required=False, allow_null=True, default=None)
@@ -403,7 +411,7 @@ class AdminProductSerializer(AdminProductListSerializer):
     class Meta(AdminProductListSerializer.Meta):
         fields = AdminProductListSerializer.Meta.fields + (
             "description", "allow_backorder", "backorder_lead_time", "video_url", "fit",
-            "season", "rating_avg", "rating_count", "published_at", "images", "attributes",
+            "season", "age_ranges", "audience", "rating_avg", "rating_count", "published_at", "images", "attributes",
             "variants", "completion", "is_low_stock",
         )
 
@@ -437,10 +445,18 @@ class AdminProductWriteSerializer(serializers.ModelSerializer):
         max_digits=12, decimal_places=2, min_value=0, required=False, allow_null=True
     )
     stock = serializers.IntegerField(min_value=0, required=False)
+    age_ranges = serializers.ListField(
+        child=serializers.ChoiceField(choices=AgeRange.choices), required=False, max_length=5
+    )
+    audience = serializers.ChoiceField(choices=Audience.choices, required=False)
 
     class Meta:
         model = Product
         fields = services.PRODUCT_FIELDS
+
+    def validate_age_ranges(self, value):
+        """Doublons retires, ordre de `AgeRange` (0-2 -> 14-18)."""
+        return [code for code in AgeRange.values if code in set(value)]
 
     def validate_sku(self, value):
         if not value:

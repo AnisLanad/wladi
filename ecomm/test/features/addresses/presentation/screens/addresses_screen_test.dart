@@ -87,13 +87,18 @@ void main() {
   void stub(List<Address> list) =>
       when(() => repo.addresses()).thenAnswer((_) async => list);
 
-  testWidgets('chargement puis liste : badge « Par défaut » et texte', (t) async {
+  testWidgets('chargement puis liste : badge « Par défaut » et texte', (
+    t,
+  ) async {
     final completer = Completer<List<Address>>();
     when(() => repo.addresses()).thenAnswer((_) => completer.future);
     await pump(t);
     await t.pump();
     expect(find.byType(CircularProgressIndicator), findsWidgets);
-    completer.complete([addr('a', isDefault: true), addr('b', firstName: 'Sara')]);
+    completer.complete([
+      addr('a', isDefault: true),
+      addr('b', firstName: 'Sara'),
+    ]);
     await t.pumpAndSettle();
     expect(find.text('Mes adresses'), findsOneWidget);
     expect(find.text('Par défaut'), findsOneWidget);
@@ -103,18 +108,23 @@ void main() {
     expect(find.text('Ajouter une adresse'), findsOneWidget);
   });
 
-  testWidgets('état vide : invitation à ajouter, navigation vers le formulaire', (t) async {
-    stub([]);
-    await pump(t);
-    await t.pumpAndSettle();
-    expect(find.text('Aucune adresse enregistrée'), findsOneWidget);
-    await t.tap(find.text('Ajouter une adresse'));
-    await t.pumpAndSettle();
-    expect(find.text('PAGE NOUVELLE'), findsOneWidget);
-  });
+  testWidgets(
+    'état vide : invitation à ajouter, navigation vers le formulaire',
+    (t) async {
+      stub([]);
+      await pump(t);
+      await t.pumpAndSettle();
+      expect(find.text('Aucune adresse enregistrée'), findsOneWidget);
+      await t.tap(find.text('Ajouter une adresse'));
+      await t.pumpAndSettle();
+      expect(find.text('PAGE NOUVELLE'), findsOneWidget);
+    },
+  );
 
   testWidgets('erreur : message et bouton Réessayer qui recharge', (t) async {
-    when(() => repo.addresses()).thenAnswer((_) async => throw const NetworkFailure());
+    when(
+      () => repo.addresses(),
+    ).thenAnswer((_) async => throw const NetworkFailure());
     await pump(t);
     await t.pumpAndSettle();
     expect(find.text('Vous êtes hors ligne'), findsOneWidget);
@@ -131,23 +141,28 @@ void main() {
     expect(find.text('Wilaya non livrée'), findsOneWidget);
   });
 
-  testWidgets('menu : « Définir par défaut » absent sur la défaut, présent sinon', (t) async {
-    stub([addr('a', isDefault: true), addr('b')]);
-    await pump(t);
-    await t.pumpAndSettle();
-    await t.tap(find.byIcon(Icons.more_vert).first);
-    await t.pumpAndSettle();
-    expect(find.text('Définir par défaut'), findsNothing);
-    expect(find.text('Modifier'), findsOneWidget);
-    expect(find.text('Supprimer'), findsOneWidget);
-    await t.tapAt(const Offset(5, 5)); // ferme le menu
-    await t.pumpAndSettle();
-    await t.tap(find.byIcon(Icons.more_vert).last);
-    await t.pumpAndSettle();
-    expect(find.text('Définir par défaut'), findsOneWidget);
-  });
+  testWidgets(
+    'menu : « Définir par défaut » absent sur la défaut, présent sinon',
+    (t) async {
+      stub([addr('a', isDefault: true), addr('b')]);
+      await pump(t);
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.more_vert).first);
+      await t.pumpAndSettle();
+      expect(find.text('Définir par défaut'), findsNothing);
+      expect(find.text('Modifier'), findsOneWidget);
+      expect(find.text('Supprimer'), findsOneWidget);
+      await t.tapAt(const Offset(5, 5)); // ferme le menu
+      await t.pumpAndSettle();
+      await t.tap(find.byIcon(Icons.more_vert).last);
+      await t.pumpAndSettle();
+      expect(find.text('Définir par défaut'), findsOneWidget);
+    },
+  );
 
-  testWidgets('menu Définir par défaut : appelle l\'API et confirme', (t) async {
+  testWidgets('menu Définir par défaut : appelle l\'API et confirme', (
+    t,
+  ) async {
     stub([addr('a', isDefault: true), addr('b')]);
     when(() => repo.setDefault('b')).thenAnswer((_) async => addr('b'));
     await pump(t);
@@ -172,7 +187,9 @@ void main() {
     expect(find.text('PAGE EDIT a'), findsOneWidget);
   });
 
-  testWidgets('toucher la carte ouvre aussi l\'édition (hors sélection)', (t) async {
+  testWidgets('toucher la carte ouvre aussi l\'édition (hors sélection)', (
+    t,
+  ) async {
     stub([addr('a', isDefault: true)]);
     await pump(t);
     await t.pumpAndSettle();
@@ -213,7 +230,9 @@ void main() {
     expect(find.text('Amine Benali'), findsOneWidget);
   });
 
-  testWidgets('suppression en échec : liste restaurée et message d\'erreur', (t) async {
+  testWidgets('suppression en échec : liste restaurée et message d\'erreur', (
+    t,
+  ) async {
     stub([addr('a', isDefault: true), addr('b', firstName: 'Sara')]);
     when(() => repo.delete('b')).thenAnswer(
       (_) async => throw const ServerFailure('Suppression impossible.'),
@@ -231,9 +250,7 @@ void main() {
   });
 
   testWidgets('limite de 20 adresses : bouton désactivé', (t) async {
-    stub([
-      for (var i = 0; i < 20; i++) addr('a$i', isDefault: i == 0),
-    ]);
+    stub([for (var i = 0; i < 20; i++) addr('a$i', isDefault: i == 0)]);
     await pump(t);
     await t.pumpAndSettle();
     expect(find.text('Limite de 20 adresses atteinte'), findsOneWidget);

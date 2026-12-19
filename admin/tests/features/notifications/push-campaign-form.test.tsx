@@ -42,7 +42,9 @@ describe("PushCampaignForm - audience", () => {
     mockEstimate();
     renderForm();
     expect(await screen.findByText(/Estimation : 42 utilisateurs/)).toBeInTheDocument();
-    expect(await screen.findByText("30 appareils enregistrés pour ce segment.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("30 appareils enregistrés pour ce segment."),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tous les utilisateurs" })).toHaveAttribute(
       "aria-pressed",
       "true",
@@ -144,7 +146,7 @@ describe("PushCampaignForm - contenu et aperçu", () => {
     const preview = screen.getByLabelText("Aperçu", { selector: "div" });
     expect(within(preview).getByText("Flash")).toBeInTheDocument();
     expect(within(preview).getByText("Offre limitée")).toBeInTheDocument();
-    expect(await screen.findByText("Lajouzi · maintenant")).toBeInTheDocument();
+    expect(await screen.findByText("Ecom · maintenant")).toBeInTheDocument();
   });
 
   it("le résumé reflète segment et mode d'envoi", async () => {

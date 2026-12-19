@@ -74,7 +74,7 @@ export function CategoriesManager() {
       id: "name",
       header: tr("name"),
       cell: (row) => (
-        <span className={cn("flex items-center gap-3", row.depth === 1 && "pl-8")}>
+        <span className={cn("flex items-center gap-3", row.depth === 1 && "ps-8")}>
           {row.depth === 1 && <CornerDownRight className="size-4 text-icon-tertiary" aria-hidden />}
           <Thumbnail src={row.image} alt={row.name} />
           <span className={cn(row.depth === 0 && "font-medium")}>{row.name}</span>

@@ -12,10 +12,10 @@ import { renderWithProviders } from "../../utils";
 
 const USER: AdminUser = {
   id: "1",
-  email: "admin@lajouzi.dev",
+  email: "admin@demo.app",
   phone: null,
   first_name: "Amine",
-  last_name: "Lajouzi",
+  last_name: "Ecom",
   avatar_url: "",
   role: "admin",
   created_at: "2025-01-01T00:00:00Z",

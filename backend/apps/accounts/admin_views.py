@@ -133,6 +133,20 @@ def customer_detail(user):
             for a in user.addresses.select_related("wilaya", "commune")
         ],
         active_sessions=services.active_sessions(user).count(),
+        # Module 14 : profils enfants et centres d'interet saisis a l'onboarding.
+        children=[
+            {
+                "id": str(c.pk),
+                "first_name": c.first_name,
+                "gender": c.gender,
+                "age_range": c.age_range,
+            }
+            for c in user.children.all()
+        ],
+        interests=[
+            {"slug": i.slug, "name": i.name, "name_en": i.name_en, "name_ar": i.name_ar}
+            for i in user.interests.filter(is_active=True)
+        ],
     )
     return data
 

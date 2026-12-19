@@ -1,12 +1,17 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import ar from "@/messages/ar.json";
+import en from "@/messages/en.json";
 import { CustomerDetail } from "@/features/customers/components/customer-detail";
 
 import { apiError, proxyUrl, server } from "../../msw/server";
-import { renderWithProviders } from "../../utils";
+import { createTestQueryClient, renderWithProviders } from "../../utils";
 import { customerDetail, mockCustomerDetail, orderRow } from "./fixtures";
 
 function renderDetail() {
@@ -119,9 +124,13 @@ describe("CustomerDetail", () => {
     renderDetail();
     fireEvent.click(await screen.findByRole("button", { name: "Désactiver le compte" }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.change(within(dialog).getByLabelText(/Motif/), { target: { value: "x".repeat(301) } });
+    fireEvent.change(within(dialog).getByLabelText(/Motif/), {
+      target: { value: "x".repeat(301) },
+    });
     fireEvent.click(within(dialog).getByRole("button", { name: "Désactiver le compte" }));
-    await waitFor(() => expect(within(dialog).getByLabelText(/Motif/)).toHaveAttribute("aria-invalid", "true"));
+    await waitFor(() =>
+      expect(within(dialog).getByLabelText(/Motif/)).toHaveAttribute("aria-invalid", "true"),
+    );
     expect(called).toBe(false);
   });
 
@@ -146,7 +155,9 @@ describe("CustomerDetail", () => {
     mockCustomerDetail();
     server.use(
       http.post(proxyUrl("admin/users/c1/deactivate"), () =>
-        HttpResponse.json(apiError("ACCOUNT_DELETED", "Ce compte a été supprimé."), { status: 422 }),
+        HttpResponse.json(apiError("ACCOUNT_DELETED", "Ce compte a été supprimé."), {
+          status: 422,
+        }),
       ),
     );
     renderDetail();
@@ -183,5 +194,73 @@ describe("CustomerDetail", () => {
     expect(screen.queryByRole("button", { name: "Désactiver le compte" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Réactiver le compte" })).toBeNull();
     expect(screen.getAllByText("Supprimé").length).toBeGreaterThan(0);
+  });
+});
+
+describe("CustomerDetail — enfants et centres d'intérêt (Module 14)", () => {
+  it("liste les enfants (prénom ou « Enfant n ») et les centres d'intérêt", async () => {
+    mockCustomerDetail(
+      customerDetail({
+        children: [
+          { id: "k1", first_name: "Lina", gender: "girl", age_range: "3-5" },
+          { id: "k2", first_name: "", gender: "boy", age_range: "10-13" },
+        ],
+        interests: [
+          { slug: "music", name: "Musique", name_en: "Music", name_ar: "موسيقى" },
+          { slug: "books", name: "Livres", name_en: "Books", name_ar: "كتب" },
+        ],
+      }),
+    );
+    renderDetail();
+
+    expect(await screen.findByText("Enfants")).toBeInTheDocument();
+    expect(screen.getByText("Lina")).toBeInTheDocument();
+    expect(screen.getByText(/Fille · 3-5 ans/)).toBeInTheDocument();
+    expect(screen.getByText("Enfant 2")).toBeInTheDocument();
+    expect(screen.getByText(/Garçon · 10-13 ans/)).toBeInTheDocument();
+    expect(screen.getByText("Centres d'intérêt")).toBeInTheDocument();
+    expect(screen.getByText("Musique")).toBeInTheDocument();
+    expect(screen.getByText("Livres")).toBeInTheDocument();
+    expect(screen.queryByText("Aucun enfant renseigné.")).toBeNull();
+    expect(screen.queryByText("Aucun centre d'intérêt choisi.")).toBeNull();
+  });
+
+  it("sans enfant ni centre d'intérêt : messages vides", async () => {
+    mockCustomerDetail(customerDetail({ children: [], interests: [] }));
+    renderDetail();
+    expect(await screen.findByText("Aucun enfant renseigné.")).toBeInTheDocument();
+    expect(screen.getByText("Aucun centre d'intérêt choisi.")).toBeInTheDocument();
+  });
+
+  it("champs absents de l'API (ancienne version) : messages vides, pas de plantage", async () => {
+    mockCustomerDetail(customerDetail());
+    renderDetail();
+    expect(await screen.findByText("Aucun enfant renseigné.")).toBeInTheDocument();
+    expect(screen.getByText("Aucun centre d'intérêt choisi.")).toBeInTheDocument();
+  });
+
+  it("nom du centre d'intérêt localisé (EN, AR) avec repli sur le français", async () => {
+    const interests = [
+      { slug: "music", name: "Musique", name_en: "Music", name_ar: "موسيقى" },
+      { slug: "books", name: "Livres", name_en: "", name_ar: "" },
+    ];
+    for (const [locale, messages, expected] of [
+      ["en", en, "Music"],
+      ["ar", ar, "موسيقى"],
+    ] as const) {
+      mockCustomerDetail(customerDetail({ interests }));
+      const { unmount } = render(
+        <NextIntlClientProvider locale={locale} messages={messages} timeZone="Africa/Algiers">
+          <QueryClientProvider client={createTestQueryClient()}>
+            <TooltipProvider>
+              <CustomerDetail customerId="c1" />
+            </TooltipProvider>
+          </QueryClientProvider>
+        </NextIntlClientProvider>,
+      );
+      expect(await screen.findByText(expected)).toBeInTheDocument();
+      expect(screen.getByText("Livres")).toBeInTheDocument();
+      unmount();
+    }
   });
 });

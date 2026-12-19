@@ -3,15 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/token_storage.dart';
 import '../domain/auth_repository.dart';
+import '../domain/social_sign_in.dart';
 import '../domain/user.dart';
 import 'datasources/auth_remote_datasource.dart';
 import 'models/user_model.dart';
+import 'social/firebase_social_sign_in.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl(this._remote, this._tokens);
+  AuthRepositoryImpl(this._remote, this._tokens, this._social);
 
   final AuthRemoteDataSource _remote;
   final TokenStorage _tokens;
+  final SocialSignIn _social;
 
   Future<User> _openSession(AuthSessionModel session) async {
     await _tokens.save(
@@ -29,6 +32,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async =>
       _openSession(await _remote.login(email.trim().toLowerCase(), password));
+
+  @override
+  Future<User?> signInWithGoogle() async {
+    final idToken = await _social.googleIdToken();
+    if (idToken == null) return null;
+    return _openSession(await _remote.googleLogin(idToken));
+  }
 
   @override
   Future<void> register(RegisterParams params) => _remote.register({
@@ -89,5 +99,6 @@ final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => AuthRepositoryImpl(
     ref.watch(authRemoteDataSourceProvider),
     ref.watch(tokenStorageProvider),
+    ref.watch(socialSignInProvider),
   ),
 );

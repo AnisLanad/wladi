@@ -1,7 +1,9 @@
 import 'package:ecomm/core/errors/failure.dart';
 import 'package:ecomm/core/theme/app_theme.dart';
 import 'package:ecomm/features/auth/data/auth_repository_impl.dart';
+import 'package:ecomm/features/auth/data/social/firebase_social_sign_in.dart';
 import 'package:ecomm/features/auth/domain/auth_repository.dart';
+import 'package:ecomm/features/auth/domain/social_sign_in.dart';
 import 'package:ecomm/features/auth/domain/user.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,12 +14,27 @@ import '../../../../helpers/auth_router_test_helper.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
+class MockSocialSignIn extends Mock implements SocialSignIn {}
+
+SocialSignIn quietSocial() {
+  final social = MockSocialSignIn();
+  when(social.prepare).thenAnswer((_) async {});
+  return social;
+}
+
 const testUser = User(id: 'u-1', email: 'sara@example.com', isVerified: true);
 
-Future<void> pumpLogin(WidgetTester tester, AuthRepository repository) async {
+Future<void> pumpLogin(
+  WidgetTester tester,
+  AuthRepository repository, {
+  SocialSignIn? social,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [authRepositoryProvider.overrideWithValue(repository)],
+      overrides: [
+        authRepositoryProvider.overrideWithValue(repository),
+        socialSignInProvider.overrideWithValue(social ?? quietSocial()),
+      ],
       child: Consumer(
         builder: (context, ref, _) => MaterialApp.router(
           theme: AppTheme.light,

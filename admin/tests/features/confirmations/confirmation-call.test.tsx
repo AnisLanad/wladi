@@ -143,10 +143,10 @@ describe("ConfirmationCall : rendu", () => {
   });
 
   it("verrou d'un autre admin : alerte", async () => {
-    mockDetail({ locked_by: "autre@lajouzi.dz" });
+    mockDetail({ locked_by: "autre@demo.app" });
     renderCall();
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Cette commande est ouverte par autre@lajouzi.dz.",
+      "Cette commande est ouverte par autre@demo.app.",
     );
   });
 
@@ -355,7 +355,7 @@ describe("ConfirmationCall : enregistrement", () => {
     mockDetail();
     server.use(
       http.post(proxyUrl("admin/confirmations/o1/result"), () =>
-        HttpResponse.json(apiError("CONFIRMATION_LOCKED", "Traitée par admin2@lajouzi.dz."), {
+        HttpResponse.json(apiError("CONFIRMATION_LOCKED", "Traitée par admin2@demo.app."), {
           status: 409,
         }),
       ),
@@ -364,7 +364,7 @@ describe("ConfirmationCall : enregistrement", () => {
     await screen.findByText("Amine Benali");
     choose("Confirmée par le client");
     fireEvent.click(screen.getByRole("button", { name: /Enregistrer et passer au suivant/ }));
-    expect(await screen.findByText("Traitée par admin2@lajouzi.dz.")).toBeInTheDocument();
+    expect(await screen.findByText("Traitée par admin2@demo.app.")).toBeInTheDocument();
     expect(routerMock.replace).not.toHaveBeenCalled();
   });
 

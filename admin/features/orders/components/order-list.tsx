@@ -28,7 +28,9 @@ export function ClientCell({
   return (
     <span className="flex flex-col">
       <span className="font-medium text-primary">{row.customer_name}</span>
-      <span className="text-label text-secondary">{row.customer_phone}</span>
+      <span className="text-label text-secondary">
+        <bdi dir="ltr">{row.customer_phone}</bdi>
+      </span>
     </span>
   );
 }
@@ -61,7 +63,7 @@ export function OrderList() {
           className="text-main hover:underline"
           onClick={(event) => event.stopPropagation()}
         >
-          #{row.number}
+          <bdi dir="ltr">#{row.number}</bdi>
         </Link>
       ),
       className: "whitespace-nowrap",
@@ -97,7 +99,7 @@ export function OrderList() {
       header: t("columns.total"),
       sortField: "total",
       cell: (row) => formatPrice(row.total, { locale, currency: row.currency }),
-      className: "whitespace-nowrap font-medium",
+      className: "whitespace-nowrap font-medium text-highlight",
     },
     {
       id: "open",

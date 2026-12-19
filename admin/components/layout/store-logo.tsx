@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 
+import { AppLogo } from "@/components/shared/app-logo";
 import { useGeneralSettings } from "@/features/settings/hooks";
 import { cn } from "@/lib/utils";
 
-/** Logo de la boutique (Settings › General), ou son nom à défaut. */
+/** Logo de la boutique (Settings › General), ou logo Wladi à défaut. */
 export function StoreLogo({ className }: { className?: string }) {
   const { data } = useGeneralSettings();
   if (data?.logo) {
@@ -23,8 +24,8 @@ export function StoreLogo({ className }: { className?: string }) {
     );
   }
   return (
-    <span className={cn("text-headline-3 font-medium text-primary", className)}>
-      {data?.store_name ?? "Lajouzi"}
+    <span className={cn("flex items-center text-main", className)}>
+      <AppLogo title={data?.store_name ?? "Wladi"} className="h-8" />
     </span>
   );
 }

@@ -1,5 +1,6 @@
 """Logique metier du catalogue (stock, completion, publication, medias)."""
 import io
+import re
 import uuid
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from apps.backoffice.services import diff, log_admin_action, notify_admins
 from apps.core.exceptions import ApiError
 
 from .models import (
+    AgeRange,
     Banner,
     Brand,
     Category,
@@ -263,6 +265,7 @@ def publish_due_products(now=None):
 PRODUCT_FIELDS = (
     "name", "category", "brand", "description", "price", "compare_at_price", "sku", "stock",
     "allow_backorder", "backorder_lead_time", "planned_launch_at", "video_url", "fit", "season",
+    "age_ranges", "audience",
 )
 
 
@@ -515,11 +518,22 @@ def facets(queryset):
         "colors": [{"name": n, "hex": hex_by_name.get(n.lower(), "")} for n in sorted(colors)],
         "fits": sorted(set(queryset.exclude(fit="").values_list("fit", flat=True))),
         "seasons": sorted(set(queryset.exclude(season="").values_list("season", flat=True))),
+        "age_ranges": age_range_facets(queryset),
         "price": {"min": str(price["min"] or 0), "max": str(price["max"] or 0)},
     }
 
 
 SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
+# Tailles enfant : « 3 mois », « 18 mois », « 2 ans », « 10 ans »… (ordonnees en mois).
+KID_SIZE_RE = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*(mois|ans?)\s*$", re.IGNORECASE)
+
+
+def age_range_facets(queryset):
+    """Tranches d'age presentes (ordre de `AgeRange`) ; un produit « tous ages » n'en ajoute pas."""
+    present = set()
+    for ranges in queryset.exclude(age_ranges=[]).values_list("age_ranges", flat=True):
+        present.update(ranges)
+    return [value for value in AgeRange.values if value in present]
 
 
 def sort_sizes(sizes):
@@ -527,10 +541,15 @@ def sort_sizes(sizes):
         upper = size.upper()
         if upper in SIZE_ORDER:
             return (0, SIZE_ORDER.index(upper), "")
+        kid = KID_SIZE_RE.match(size)
+        if kid:
+            number = float(kid.group(1).replace(",", "."))
+            months = number if kid.group(2).lower() == "mois" else number * 12
+            return (1, months, "")
         try:
-            return (1, float(size), "")
+            return (2, float(size), "")
         except ValueError:
-            return (2, 0, size)
+            return (3, 0, size)
 
     return sorted(sizes, key=key)
 

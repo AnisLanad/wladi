@@ -68,8 +68,9 @@ void main() {
       expect(qty, [3, 1]);
     });
 
-    testWidgets('quantité 1 : « - » désactivé ; au max : « + » désactivé',
-        (t) async {
+    testWidgets('quantité 1 : « - » désactivé ; au max : « + » désactivé', (
+      t,
+    ) async {
       await pump(t, line('a', quantity: 1, maxQuantity: 1));
       final minus = t.widget<IconButton>(
         find.widgetWithIcon(IconButton, Icons.remove),
@@ -90,26 +91,32 @@ void main() {
 
       await pump(
         t,
-        line('a',
-            quantity: 5,
-            status: CartLineStatus.insufficientStock,
-            availableStock: 3,
-            maxQuantity: 3),
+        line(
+          'a',
+          quantity: 5,
+          status: CartLineStatus.insufficientStock,
+          availableStock: 3,
+          maxQuantity: 3,
+        ),
       );
       expect(find.text('Stock insuffisant : 3 disponible(s)'), findsOneWidget);
       // ligne bloquée : « + » désactivé
       expect(
-        t.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add)).onPressed,
+        t
+            .widget<IconButton>(find.widgetWithIcon(IconButton, Icons.add))
+            .onPressed,
         isNull,
       );
 
       await pump(
         t,
-        line('a',
-            quantity: 12,
-            status: CartLineStatus.insufficientStock,
-            availableStock: 50,
-            maxQuantity: 10),
+        line(
+          'a',
+          quantity: 12,
+          status: CartLineStatus.insufficientStock,
+          availableStock: 50,
+          maxQuantity: 10,
+        ),
       );
       expect(find.text('Maximum 10 par article'), findsOneWidget);
     });
@@ -120,7 +127,12 @@ void main() {
 
       await pump(
         t,
-        line('a', isBackorder: true, backorderLeadTime: 7, availableStock: null),
+        line(
+          'a',
+          isBackorder: true,
+          backorderLeadTime: 7,
+          availableStock: null,
+        ),
       );
       expect(find.text('Précommande, délai 7 j'), findsOneWidget);
     });
@@ -138,7 +150,13 @@ void main() {
       var viewed = false;
       await t.pumpThemed(
         AddedToCartSheet(
-          line: line('a', quantity: 2, size: 'L', color: 'Rouge', name: 'Veste'),
+          line: line(
+            'a',
+            quantity: 2,
+            size: 'L',
+            color: 'Rouge',
+            name: 'Veste',
+          ),
           onViewCart: () => viewed = true,
         ),
       );
@@ -151,8 +169,9 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
-    testWidgets('show : ouvre le bottom-sheet, « Continuer » le ferme',
-        (t) async {
+    testWidgets('show : ouvre le bottom-sheet, « Continuer » le ferme', (
+      t,
+    ) async {
       phone(t);
       var viewed = false;
       await t.pumpThemed(

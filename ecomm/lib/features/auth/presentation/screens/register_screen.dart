@@ -15,8 +15,9 @@ import '../auth_error_messages.dart';
 import '../providers/auth_form_controller.dart';
 import '../widgets/auth_scaffold.dart';
 
-/// Inscription : prénom, nom, email, téléphone (optionnel), mot de passe,
-/// confirmation et acceptation des CGU. Mène à la vérification de l'email.
+/// Inscription (étape 1 sur 4 du parcours Wladi, Figma 173:6746) : prénom,
+/// nom, email, téléphone (obligatoire), mot de passe, confirmation et CGU.
+/// Mène à la vérification de l'email (étape 2), puis aux enfants (étape 3).
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key, this.redirectTo});
 
@@ -69,11 +70,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               ),
         );
     if (ok && mounted) {
+      // Une fois l'email vérifié, le routeur rejoint `from` : les étapes 3 et
+      // 4 (enfants, centres d'intérêt) s'intercalent avant la destination.
       context.pushReplacementNamed(
         AppRoutes.verifyEmail,
         queryParameters: AppRoutes.query({
           'email': email,
-          'from': widget.redirectTo,
+          'from': AppRoutes.setupStart(widget.redirectTo),
         }),
       );
     }
@@ -86,10 +89,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final enabled = !state.isLoading;
 
     return AuthScaffold(
-      title: 'Créer un compte',
-      subtitle:
-          'Quelques informations pour commander et suivre vos '
-          'livraisons.',
+      step: 1,
+      title: 'Créons votre compte',
+      subtitle: 'Pour retrouver vos favoris et suivre vos commandes.',
       errorMessage: authFormMessage(failure),
       children: [
         Form(
@@ -148,15 +150,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 AppTextField(
                   controller: _phone,
                   label: 'Téléphone',
+                  isRequired: true,
                   hint: '05 55 12 34 56',
                   prefixIcon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   enabled: enabled,
                   textInputAction: TextInputAction.next,
                   autofillHints: const [AutofillHints.telephoneNumber],
-                  helperText: 'Facultatif — utile pour la livraison',
                   errorText: authFieldError(failure, 'phone'),
-                  validator: Validators.optionalPhone,
+                  validator: Validators.phone,
                 ),
                 const SizedBox(height: 16),
                 AppTextField(

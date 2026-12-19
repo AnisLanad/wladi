@@ -5,7 +5,14 @@ from django.contrib.postgres.search import SearchQuery, SearchRank
 from django.db.models import F, Q
 
 from . import services
-from .models import SEARCH_CONFIG, Category, Product, product_search_vector
+from .models import (
+    SEARCH_CONFIG,
+    AgeRange,
+    Audience,
+    Category,
+    Product,
+    product_search_vector,
+)
 
 PUBLIC_SORTS = {
     "newest": ("-published_at", "-created_at"),
@@ -73,6 +80,12 @@ def filter_products(queryset, params):
     for key in ("fit", "season"):
         if params.get(key):
             queryset = queryset.filter(**{f"{key}__in": params[key].split(",")})
+    if params.get("age"):
+        ages = [a for a in (v.strip() for v in params["age"].split(",")) if a in AgeRange.values]
+        if ages:
+            queryset = queryset.filter(Q(age_ranges__overlap=ages) | Q(age_ranges=[]))
+    if params.get("audience") and params["audience"] != Audience.UNISEX:
+        queryset = queryset.filter(audience__in=[params["audience"], Audience.UNISEX])
     if params.get("min_rating") is not None:
         queryset = queryset.filter(rating_avg__gte=params["min_rating"])
     if params.get("in_stock") is True:

@@ -74,4 +74,43 @@ void main() {
     expect(detail.backorderLeadTime, 7);
     expect(detail.similar, hasLength(1));
   });
+
+  group('Module 14 : tranches d\'âge et for_you', () {
+    test('ProductFacetsModel mappe age_ranges', () {
+      final facets = ProductFacetsModel.fromJson(const {
+        'brands': [],
+        'age_ranges': ['0-2', '6-9'],
+        'price': {'min': '100.00', 'max': '900.00'},
+      }).toEntity();
+      expect(facets.ageRanges, ['0-2', '6-9']);
+      expect(facets.minPrice, 100);
+      expect(facets.maxPrice, 900);
+    });
+
+    test('age_ranges absent -> liste vide', () {
+      expect(
+        ProductFacetsModel.fromJson(const {}).toEntity().ageRanges,
+        isEmpty,
+      );
+    });
+
+    test('HomeFeedModel : for_you null -> liste vide', () {
+      final feed = HomeFeedModel.fromJson(const {
+        'tabs': [],
+        'for_you': null,
+      }).toEntity();
+      expect(feed.forYou, isEmpty);
+    });
+
+    test('HomeFeedModel : for_you absent -> liste vide', () {
+      expect(HomeFeedModel.fromJson(const {}).toEntity().forYou, isEmpty);
+    });
+
+    test('HomeFeedModel : for_you rempli -> produits mappés', () {
+      final feed = HomeFeedModel.fromJson({
+        'for_you': [card],
+      }).toEntity();
+      expect(feed.forYou.single.name, 'Polo');
+    });
+  });
 }

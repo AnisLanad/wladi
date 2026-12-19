@@ -1,6 +1,6 @@
 {
   "app": {
-    "title": "Lajouzi Admin"
+    "title": "Wladi Admin"
   },
   "common": {
     "save": "Enregistrer",
@@ -81,7 +81,8 @@
     "userMenu": "Menu du compte",
     "languages": {
       "fr": "Français",
-      "en": "English"
+      "en": "English",
+      "ar": "العربية"
     },
     "promotions": "Promotions",
     "customers": "Clients"
@@ -90,7 +91,7 @@
     "title": "Connexion au back-office",
     "subtitle": "Réservé aux administrateurs de la boutique.",
     "email": "Email",
-    "emailPlaceholder": "admin@lajouzi.dz",
+    "emailPlaceholder": "admin@demo.app",
     "password": "Mot de passe",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
@@ -439,7 +440,7 @@
         "connectedSince": "connecté le {date} par {user}",
         "lastError": "Dernière erreur : {error}"
       },
-      "otherHint": "Notifications push de l'application et SMS transactionnels.",
+      "otherHint": "Notifications push de l'application, emails et SMS transactionnels.",
       "connectedSinceShort": "Connecté le {date} par {user}",
       "lastError": "Dernière erreur : {error}",
       "test": "Tester la connexion",
@@ -462,6 +463,32 @@
         "clientEmail": "Compte de service",
         "devices": "{count, plural, =0 {Aucun appareil enregistré} one {{formatted} appareil enregistré} other {{formatted} appareils enregistrés}}.",
         "disconnectDescription": "Les notifications push ne seront plus envoyées : elles resteront visibles dans l'application."
+      },
+      "smtp": {
+        "title": "Email (SMTP)",
+        "description": "Codes de vérification et emails de commande envoyés aux clients",
+        "host": "Serveur SMTP",
+        "hostHint": "Fourni par votre service d'envoi (Brevo, Gmail, Mailgun…).",
+        "port": "Port",
+        "encryption": "Chiffrement",
+        "encryptions": {
+          "tls": "STARTTLS (port 587)",
+          "ssl": "SSL/TLS (port 465)",
+          "none": "Aucun"
+        },
+        "username": "Identifiant",
+        "password": "Mot de passe / clé SMTP",
+        "passwordHint": "Chiffré, il ne sera plus affiché.",
+        "from_email": "Adresse d'expédition",
+        "fromEmailHint": "Doit être validée chez le fournisseur d'envoi.",
+        "from_name": "Nom d'expéditeur",
+        "fromNamePlaceholder": "Nom de la boutique",
+        "sender": "Expéditeur",
+        "connect": "Connecter",
+        "connecting": "Connexion…",
+        "connectedToast": "Le serveur email est connecté.",
+        "testSent": "Connexion réussie : un email de test vous a été envoyé.",
+        "disconnectDescription": "Les emails (codes de vérification, commandes) ne seront plus envoyés aux clients."
       },
       "sms": {
         "title": "Fournisseur SMS (optionnel)",
@@ -813,7 +840,16 @@
       "backorder": "Autoriser la précommande",
       "backorderHint": "Le produit reste commandable même sans stock. Délai : à définir.",
       "leadTime": "Délai de livraison (jours)",
-      "leadTimeHint": "Vide = à définir."
+      "leadTimeHint": "Vide = à définir.",
+      "ageRanges": "Tranches d'âge",
+      "ageRange": "{range} ans",
+      "ageRangesHint": "Aucune sélection = tous âges. Utilisé pour l'accueil « Pour vos enfants » et le filtre par âge.",
+      "audience": "Public",
+      "audiences": {
+        "unisex": "Mixte",
+        "boy": "Garçon",
+        "girl": "Fille"
+      }
     },
     "media": {
       "images": "Images",
@@ -831,8 +867,6 @@
       "reorderHint": "Glissez-déposez ou utilisez les flèches pour réordonner ; la première image est l'image principale.",
       "reorderError": "Le réordonnancement a échoué.",
       "deleteError": "La suppression de l'image a échoué.",
-      "video": "URL vidéo (optionnelle)",
-      "videoPlaceholder": "https://youtube.com/watch?v=… ou https://vimeo.com/…",
       "empty": "Aucune image pour l'instant."
     },
     "attributes": {
@@ -1683,7 +1717,17 @@
         "deactivated": "Compte désactivé.",
         "activated": "Compte réactivé.",
         "error": "L'opération a échoué."
-      }
+      },
+      "childrenTitle": "Enfants",
+      "noChildren": "Aucun enfant renseigné.",
+      "childUnnamed": "Enfant {index}",
+      "childGender": {
+        "boy": "Garçon",
+        "girl": "Fille"
+      },
+      "childAge": "{range} ans",
+      "interestsTitle": "Centres d'intérêt",
+      "noInterests": "Aucun centre d'intérêt choisi."
     }
   }
 }

@@ -35,17 +35,18 @@ void main() {
     return container;
   }
 
-  testWidgets('affiche le bandeau promo et la sidebar (racine active en premier)', (
-    tester,
-  ) async {
-    await pumpApp(tester);
+  testWidgets(
+    'affiche le bandeau promo et la sidebar (racine active en premier)',
+    (tester) async {
+      await pumpApp(tester);
 
-    expect(find.text('Back to school discount'), findsOneWidget);
-    expect(find.text('Marques'), findsOneWidget);
-    expect(find.text('Nouveautés'), findsOneWidget);
-    // Sous-catégorie de la racine active ("Men's") visible d'entrée.
-    expect(find.text('Polos'), findsOneWidget);
-  });
+      expect(find.text('Back to school discount'), findsOneWidget);
+      expect(find.text('Marques'), findsOneWidget);
+      expect(find.text('Nouveautés'), findsOneWidget);
+      // Sous-catégorie de la racine active ("Men's") visible d'entrée.
+      expect(find.text('Polos'), findsOneWidget);
+    },
+  );
 
   testWidgets('taper une sous-categorie ouvre les resultats filtres', (
     tester,

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bleu de marque Wladi (blue-500). -->
+    <color name="ic_launcher_background">#3585EB</color>
+    <color name="splash_background">#3585EB</color>
+</resources>

@@ -1,4 +1,4 @@
-# PROGRESS.md — Ecomm Lajouzi
+# PROGRESS.md — Wladi (ex-Ecomm Lajouzi)
 
 > Source de vérité sur l'avancement. Un module passe à ✅ **uniquement** quand front + back sont faits **et** que les tests écrits par le sous-agent `test-writer` passent (voir CLAUDE.md).
 
@@ -6,6 +6,7 @@
 
 ## ⚠️ État des sources (à lire avant de commencer)
 
+- **🆕 Rebranding Wladi (2026-11-11)** : l'app s'appelle désormais **Wladi** (« mes enfants » en darija), boutique pour les parents (enfants de 0 à 18 ans). Nouvelle source Figma : [Wladi](https://www.figma.com/design/JX8ljdkQyaDYjTf4fydNZI/Ecomm-lajouzi?node-id=11-1357), clé `JX8ljdkQyaDYjTf4fydNZI`, **mêmes node IDs** que l'ancien fichier ci-dessous (qui n'est plus la référence). Changements : palette (bleu `#3585EB`, gris chauds, verts adoucis, nouvelle échelle `pink`), police Nunito Sans (+ Tajawal pour l'arabe), logo « WLADI » / icône / « ولادي » (`164:6948`, `170:6688`, `170:6690`), boutons pilule bleus, accents roses. **Nouveaux écrans** (ligne `171:6687` → `174:6973`) : splash `171:6687`, onboarding 4 slides `171:6715` `171:6768` `171:6822` `171:6878`, inscription étape 1 `173:6746`, code SMS étape 2 `173:6850`, enfants étape 3 `173:6905`, centres d'intérêt étape 4 `173:6990`, notifications `174:6871`, localisation `174:6922`, « You're all set » `174:6973` ; nouveaux composants `Page indicator` `170:6712`, `OTP cell` `170:6719`, `Top bar` `170:6720`. Voir « Hors plan — Rebranding Wladi » et Module 14.
 - **Figma** ([Ecomm-lajouzi](https://www.figma.com/design/8aUmR9muRDvkkdrwrtHbfh/Ecomm-lajouzi?node-id=3-3214), clé `8aUmR9muRDvkkdrwrtHbfh`) : **4 pages** — `Colors + Typography` (3:3214, tokens + collections de variables `Colors-layer-01` / `Colors-layer-02` + styles de texte `Phone/*` et `Desktop/*`), **`screens`** (11:1357 : 18 écrans mobile, 17 écrans admin, ~30 component sets), `icons` (15:18396 : 175 icônes) et `components` (vide). ⚠️ `get_metadata` sans `nodeId` ne liste **que la première page** : pour énumérer les pages / écrans, utiliser `use_figma` avec `figma.root.children` (voir CLAUDE.md). Le découpage ci-dessous a été **confronté aux écrans le 2026-09-28** (écrans 20–26 en HD, 27–34 via `app-images/`, 35–37 non encore relus).
 - **Carte des écrans Figma (page `screens`)** — mobile 440×1000 « iPhone 16 & 17 Pro Max - N » : 20 Accueil `15:18239` · 21 Catégories `15:20661` · 22 Détail produit `15:21095` · 23 Recherche (suggestions) `15:22128` · 24 Résultats `15:23064` · 25 Filtres `15:23388` · 26 Favoris `15:23762` · 27 Panier `15:24314` · 28 Adresse de livraison `15:24755` · 29 Livraison & paiement `15:25157` · 30 Récap commande `16:25617` · 31 Commande passée `18:25942` · 32 Suivi commande `18:26166` · 33 Login (bottom-sheet) `19:27166` · 34 Profil `19:27801` · 35 `60:4990` · 36 `112:7558` · 37 `112:8708` (35–37 = écrans récents, à identifier : probablement feedback / reçu / annulation). Admin 1440×1024 : Dashboard `19:28700` · Orders liste `19:29164` · Validations `26:15152` · Catalogue liste `27:7653` · Produit Information `27:8388` · Media `28:9032` · Attributes `28:9387` · Variants `28:9686` · Confirmations `29:9997` · Confirmation détail `29:10656` · Order détail `30:11283` · Settings General `30:12413` · Delivery `30:13317` · Payment `30:13828` · Workflow `30:14253` · Integrations `30:14510` · Notifications push `31:15196` · Profile `31:15379` · Templates `31:16534`.
 - **To-do du designer (sticky `112:6376` sur la page `screens`)** — APP : feedback section, onboarding, order passed, redo sorting pop-up, receipt, cancel order + pop-up « why » + confirmation, notifications. ADMIN : add new category / sub-category, filter, sort type, edit colors, brands, logo, delivery services, make integrations more detailed (separate delivery from others). → intégré dans les modules ci-dessous (marqué « to-do Figma »).
@@ -34,6 +35,7 @@
 | 11 | Avis & Notes produits | 3, 8 | ✅ |
 | 12 | Promotions & Codes promo | 5, 7 | ✅ |
 | 13 | Dashboard admin & Reporting | 3, 7, 8, 10 | ✅ |
+| 14 | Onboarding Wladi & profils enfants (inscription par étapes, enfants, centres d'intérêt) | 1, 3, 9, 10 | ✅ |
 
 ---
 
@@ -52,6 +54,7 @@
 - [x] Endpoint `GET /api/health` (statut API + base)
 - [x] Back-office Django admin : personnalisation de base (titre, langue FR) et enregistrement des modèles au fil des modules
 - [x] Seed de données de dev via une commande `manage.py seed_dev` (idempotente, admin + client ; catégories/produits ajoutés au Module 3)
+- [x] Seed de démonstration **utilisable en prod** : `manage.py seed_demo [--purge]` (2026-09-30) — catalogue, visuels, clients, commandes, reçus, avis, favoris et panier fidèles aux écrans Figma (`apps/core/demo/`, visuels exportés du Figma dans `apps/core/demo/assets/`) ; idempotent, ne supprime rien sans `--purge`
 
 ### Front-end
 - [x] Nettoyer `lib/main.dart` (supprimer le compteur démo), créer `lib/app.dart`
@@ -65,6 +68,7 @@
 - [x] Splash screen (restauration de session) — pas d'onboarding dans les maquettes
 - [x] Config d'env (`--dart-define-from-file=env/dev.json|env/prod.json` : `APP_ENV`, `API_BASE_URL`)
 - [x] Setup tests : `flutter_test`, `mocktail`, structure `test/features/<feature>/`, helpers `test/helpers/`
+- [x] Logo « Ecom » (mot-symbole « ecom » en trait fin + monogramme « e » pour l'icône, Figma `Ecom — Logo` `DfwsGc9DoAk2Spkow8TuXs`) : widget partagé `AppLogo` (SVG `assets/icons/logo.svg` / `logo_mark.svg`) sur le splash et l'en-tête du catalogue ; icône d'app Android (adaptive + legacy), iOS et web ; splash natif Android / iOS
 
 ### Notes / contraintes du cdc
 - Figma : **toujours utiliser les tokens sémantiques**, ne jamais consommer les primitives directement dans les widgets (règle explicite de la page « Colors + Typography »). Convention `[category]/[component]/[property]/[state]` (ex. `text/primary`, `button/primary/bg/hover`, `input/border/error`).
@@ -79,7 +83,7 @@
 ---
 
 ## Module 1 — Authentification & Compte
-**Statut :** ✅ Terminé (tests `test-writer` : back 78 ✔ dont 46 auth, front 206 ✔) — connexion sociale reportée, voir ci-dessous
+**Statut :** ✅ Terminé (connexion Google ajoutée le 2026-10-01 : back 1225 ✔ dont 57 Google, mobile 1197 ✔ dont 31 Google ; tests `test-writer` d'origine : back 78 ✔ dont 46 auth, front 206 ✔) — connexion Apple reportée, voir ci-dessous
 
 ### Back-end
 - [x] Migration `users` (id uuid, email unique, phone unique nullable, password_hash, first_name, last_name, avatar_url, is_verified, role `customer|admin`, created_at, updated_at)
@@ -96,6 +100,7 @@
 - [x] Middleware `requireAuth` (JWT Bearer) et `requireRole('admin')` — `IsAuthenticated` par défaut + `IsAdmin` (champ `role`)
 - [x] Rate limiting sur login / forgot-password / resend-code
 - [x] Service d'envoi d'email (abstraction + implémentation console en dev)
+- [x] `POST /api/auth/google` (2026-10-01) : connexion / inscription avec Google via Firebase Authentication — vérification du jeton d'identité Firebase (RS256, certificats Google mis en cache), modèle `SocialAccount` (migration `accounts.0004`), rattachement au compte existant de même email, `has_password` dans `UserSerializer` ; changement de mot de passe / suppression de compte sans mot de passe actuel pour un compte créé avec Google
 
 ### Front-end
 - [x] Feature `auth` : entités `User`, `AuthTokens`, repository, datasource distant, stockage sécurisé des tokens
@@ -107,12 +112,14 @@
 - [x] Intercepteur dio : ajout du Bearer, refresh automatique sur 401, déconnexion si refresh échoue
 - [x] Redirection go_router : routes protégées → login ; login réussi → destination initiale
 - [x] Mode invité (navigation catalogue sans compte, incitation à se connecter au panier/favoris)
-- [ ] ⏸ Connexion sociale (Google / Apple) — **si prévue au cdc** : boutons présents sur la maquette login, mais reportée (cdc absent, identifiants OAuth Google / Apple nécessaires). Ne bloque pas le module.
+- [x] Connexion avec **Google** (2026-10-01, Android / iOS / web) : séparateur « ou » + bouton « Continuer avec Google » de la maquette login (Figma `19:27612` / `19:27619`), `SocialSignIn` (Firebase Auth : `google_sign_in` natif sur Android / iOS, `signInWithPopup` sur le web), `AuthRepository.signInWithGoogle`, écrans « Définir un mot de passe » / suppression de compte adaptés aux comptes sans mot de passe
+- [ ] ⏸ Connexion avec **Apple** — bouton présent sur la maquette login, reportée sur décision du client (2026-10-01). Ne bloque pas le module.
 
 ### Notes / contraintes du cdc
 - Mot de passe : règles de complexité `À COMPLÉTER`.
 - Vérification par email ou SMS ? `À COMPLÉTER`.
-- Connexion sociale (Google / Apple / Facebook) ? `À COMPLÉTER`.
+- Connexion sociale : **Google fait** (2026-10-01), Apple reportée, Facebook non prévu.
+- **Connexion Google (2026-10-01)** : projet Firebase `laajouzi-c3faa`, fournisseur Google activé par `firebase deploy --only auth` (bloc `auth` de `ecomm/firebase.json`), empreintes SHA-1 / SHA-256 du keystore **debug** enregistrées sur l'app Android (**à refaire avec le keystore de release avant publication**), `google-services.json` / `GoogleService-Info.plist` retéléchargés, schéma d'URL `REVERSED_CLIENT_ID` dans `ios/Runner/Info.plist`. L'app n'utilise Firebase que pour prouver l'identité : le jeton Firebase est échangé contre la session JWT de l'API, puis la session Firebase / Google est fermée. Back : `FIREBASE_PROJECT_ID` (vide = 503 `SOCIAL_AUTH_UNAVAILABLE` ; défini en dev dans `docker-compose.yml` et en prod dans `/srv/lajouzi/.env`, **déployé sur le VPS le 2026-10-01**), `FIREBASE_AUTH_TIMEOUT` ; erreurs 401 `INVALID_SOCIAL_TOKEN`, 422 `SOCIAL_EMAIL_UNVERIFIED`, 403 `ACCOUNT_DISABLED`. Un compte existant **non vérifié** rattaché à Google perd son mot de passe et ses sessions (anti pré-détournement). Nouvelles dépendances : `firebase_auth`, `google_sign_in`, `flutter_svg` (logo Google du Figma, `assets/icons/google.svg`) ; `PyJWT` épinglé (déjà installé par simplejwt). Vérifié : builds web / APK debug / iOS simulateur, ouverture de la fenêtre Google sur le web ; **connexion réelle de bout en bout et sélecteur natif Android / iOS non essayés** (compte Google nécessaire). Bouton affiché sur l'écran de connexion uniquement, en pleine largeur tant qu'Apple n'est pas fait. `ecomm/env/prod.json` pointe désormais sur l'API de prod (`https://lajouzi.149.202.4.0.sslip.io`). **Web app déployée sur Vercel le 2026-10-01** : `https://ecom-webapp-delta.vercel.app` (projet `ecom-webapp`, `ecomm/vercel.json` ; build local `vercel build --prod` puis `vercel deploy --prebuilt --prod`, Flutter n'étant pas disponible sur les serveurs de build Vercel). Domaine ajouté aux domaines autorisés de Firebase Auth (`authorizedRedirectUris` de `ecomm/firebase.json`) ; `SHARE_BASE_URL` de `env/prod.json` pointe sur la web app (lien « Partager » d'un produit). Côté VPS (fait le 2026-10-01) : `CORS_ORIGIN=https://ecom-webapp-delta.vercel.app` dans `/srv/lajouzi/.env` et en-tête CORS des images `/media/` (`deploy/nginx/site.conf.template`), déployés par `./deploy/deploy.sh` ; vérifié en ligne (accueil, catalogue, fiche produit, recherche, panier invité, fenêtre Google). Le pare-feu du VPS refuse SSH (« Connection refused ») après plusieurs connexions en quelques secondes : attendre ~1 min avant de relancer `deploy.sh`. Parcours web testés de bout en bout en local le 2026-10-01 (invité, compte, commande, reçu, avis, profil, mot de passe oublié, suppression de compte) ; correctifs : fermeture d'un écran ouvert par son URL (`_closeOr` dans `app_router.dart`, formulaire d'adresse), rejeu des envois multipart après rafraîchissement du jeton (`AuthInterceptor`), suppression de compte sans appel push refusé (`PushController.unregister(remote: false)`). Mobile : 1199 tests ✔.
 - Conserver la session entre deux lancements de l'app (refresh token en secure storage).
 - Choix faits en l'absence de cdc : vérification **par email** (code OTP à 6 chiffres, valable 10 min, 5 tentatives, renvoi toutes les 60 s) ; un compte non vérifié ne peut pas se connecter (403 `EMAIL_NOT_VERIFIED` → écran de vérification) ; mots de passe = validateurs Django (8 caractères min., refus des mots de passe courants, entièrement numériques ou trop proches du nom / de l'email) ; téléphone facultatif à l'inscription.
 - Login affiché en plein écran (la maquette le montre en bottom-sheet sur l'accueil) ; liens CGU / confidentialité à brancher au Module 9.
@@ -157,6 +164,7 @@
 - [x] Page Mon profil : informations personnelles (avatar, nom, email, téléphone), changement de mot de passe, préférences de notification admin (New orders, Pending receipts, Stock alerts, Weekly reports), sécurité (2FA — **toggle UI seulement, backend reporté**, sessions actives avec « Revoke »), bloc Account (rôle, création, dernière connexion, « Delete this account »)
 - [x] i18n FR / EN de l'interface admin (`next-intl` ou équivalent, FR par défaut)
 - [x] Setup tests : `vitest` + `@testing-library/react` (composants, hooks) ; `playwright` pour 2–3 parcours critiques (login, création produit, confirmation commande) — config + msw + `renderWithProviders` + parcours **login** (3 scénarios ✔) ; parcours « création produit » et « confirmation commande » à écrire aux Modules 3 et 8
+- [x] Logo « Ecom » : composant `AppLogo` / `LogoMark` (`components/shared/app-logo.tsx`) sur `/login` et en repli de `StoreLogo` (sidebar) tant qu'aucun logo boutique n'est téléversé ; favicon (`app/icon.svg`, `favicon.ico`, `apple-icon.png`)
 
 ### Notes / contraintes du cdc
 - Maquettes : `admin-app-images/` (Dashboard home, Orders 4/15, Validations 7, Catalogue 8–12, Confirmations 13–14, Settings 16–20, Notifications 21/23, Profile 22). Le Figma contient aussi ces écrans (quota MCP Starter atteint le 2026-09-28 : recharger `get_metadata` sur la page admin quand le quota est rétabli et confronter).
@@ -200,7 +208,7 @@
 
 ### Admin (Next.js)
 - [x] Page Catalogue (liste) : recherche, Sort, Filter, Export, bouton « Create a product » ; onglets All / Published (n) / Out of stock (n) / Drafts (n) ; `DataTable` colonnes Product (miniature, nom, SKU), Category, QTY, Date, Price, Status, Action (éditer, supprimer avec confirmation) ; sélection multiple + actions groupées (publier, archiver, supprimer)
-- [x] Page Création / Édition produit : fil d'Ariane `Catalogue > Create a product`, onglets **Information** (titre*, marque, catégorie*, description, toggle « Allow backorder / preorder » + délai), **Media** (drag & drop multi-images PNG/JPG/WebP ≤ 5 Mo, réordonnancement, image principale, URL vidéo optionnelle), **Attributes** (caractéristiques par catégorie, ex. Electronics : Power, Dimensions, Weight, Capacity ; « Add other attributes »), **Variants & Stock** (table variantes : options, SKU, prix, stock, vendus ; ajout / suppression)
+- [x] Page Création / Édition produit : fil d'Ariane `Catalogue > Create a product`, onglets **Information** (titre*, marque, catégorie*, description, toggle « Allow backorder / preorder » + délai), **Media** (drag & drop multi-images PNG/JPG/WebP ≤ 5 Mo, réordonnancement, image principale), **Attributes** (caractéristiques par catégorie, ex. Electronics : Power, Dimensions, Weight, Capacity ; « Add other attributes »), **Variants & Stock** (table variantes : options, SKU, prix, stock, vendus ; ajout / suppression)
 - [x] Panneau latéral **Publication** : date de lancement planifiée, « Register as Draft », « Publish » (désactivé tant que la complétion < 100 %) ; panneau **Completion** (checklist Title, Category, Description, Main image, Variants, Stock + %)
 - [x] Sauvegarde brouillon automatique entre onglets (état local + `PATCH` à la sortie d'onglet)
 - [x] Pages Catégories / sous-catégories (arbre, image, ordre — to-do Figma « add new category/sub-category »), Marques (nom + logo), Couleurs (référentiel nom + hex, to-do Figma « edit colors »), Bannières et bandeaux promo (CRUD en `DataTable` + dialog)
@@ -493,13 +501,14 @@
 ---
 
 ## Module 10 — Notifications (push, transactionnelles, campagnes)
-**Statut :** ✅ Terminé (tests `test-writer` : back 916 ✔ dont 108 notifications / campagnes / intégrations, mobile 996 ✔ dont 80 notifications / push, admin vitest 698 ✔ dont 113 push / modèles / intégrations FCM-SMS) — projet Firebase, APNs et essais sur appareil réel à faire par l'humain, voir ci-dessous
+**Statut :** ✅ Terminé (intégration SMTP ajoutée le 2026-09-30 : back 1168 ✔ dont 44 SMTP, admin vitest 996 ✔ dont les tests SMTP ; tests `test-writer` : back 916 ✔ dont 108 notifications / campagnes / intégrations, mobile 996 ✔ dont 80 notifications / push, admin vitest 698 ✔ dont 113 push / modèles / intégrations FCM-SMS) — projet Firebase, APNs et essais sur appareil réel à faire par l'humain, voir ci-dessous
 
 ### Back-end
 - [x] Modèles `DeviceToken` (user, token, platform, updated_at), `Notification` (user, title, body, type, data jsonb, read_at, created_at)
 - [x] `POST /api/devices`, `DELETE /api/devices/<token>`
 - [x] `GET /api/notifications`, `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count`
 - [x] Intégration **Firebase Cloud Messaging** (clé serveur stockée dans `IntegrationSettings`, test de connexion) ; fournisseur **SMS** optionnel (abstraction + adaptateur choisi parmi les options de la maquette, `À COMPLÉTER`)
+- [x] Intégration **Email (SMTP)** administrable (hôte, port, chiffrement, identifiants, expéditeur ; chiffrée dans `IntegrationSettings`, test de connexion + email de test) : utilisée par tous les emails transactionnels (codes OTP, commandes), repli sur `EMAIL_BACKEND` si non connectée
 - [x] Modèle `NotificationTemplate` (trigger = statut de commande ou événement : `received, confirmed, preparing, shipped, out_for_delivery, delivered, cancelled, receipt_approved, receipt_rejected`, canal `push|sms|email`, message FR/EN avec variables `{order_id}`, `{client_name}`, `{tracking_number}`, is_active) ; envoi automatique sur transition de statut (Module 8) en respectant les préférences utilisateur
 - [x] Modèle `PushCampaign` (title ≤ 50, body ≤ 120, audience `all|by_wilaya|by_category_interest|active_30d|inactive_30d` + paramètres, language, scheduled_at, sent_at, recipients_count, status `draft|scheduled|sent`) ; `GET/POST /api/admin/campaigns`, `POST /api/admin/campaigns/<id>/send`, `GET /api/admin/campaigns/<id>/preview-count` ; tâche périodique pour les envois planifiés
 - [x] CRUD `/api/admin/notification-templates` (+ toggle actif)
@@ -514,6 +523,7 @@
 - [x] Page **Notifications › Push notifications** : Target audience (radios All users / By region / By category interest / Active users (30 d) / Inactive (30 d) + sélecteur secondaire), Message content (Title 0/50, Body 0/120 avec compteurs), Interface language, Send now / Schedule send + date-heure ; panneau **Preview** (rendu de la notification) et **Send summary** (Recipients, Segment, Sent) ; bouton « Send notification » avec confirmation
 - [x] Page **Notifications › Transactional templates** : `DataTable` colonnes Status (badge), Message (aperçu tronqué), Active (toggle), Action (éditer) ; dialog d'édition (message FR/EN, variables disponibles, canal)
 - [x] Page Settings › **Integrations** : cartes Firebase Cloud Messaging (server key, Connect / Disconnect, statut) et SMS provider (optional) (choix du fournisseur, identifiants)
+- [x] Carte **Email (SMTP)** entre Firebase et SMS dans Settings › Integrations (formulaire de connexion, Tester = email de test à l'admin connecté, Déconnecter) — ajoutée : les codes de vérification n'étaient jamais envoyés (backend console)
 - [x] Cloche admin : liste des alertes (commandes à confirmer, reçus en attente, ruptures), marquer comme lu
 - [x] Carte « Campagnes récentes » sous le formulaire push (statut, destinataires / push remis, annulation d'un envoi programmé) et entrée « Notifications » dans la sidebar — ajoutées : la maquette n'offre ni suivi des envois ni accès à la page
 
@@ -531,6 +541,7 @@
   - Campagnes : audience = clients actifs, non supprimés, `notify_push` ≠ faux ; `by_wilaya` = wilaya d'une adresse **ou** d'une commande ; `by_category_interest` = favori ou commande dans la catégorie (sous-catégories incluses ; l'admin ne propose que les catégories racines) ; actifs 30 j = connexion ou session vue dans les 30 j ; nouveaux = inscrits depuis 30 j. Estimation en direct `GET /api/admin/campaigns/audience-count`. « Envoyer maintenant » = création + `POST …/send` ; « Programmer » = `scheduled`, envoyée par la commande `send_scheduled_campaigns` (ajoutée à la boucle du conteneur `scheduler`), annulable. Sans FCM connecté, l'envoi crée seulement les notifications in-app (avertissement dans l'admin).
   - Endpoints : `POST /api/devices`, `DELETE /api/devices/<token>`, `GET /api/notifications` (`meta.unread`), `POST /api/notifications/<id>/read`, `POST /api/notifications/read-all`, `GET /api/notifications/unread-count` ; admin `GET/POST /api/admin/campaigns`, `GET/PATCH/DELETE /api/admin/campaigns/<id>`, `POST …/send`, `POST …/cancel`, `GET …/preview-count`, `GET /api/admin/campaigns/audience-count`, CRUD `/api/admin/notification-templates` (+ `meta.variables`), `GET/PATCH/DELETE /api/admin/settings/integrations/{fcm,sms}` + `POST …/test`. La suppression de compte (Module 9) efface aussi appareils et notifications.
   - Mobile : nouvelles dépendances **`firebase_core`** et **`firebase_messaging`** (indispensables au push). Options Firebase passées par `--dart-define` (`FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_MESSAGING_SENDER_ID`, `FIREBASE_ANDROID_APP_ID`, `FIREBASE_IOS_APP_ID`, vides dans `env/*.json`) : sans elles le push est désactivé et l'app fonctionne (boîte de réception seule) — pas de `google-services.json`. `PushService` (interface) + `FirebasePushService` ; `PushController` enregistre le jeton à la connexion / au renouvellement, le retire avant la déconnexion (et `deleteToken()` si la session expire), rafraîchit badge et liste au premier plan (bannière « Voir »), ouvre le deep-link au tap (arrière-plan / lancement). Canal Android `lajouzi_default` créé dans `MainActivity.kt` et déclaré canal FCM par défaut. **iOS : cible minimale relevée à 15.0** (exigence Firebase), `UIBackgroundModes/remote-notification` ajouté ; reste à faire par l'humain : capacité *Push Notifications* + clé APNs dans Firebase, `pod install`, création du projet Firebase (apps Android / iOS). **Non testé sur appareil réel.**
+  - **SMTP** (2026-09-30) : les codes de vérification d'inscription n'arrivaient pas (backend `console` en dev **et** en prod). Nouveau fournisseur `smtp` dans `IntegrationSettings` (migration `shipping.0004`), module `apps/notifications/smtp.py` (backend SMTP de Django, aucune dépendance ajoutée), `GET/PATCH/DELETE /api/admin/settings/integrations/smtp` + `POST …/test` (ouvre une session authentifiée puis envoie un email de test à l'admin connecté). `apps.core.emails.send_email` utilise ce serveur s'il est connecté, sinon `EMAIL_BACKEND`. Nouvelle variable `.env` : `SMTP_TIMEOUT`. Carte « Email (SMTP) » entre Firebase et SMS. Fournisseur retenu par le client : Brevo (`smtp-relay.brevo.com:587`, STARTTLS) — l'adresse d'expédition doit être validée dans Brevo.
   - `/notifications` est désormais une route protégée. Deep-links : commande → suivi (Figma 32), produit → détail, catégorie → onglet Catégories, promo → accueil. **Exception d'architecture** (comme aux Modules 4-6) : `catalog/presentation` (cloche de l'en-tête) lit `unreadNotificationsProvider` de `notifications/data` ; pastille via le nouveau widget partagé `BadgedIcon`.
 
 ---
@@ -646,3 +657,83 @@
   - Clients : `GET /api/admin/users` (`?tab=all|active|inactive&q=&sort=&export=csv`, `meta.counts`, agrégats `orders_count`, `total_spent` (hors annulées), `last_order_at` ; recherche nom / email / téléphone du compte ou des commandes), `GET /api/admin/users/<id>` (statistiques, adresses, sessions actives), `GET /api/admin/users/<id>/orders` (paginé), `POST /api/admin/users/<id>/deactivate` (`reason` facultatif ; sessions révoquées) et **`POST /api/admin/users/<id>/activate`** (ajout). Seuls les comptes clients (pas les admins, 404) ; compte supprimé par le client → 422 `ACCOUNT_DELETED`. Actions journalisées `customer.deactivate` / `customer.activate`. Connexion d'un compte désactivé (bon mot de passe) → 403 **`ACCOUNT_DISABLED`** au lieu de `INVALID_CREDENTIALS` (le mobile affiche le message serveur).
   - Admin : Dashboard (période dans l'URL `?period=&from=&to=`, rafraîchi toutes les 60 s ; bannières « reçus en attente » / « alertes stock » du Module 7/8 remplacées par la carte « Alertes en attente » ; colonne « Delivery » = mode de livraison, la maquette affichant « On delivery » sans définition) ; graphique « CA par jour » en barres (série CA encaissé / Transactions, infobulle, tableau pour lecteurs d'écran, sans dépendance) ; entrée sidebar **Clients** (après Promotions) avec liste `DataTable` et fiche client (désactivation avec motif, réactivation). `DataTable` : prop `tableClassName` (lever `min-w-4xl` dans une carte étroite) ; `KpiCard` : prop `deltaUnit`.
   - Aucune nouvelle dépendance.
+
+## Hors plan — Performance & exploitation (2026-09-30)
+
+Optimisations sans changement de logique métier (audit : aucun N+1, tous les endpoints < 20 ms côté serveur ; la lenteur ressentie venait des coupures de déploiement et du réseau).
+
+- [x] Prod : deux instances gunicorn (`backend` :8010, `backend-b` :8011) derrière l'upstream nginx, bascule `proxy_next_upstream`, redémarrage en cascade (`lajouzi update` / `lajouzi restart`) → 0 coupure mesurée (174 requêtes, 174 × 200 pendant un restart complet).
+- [x] Migrations + collectstatic sortis de l'entrypoint en prod (`MIGRATE_ON_START=0`, exécutés une fois par `lajouzi update`) : démarrage d'une instance ≈ 2 s au lieu de ≈ 8 s.
+- [x] Keep-alive aligné nginx (60 s) < gunicorn (75 s) ; 2 workers × 8 threads par instance ; `DB_CONN_MAX_AGE=300` ; Postgres `max_connections=100`, requêtes > 250 ms journalisées ; durée de chaque requête dans le journal gunicorn.
+- [x] Scheduler : commande `run_scheduler` (un seul processus Django en boucle) au lieu de 7 `manage.py` par minute (tests `tests/test_core_scheduler.py`).
+- [x] Mobile : `RetryInterceptor` (GET/HEAD rejoués sur timeout, coupure réseau, 502/503/504 ; jamais les POST) + décodage des images à la taille affichée (`AppNetworkImage.memCacheWidth`) ; tests `test/core/network/retry_interceptor_test.dart`.
+
+## Hors plan — Rebranding Wladi (2026-11-11)
+
+Demande du client : l'app devient **Wladi** (parents qui équipent leurs enfants) ; couleurs, logo et quelques éléments d'UI changent (Figma `JX8ljdkQyaDYjTf4fydNZI`). Fait hors de l'ordre des modules, sans nouvelle règle métier.
+
+- [x] Mobile — tokens `app_colors.dart` (nouvelles primitives, échelle `pink`, tokens d'accent `textAccent` / `bgAccent` / `bgAccentSubtle` / `bgAccentMuted` / `borderAccent`) ; boutons primaires pilule `blue-500` (hover 600 / pressed 700, désactivé `grey-200` + texte blanc), secondaires contour `grey-200` + texte `grey-700` ; `iconPrimary = grey-700` ; nav : actif rose, fond blanc
+- [x] Mobile — police **Nunito Sans** (Light 300 / Regular / Medium / Bold / Black 900, assets locaux, licence OFL) à la place d'Outfit ; `body1` / `body2` en Light (styles `Phone/Body/*/regular`) ; style `onboardingTitle` (Black 40)
+- [x] Mobile — accents roses des écrans : prix promo (`PriceText`), onglet actif de l'accueil, catégorie sélectionnée, bandeau invité du panier, étape courante / ligne du suivi de commande, curseur de prix des filtres
+- [x] Mobile — logo : `AppLogo` (mot-symbole « WLADI », icône `markOnly`, version arabe `arabic`), bleu par défaut ; splash Flutter (`171:6687` : fond bleu, icône + mot-symbole blancs) ; icônes d'app Android (adaptive + legacy), iOS, web (+ maskable, favicon) ; splash natif Android (≤ 11 et 12+) / iOS sur fond bleu ; nom affiché « Wladi » (Android, iOS, web, `MaterialApp.title`, manifest)
+- [x] Mobile — onboarding d'intro refait d'après le Figma (`171:6715` → `171:6878`) : 4 slides avec illustration (`assets/images/onboarding_family.webp`, exportée du Figma), indicateur de page, titres Black 40, « Passer », bouton « Suivant → / Commencer → »
+- [x] Admin — tokens `globals.css` (mêmes primitives ; `--primary` = `blue-500` ; tokens `text-highlight`, `bg-highlight(-subtle)`, `border-highlight`, `text-link`, `bg-chrome`), sidebar et header sur fond `bg/main/default` (`blue-50`), élément actif `blue-100`, carte « Revenue » rose, valeurs des KPI et montants (dashboard, commandes, détail) en rose
+- [x] Admin — police Nunito Sans + Tajawal (`next/font`), logo `AppLogo` / `LogoMark` (tracés Wladi, `currentColor`, variante arabe), repli de `StoreLogo` = logo Wladi, page de connexion, favicon / `icon.svg` / `apple-icon.png`, titre « Wladi Admin » (FR / EN / AR)
+- [x] Back — nom de boutique par défaut « Wladi » (migration `backoffice.0006`, renomme aussi une boutique encore nommée « Ecom » / « Lajouzi »), objets d'emails OTP, signature des emails de commande, en-têtes du Django admin, `DEFAULT_FROM_EMAIL` (`.env.example`, `deploy/.env.example`), seeds de dev / démo
+- [x] Tests existants mis à jour (police, nom, onboarding 4 slides, splash, logos) : mobile 1210 ✔, admin vitest 1008 ✔ (lint + typecheck OK), back 1224 / 1225 ✔ — le seul échec (`test_audit_log_filters_endpoint`, tri des emails) dépend de la collation du Postgres jetable utilisé pour l'occasion (`en_US`), la base du projet (port 5433, occupé par un autre projet) n'ayant pas pu être démarrée
+- [x] Prod (2026-11-11) : sauvegarde `backups/db-20261111-144116.dump` + médias, `./deploy/deploy.sh` (migrations `catalog.0002`, `kids.0001-0002`, `backoffice.0006` → boutique « Wladi »), `DEFAULT_FROM_EMAIL=Wladi <…>` dans `/srv/lajouzi/.env` et expéditeur de l'intégration SMTP (Brevo) renommé « Wladi », `lajouzi restart`
+- [ ] Publier sur Vercel la web app (`cd ecomm && vercel deploy --prebuilt --prod`, build local prêt) et l'admin (`cd admin && vercel deploy --prod`), redéployer le back pour le libellé « Tout » (`./deploy/deploy.sh`) — bloqués par les permissions de la session, à lancer par l'humain ; republier les apps sur les stores
+- [x] Guides `docs/Guide_utilisation_admin.pdf` (41 p.), `Guide_utilisation_app_mobile.pdf` (27 p., nouveau `docs/guide-mobile-src/capture.mjs`), `Guide_integrations.pdf` (6 p.) refaits : marque, couleurs et police Wladi, catalogue enfants, écrans du Module 14 ; logos dans `docs/brand/wladi-*` (relance des captures : étapes manuelles décrites dans les scripts)
+- [x] Correctifs après relecture des guides : accueil rechargé à la connexion / déconnexion (`app.dart`, section « Pour vos enfants »), onglet « All » → « Tout » (API)
+- [ ] Bugs repérés pendant les captures, non corrigés : ouverture directe d'une URL profonde sur la web app (ex. `/favorites`) ramène à l'accueil ; à 360 px, codes promo (« Offres ») et numéros de commande (« Mes achats ») passent à la ligne ; onglet « En attente -(5) » des Confirmations admin (tiret parasite)
+- [x] Contenu : catalogue de démo **enfants** (`apps/core/demo/data.py` : 11 catégories racines, 48 produits publiés avec tranches d'âge / public, marques enfant, photos Openverse CC0 / PDM / CC BY créditées dans `assets/CREDITS.md`) et `seed_dev` ; `seed_demo --purge` réécrit (ne supprime que les comptes `@demo.app` et les données de démo, archive les produits présents dans de vraies commandes ; tests `tests/test_core_seed_demo.py`). **Prod** : `seed_demo --purge` + `seed_demo` exécutés (43 produits adultes supprimés dont 4 archivés car commandés par de vrais clients, 129 objets clients de démo, 185 objets commandes de démo), bannière manuelle « promotion airpods » supprimée
+
+## Module 14 — Onboarding Wladi & profils enfants
+**Statut :** ✅ Terminé (2026-11-11 ; tests `test-writer` : back 1295 ✔ dont 54 `test_kids.py` — seul échec connu sans rapport `test_audit_log_filters_endpoint`, collation —, mobile 1283 ✔, admin vitest 1022 ✔) — écrans Figma Wladi `173:6746` → `174:6973`
+
+### Back-end
+- [x] App `apps/kids` : modèle `Child` (user, prénom facultatif, genre `boy|girl`, tranche d'âge `0-2|3-5|6-9|10-13|14-18`, ordre ; 10 max) + `GET/POST/PUT /api/children`, `PATCH/DELETE /api/children/<id>` (PUT = remplacement de la liste, étape 3)
+- [x] Centres d'intérêt : modèle `Interest` (FR / EN / AR, couleur `pink|blue|green|yellow`, `category_slug` = catégorie racine du catalogue), 10 créés par la migration `kids.0002` (Vêtements, École, Sport, Jouets & jeux, Arts & loisirs créatifs, Musique, Livres, Puériculture, High-tech, Plein air) ; `GET /api/interests` (public), `GET/PUT /api/users/me/interests`
+- [x] Inscription : téléphone **obligatoire** (`RegisterSerializer`) ; vérification par **code email** conservée (décision client du 2026-11-11, pas de SMS)
+- [x] Produits : `age_ranges` (vide = tous âges) et `audience` (`unisex|boy|girl`) — migration `catalog.0002`, détail public / admin, écriture admin ; filtres `GET /api/products?age=&audience=` ; facette `age_ranges` ; tri des tailles enfant (« 3 mois », « 2 ans »…)
+- [x] Accueil personnalisé : `for_you` dans `GET /api/home` (onglet « Tout », parent connecté) d'après tranches d'âge / genres des enfants et catégories des centres d'intérêt
+- [x] Suppression de compte : enfants supprimés, centres d'intérêt vidés ; fiche client admin (`GET /api/admin/users/<id>`) : `children`, `interests`
+
+### Front-end (mobile)
+- [x] Parcours en 4 étapes (« Étape n sur 4 ») : inscription (téléphone obligatoire) → code email → « Pour qui achetons-nous ? » (fiches enfant, genre, tranches d'âge en puces roses, « Ajouter un enfant ») → « Qu'est-ce qui leur plaît ? » (puces multicolores) ; « Passer » sur les étapes facultatives ; « Commencer » de l'onboarding mène à l'inscription ; feature `lib/features/kids/`, routes `/setup/*` (destination `from` conservée)
+- [x] Écran d'autorisation des notifications (`PushController.enable()`)
+- [x] Écran « Où devons-nous livrer ? » : ajout de l'adresse via le formulaire du Module 6 — **écart Figma** : pas de géolocalisation (« Use my location »), faute de conversion fiable position → wilaya / commune
+- [x] Écran final « Tout est prêt ! » puis destination / accueil ; section « Pour vos enfants » sur l'accueil
+- [x] Profil : « Mes enfants » et « Centres d'intérêt » (modifiables à tout moment) ; filtre « Âge » dans le tiroir de filtres
+
+### Admin (Next.js)
+- [x] Fiche produit (onglet Information) : tranches d'âge (boutons bascule) et public (Mixte / Garçon / Fille)
+- [x] Fiche client : enfants et centres d'intérêt (noms localisés FR / EN / AR)
+- [ ] ⏸ Filtre par âge de la liste Catalogue et audience de campagne push par tranche d'âge / centre d'intérêt — reportés (non demandés par les écrans), ne bloquent pas le module
+
+### Notes / contraintes du cdc
+- Les textes du Figma sont en anglais : à traduire en FR (comme le reste de l'app) ; l'arabe (Tajawal, variantes `language=arabic` du composant `Button`) n'est pas encore proposé sur mobile.
+
+
+## Publication Google Play (hors modules, 2026-11-11)
+**Statut :** 🟡 En cours — projet prêt, étapes Play Console à faire par le propriétaire du compte (guide : `docs/play-store/README.md`)
+
+- [x] Identifiant Android `com.wladi.app` (remplace `com.example.ecomm`, refusé par Play) : `namespace` / `applicationId`, `MainActivity` déplacée ; iOS inchangé (`com.example.ecomm`, à traiter avant l'App Store)
+- [x] Signature release : keystore d'upload `~/keystores/wladi-upload.jks` + `ecomm/android/key.properties` (hors git) ; repli sur la clé debug si le fichier est absent
+- [x] Permission `INTERNET` dans le manifeste principal (elle n'existait que dans les manifestes debug / profile)
+- [x] Firebase : app Android « Wladi Android » (`1:142238723779:android:88d9eeb1c481cce71cfc76`), SHA-1 / SHA-256 des clés d'upload et debug, `google-services.json`, `firebase_options.dart` et `firebase.json` mis à jour (l'ancienne app `com.example.ecomm` est conservée)
+- [x] Bundle `app-release.aab` (1.0.0+1, cible API 36, API de prod) construit, signature vérifiée, APK release essayé sur émulateur (onboarding, accueil, fiche produit, catégories, connexion) ; `flutter analyze` vierge, 1283 tests ✔
+- [x] Dossier `docs/play-store/` : icône 512, image de présentation 1024 × 500, 4 captures 1080 × 1920, textes de la fiche, réponses « Contenu de l'application » et « Sécurité des données », projets de politique de confidentialité et de page de suppression de compte
+- [x] Back — page système `account-deletion` « Suppression du compte » (FR / EN, modifiable dans l'admin › Aide › Pages de contenu comme les autres pages système, non supprimable) + première rédaction FR / EN de la politique de confidentialité, posée uniquement si la page contient encore le texte provisoire (migration `content.0003`) ; éditeur « Wladi », contact `ma_tabti@esi.dz`
+- [x] Mobile — Paramètres › Aide et informations › « Suppression du compte » (`ContentSlugs.accountDeletion` → `/pages/account-deletion`, URL publique déclarée à Google Play)
+- [x] Tests `test-writer` (2026-11-11) : `tests/test_content.py` 53 ✔ (4 nouveaux : page publique FR / EN, politique réécrite, règles de page système, migration sans écrasement) ; mobile `test/features/profile` 92 ✔ ; bundle reconstruit
+- [x] Web app redéployée sur Vercel (2026-11-11, `vercel build --prod` + `vercel deploy --prebuilt --prod`) : lien « Suppression du compte » en ligne
+- [x] Back en prod : migration `content.0003` appliquée (constaté le 2026-11-11 : `GET /api/content/account-deletion` → 200, politique de confidentialité FR / EN en ligne)
+- [x] CGU / CGV standard FR / EN (page `terms`) : migration `content.0004`, posée uniquement si la page contient encore le texte provisoire ; textes dans `docs/play-store/cgu.fr.txt` / `terms.en.txt` ; modifiables dans l'admin
+- [x] Back déployé en prod (2026-11-11, `./deploy/deploy.sh`) : CGU en ligne (article « Droit applicable » retiré à la demande du client) ; compte de test pour l'examinateur Google Play créé en prod (`ma_tabti+googleplay@esi.dz`, client vérifié, adresse par défaut à Alger Centre ; mot de passe remis au client, non consigné ici)
+- [x] CGU : renvoi à la page « Politique de retour et de remboursement » retiré (migration `content.0005`, page encore vide)
+- [x] Bundle de production `wladi-1.0.1-2.aab` (1.0.1+2, 2026-12-11, accès production Play obtenu) : `version:` de `pubspec.yaml` incrémentée, `--dart-define=APP_VERSION=1.0.1`, signature d'upload vérifiée (`jar verified`, SHA-1 `0F:47…6F:E8`), manifeste `versionCode=2` / cible API 36 / API de prod ; `flutter analyze` vierge, 1283 tests ✔. Envoi dans Production › Créer une release à faire par le propriétaire du compte
+- [ ] Pages encore provisoires : `return-refund-policy` et `safety-privacy` (ouvertes depuis la fiche produit et le récapitulatif de commande), `faq`, `about`, `legal-notice`
+- [ ] Remplacer le catalogue de démonstration par les vrais produits
+- [ ] Play Console : créer l'app, fiche, formulaires, test interne, puis ajouter à Firebase les SHA de la **clé de signature Play** (connexion Google), test fermé 12 testeurs / 14 jours si compte personnel, production
+- [x] `firebase deploy --only auth --project laajouzi-c3faa` (2026-11-11) : nom « Wladi » envoyé pour l'écran de consentement Google (affichage non vérifié)

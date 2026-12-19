@@ -1,5 +1,5 @@
 name: ecomm
-description: "Application mobile e-commerce Lajouzi."
+description: "Wladi : application mobile pour habiller et équiper les enfants."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.11.4
@@ -50,6 +50,9 @@ dependencies:
   url_launcher: ^6.3.2
   firebase_core: ^4.15.0
   firebase_messaging: ^16.7.0
+  firebase_auth: ^6.7.0
+  google_sign_in: ^7.2.0
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -79,15 +82,23 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/icons/
+    - assets/images/
+
   fonts:
-    - family: Outfit
+    - family: Nunito Sans
       fonts:
-        - asset: assets/fonts/Outfit-Regular.ttf
+        - asset: assets/fonts/NunitoSans-Light.ttf
+          weight: 300
+        - asset: assets/fonts/NunitoSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Outfit-Medium.ttf
+        - asset: assets/fonts/NunitoSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Outfit-Bold.ttf
+        - asset: assets/fonts/NunitoSans-Bold.ttf
           weight: 700
+        - asset: assets/fonts/NunitoSans-Black.ttf
+          weight: 900
 
   # To add assets to your application, add an assets section, like this:
   # assets:

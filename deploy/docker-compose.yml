@@ -1,0 +1,156 @@
+# Pile de production Lajouzi (VPS). Copie de ce dossier = /srv/lajouzi.
+#
+#   nginx (hote, TLS) --> 127.0.0.1:${BACKEND_PORT}   --> backend   (gunicorn, non-root)  } deux instances identiques :
+#                     --> 127.0.0.1:${BACKEND_PORT_B} --> backend-b (gunicorn, non-root)  } redemarrage en cascade = 0 coupure
+#                                                       |-- db (Postgres 17)   } reseau Docker
+#                                                       |-- redis (cache)      } interne uniquement
+#                                                       `-- scheduler (taches periodiques, un seul processus Django)
+#
+# Tout ce qui est persistant est un dossier local (bind mount) => migrer = copier /srv/lajouzi :
+#   ./data/postgres  donnees Postgres      ./media  fichiers envoyes      ./static  collectstatic (servi par nginx)
+#   ./backups        dumps quotidiens      ./secrets  fichiers sensibles (ex. compte de service FCM)
+name: lajouzi
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
+x-backend: &backend
+  image: lajouzi-backend:prod
+  build:
+    context: ./backend
+    dockerfile: Dockerfile.prod
+    args:
+      APP_UID: ${APP_UID:-1500}
+      APP_GID: ${APP_GID:-1500}
+  env_file: .env
+  # Les migrations et collectstatic sont executes une seule fois par `lajouzi update`
+  # (conteneur ephemere) : les instances demarrent donc en ~2 s et servent aussitot.
+  environment:
+    MIGRATE_ON_START: "0"
+  restart: unless-stopped
+  stop_grace_period: 20s
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  tmpfs: [/tmp]
+  logging: *logging
+  networks: [internal]
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+# gthread : chaque worker sert GUNICORN_THREADS requetes en parallele (I/O DB / Redis).
+# keep-alive 75 s > keepalive_timeout 60 s de l'upstream nginx : nginx ne reutilise jamais
+# une connexion que gunicorn aurait deja fermee. Le journal d'acces inclut la duree (ms).
+x-gunicorn-command: &gunicorn >
+  gunicorn config.wsgi:application
+    --bind 0.0.0.0:8000
+    --workers ${GUNICORN_WORKERS:-2}
+    --threads ${GUNICORN_THREADS:-8}
+    --worker-class gthread
+    --preload
+    --worker-tmp-dir /dev/shm
+    --max-requests 2000 --max-requests-jitter 200
+    --timeout 60 --graceful-timeout 30 --keep-alive 75
+    --forwarded-allow-ips '*'
+    --access-logfile - --error-logfile - --log-level info
+    --access-logformat '%(h)s "%(r)s" %(s)s %(b)s %(M)sms "%(a)s"'
+
+x-backend-volumes: &backend_volumes
+  - ./static:/app/staticfiles
+  - ./media:/app/media
+  - ./secrets:/run/secrets:ro
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: .env
+    # Reglages pour un VPS partage (3 vCPU / 6 Go) : Postgres garde ~1 Go pour lui.
+    command: >
+      postgres
+        -c shared_buffers=384MB
+        -c effective_cache_size=1GB
+        -c work_mem=8MB
+        -c maintenance_work_mem=128MB
+        -c wal_buffers=16MB
+        -c max_connections=100
+        -c random_page_cost=1.1
+        -c effective_io_concurrency=200
+        -c checkpoint_completion_target=0.9
+        -c max_wal_size=1GB
+        -c min_wal_size=256MB
+        -c log_min_duration_statement=250
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    shm_size: 128mb
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { memory: 1024M }
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru --save "" --appendonly no
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt: [no-new-privileges:true]
+    logging: *logging
+    networks: [internal]
+    deploy:
+      resources:
+        limits: { memory: 192M }
+
+  backend:
+    <<: *backend
+    # Expose uniquement sur l'hote (loopback) : seul nginx y accede.
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8010}:8000"
+    command: *gunicorn
+    volumes: *backend_volumes
+    deploy:
+      resources:
+        limits: { memory: 768M }
+
+  # Seconde instance identique : nginx repartit la charge sur les deux et bascule sur
+  # l'autre quand l'une redemarre (`lajouzi update` / `lajouzi restart` en cascade).
+  backend-b:
+    <<: *backend
+    ports:
+      - "127.0.0.1:${BACKEND_PORT_B:-8011}:8000"
+    command: *gunicorn
+    volumes: *backend_volumes
+    deploy:
+      resources:
+        limits: { memory: 768M }
+
+  # Taches periodiques (publication planifiee, recus, confirmations, Yalidine, campagnes, promos, rapport) :
+  # un seul processus Django qui boucle (`run_scheduler`) au lieu de 7 demarrages de manage.py par minute.
+  scheduler:
+    <<: *backend
+    command: ["python", "manage.py", "run_scheduler", "--interval", "${SCHEDULER_INTERVAL:-60}"]
+    volumes:
+      - ./media:/app/media
+      - ./secrets:/run/secrets:ro
+    healthcheck:
+      disable: true
+    depends_on:
+      backend: { condition: service_healthy }
+    deploy:
+      resources:
+        limits: { memory: 512M }
+
+networks:
+  internal:
+    driver: bridge

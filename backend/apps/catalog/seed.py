@@ -1,4 +1,4 @@
-"""Donnees de demo du catalogue (appelees par `manage.py seed_dev`, idempotent).
+"""Donnees de demo du catalogue Wladi, enfants 0-18 ans (`manage.py seed_dev`, idempotent).
 
 Les images sont generees (aplats de couleur) pour ne dependre d'aucun fichier externe.
 """
@@ -25,74 +25,102 @@ from .models import (
 
 COLORS = [
     ("Noir", "#1A1A1A"), ("Blanc", "#FAFAFA"), ("Bleu", "#2AA4E7"), ("Rouge", "#E53935"),
-    ("Vert", "#43A047"), ("Beige", "#D7C4A3"), ("Gris", "#9E9E9E"), ("Marron", "#6D4C41"),
+    ("Vert", "#43A047"), ("Rose", "#F48FB1"), ("Jaune", "#F2C94C"), ("Gris", "#9E9E9E"),
+    ("Beige", "#D7C4A3"), ("Marron", "#6D4C41"),
 ]
 
-BRANDS = ["Lacoste", "Levi's", "Zara", "Nike", "Samsung", "Apple", "Xiaomi", "Swarovski"]
+BRANDS = ["LEGO", "Playmobil", "Kiabi", "Okaïdi", "Decathlon", "Nike Kids", "Maped",
+          "Faber-Castell", "Chicco", "Usborne"]
 
-# (racine, mise en avant, [sous-categories])
+# Categories racines Wladi (slugs references par les centres d'interet, `apps.kids`).
+# (slug, nom, mise en avant, [(slug, nom), ...])
 CATEGORIES = [
-    ("Women's", True, ["Dresses", "Tops", "Jeans", "Skirts"]),
-    ("Men's", True, ["T-shirts", "Polos", "Jeans", "Pants", "Jackets"]),
-    ("Electronics", True, ["Smartphones", "Laptops", "Headphones", "Accessories"]),
-    ("Jewelry & Accessories", True, ["Necklaces", "Watches", "Bags"]),
-    ("Shoes", True, ["Sneakers", "Boots", "Sandals"]),
-    ("Home", False, ["Decor", "Kitchen"]),
+    ("clothing", "Vêtements", True, [("clothing-baby", "Bébé"),
+                                     ("clothing-tshirts", "T-shirts & polos"),
+                                     ("clothing-pants", "Pantalons & jeans"),
+                                     ("clothing-dresses", "Robes & jupes"),
+                                     ("clothing-jackets", "Vestes & manteaux")]),
+    ("shoes", "Chaussures", True, [("shoes-sneakers", "Baskets"), ("shoes-boots", "Bottes")]),
+    ("school", "École", True, [("school-bags", "Cartables & sacs à dos"),
+                               ("school-supplies", "Fournitures scolaires")]),
+    ("toys", "Jouets & jeux", True, [("toys-building", "Construction"),
+                                     ("toys-plush", "Peluches"),
+                                     ("toys-games", "Jeux de société & puzzles")]),
+    ("sports", "Sport", True, [("sports-football", "Football"),
+                               ("sports-bikes", "Vélos & trottinettes")]),
+    ("arts-crafts", "Arts & loisirs créatifs", True, [("arts-drawing", "Dessin & coloriage")]),
+    ("books", "Livres", True, [("books-picture", "Albums & imagiers")]),
+    ("music", "Musique", False, [("music-instruments", "Instruments")]),
+    ("baby-care", "Puériculture", True, [("baby-strollers", "Poussettes"),
+                                         ("baby-feeding", "Repas")]),
+    ("tech", "High-tech", False, [("tech-audio", "Casques & audio")]),
+    ("outdoor", "Plein air", False, [("outdoor-play", "Jeux d'extérieur")]),
 ]
 
-CLOTHING_SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
+KID_SIZES = ["4 ans", "6 ans", "8 ans", "10 ans", "12 ans"]
 
-# nom, (racine, sous-categorie), marque, prix, prix barre, vendus, note, (tailles, couleurs),
-# stock par variante, extras
+# nom, sous-categorie, marque, prix, prix barre, vendus, note, (tailles, couleurs),
+# stock par variante, tranches d'age, public, extras
 PRODUCTS = [
-    ("Polo classique piqué", ("Men's", "Polos"), "Lacoste", 3500, 3900, 620, "4.5",
-     (CLOTHING_SIZES, ["Noir", "Blanc", "Bleu"]), 4, {"fit": "Regular", "season": "Summer"}),
-    ("T-shirt coton bio", ("Men's", "T-shirts"), "Zara", 1800, None, 340, "4.2",
-     (CLOTHING_SIZES, ["Blanc", "Gris"]), 6, {"fit": "Slim", "season": "Summer"}),
-    ("Jean 501 original", ("Men's", "Jeans"), "Levi's", 7200, 8500, 910, "4.7",
-     (["28", "30", "32", "34", "36"], ["Bleu", "Noir"]), 3, {"fit": "Straight", "season": "All"}),
-    ("Chino slim stretch", ("Men's", "Pants"), "Zara", 4200, None, 120, "4.0",
-     (["S", "M", "L", "XL"], ["Beige", "Noir"]), 5, {"fit": "Slim", "season": "All"}),
-    ("Veste en jean", ("Men's", "Jackets"), "Levi's", 9800, 11500, 75, "4.6",
-     (["M", "L", "XL"], ["Bleu"]), 2, {"fit": "Regular", "season": "Autumn"}),
-    ("Robe fluide imprimée", ("Women's", "Dresses"), "Zara", 5400, 6000, 280, "4.4",
-     (["XS", "S", "M", "L"], ["Rouge", "Bleu"]), 4, {"fit": "Regular", "season": "Summer"}),
-    ("Top en lin", ("Women's", "Tops"), "Zara", 2600, None, 190, "4.1",
-     (["S", "M", "L"], ["Blanc", "Beige"]), 5, {"fit": "Loose", "season": "Summer"}),
-    ("Jean mom taille haute", ("Women's", "Jeans"), "Levi's", 6800, None, 430, "4.5",
-     (["26", "28", "30", "32"], ["Bleu"]), 4, {"fit": "Mom", "season": "All"}),
-    ("Jupe plissée midi", ("Women's", "Skirts"), "Zara", 3900, 4500, 60, "3.9",
-     (["S", "M", "L"], ["Noir", "Vert"]), 3, {"fit": "Regular", "season": "Spring"}),
-    ("Galaxy S24 128 Go", ("Electronics", "Smartphones"), "Samsung", 129000, 139000, 210, "4.8",
-     ([], ["Noir", "Gris"]), 5, {"attributes": [
-         ("Écran", "6,2 pouces AMOLED"), ("Processeur", "Exynos 2400"), ("RAM", "8 Go"),
-         ("Stockage", "128 Go"), ("Batterie", "4000 mAh"), ("Charge", "25 W")]}),
-    ("Redmi Note 13", ("Electronics", "Smartphones"), "Xiaomi", 42000, 46000, 1200, "4.4",
-     ([], ["Noir", "Bleu"]), 8, {"attributes": [
-         ("Écran", "6,67 pouces AMOLED"), ("RAM", "8 Go"), ("Stockage", "256 Go"),
-         ("Batterie", "5000 mAh"), ("Charge", "33 W")]}),
-    ("MacBook Air M3", ("Electronics", "Laptops"), "Apple", 245000, None, 45, "4.9",
-     ([], ["Gris"]), 2, {"attributes": [
-         ("Écran", "13,6 pouces Liquid Retina"), ("Processeur", "Apple M3"), ("RAM", "16 Go"),
-         ("Stockage", "512 Go SSD")]}),
-    ("Écouteurs sans fil Buds", ("Electronics", "Headphones"), "Samsung", 14500, 17000, 530,
-     "4.3", ([], ["Blanc", "Noir"]), 10, {"attributes": [("Autonomie", "30 h"),
-                                                          ("Réduction de bruit", "Active")]}),
-    ("Chargeur rapide 65 W", ("Electronics", "Accessories"), "Xiaomi", 3900, None, 800, "4.6",
-     ([], []), 25, {}),
-    ("Collier cristal", ("Jewelry & Accessories", "Necklaces"), "Swarovski", 18500, 21000, 90,
-     "4.7", ([], ["Gris"]), 3, {}),
-    ("Montre sport", ("Jewelry & Accessories", "Watches"), "Nike", 12500, None, 150, "4.2",
-     ([], ["Noir", "Rouge"]), 4, {}),
-    ("Sac cabas cuir", ("Jewelry & Accessories", "Bags"), "Zara", 7900, 8900, 110, "4.4",
-     ([], ["Marron", "Noir"]), 3, {}),
-    ("Sneakers Air Run", ("Shoes", "Sneakers"), "Nike", 16500, 18500, 720, "4.6",
-     (["39", "40", "41", "42", "43", "44"], ["Blanc", "Noir"]), 2, {}),
-    ("Bottines en daim", ("Shoes", "Boots"), "Zara", 9900, None, 85, "4.1",
-     (["37", "38", "39", "40", "41"], ["Marron"]), 2, {"season": "Winter"}),
-    ("Vase céramique", ("Home", "Decor"), None, 2900, None, 40, "4.0", ([], []), 12, {}),
+    ("Body bébé coton bio", "clothing-baby", "Kiabi", 900, 1200, 640, "4.7",
+     (["3 mois", "6 mois", "12 mois", "24 mois"], ["Blanc"]), 6, ["0-2"], "unisex",
+     {"fit": "Confort"}),
+    ("Polo piqué garçon", "clothing-tshirts", "Okaïdi", 1900, 2300, 430, "4.5",
+     (KID_SIZES, ["Blanc", "Bleu"]), 4, ["6-9", "10-13"], "boy",
+     {"fit": "Regular", "season": "Summer"}),
+    ("T-shirt imprimé dinosaure", "clothing-tshirts", "Kiabi", 1200, None, 820, "4.4",
+     (["3 ans", "4 ans", "6 ans", "8 ans"], ["Vert", "Gris"]), 6, ["3-5", "6-9"], "boy",
+     {"fit": "Regular", "season": "Summer"}),
+    ("Jean slim fille", "clothing-pants", "Kiabi", 2800, None, 380, "4.3",
+     (KID_SIZES, ["Bleu"]), 4, ["6-9", "10-13"], "girl", {"fit": "Slim", "season": "All"}),
+    ("Robe fleurie à volants", "clothing-dresses", "Okaïdi", 3200, 3900, 290, "4.8",
+     (["3 ans", "4 ans", "6 ans", "8 ans"], ["Rose", "Jaune"]), 3, ["3-5", "6-9"], "girl",
+     {"fit": "Évasée", "season": "Summer"}),
+    ("Doudoune à capuche", "clothing-jackets", "Decathlon", 5900, 6900, 150, "4.6",
+     (KID_SIZES, ["Rouge"]), 2, ["6-9", "10-13"], "unisex",
+     {"fit": "Regular", "season": "Winter"}),
+    ("Sweat à capuche ado", "clothing-jackets", "Kiabi", 3500, None, 360, "4.5",
+     (["12 ans", "14 ans", "16 ans"], ["Gris", "Noir"]), 4, ["10-13", "14-18"], "unisex",
+     {"fit": "Oversize", "season": "Winter"}),
+    ("Baskets running Nike Kids", "shoes-sneakers", "Nike Kids", 7900, 8900, 340, "4.7",
+     (["28", "30", "32", "34", "36"], ["Blanc", "Noir"]), 2, ["6-9", "10-13"], "boy", {}),
+    ("Bottes de pluie", "shoes-boots", "Decathlon", 1900, None, 170, "4.2",
+     (["22", "24", "26", "28"], ["Jaune"]), 2, ["3-5"], "unisex", {"season": "Winter"}),
+    ("Cartable primaire", "school-bags", "Maped", 5500, 6500, 520, "4.8",
+     ([], ["Bleu", "Rose"]), 5, ["6-9"], "unisex", {"attributes": [
+         ("Dimensions", "38 × 30 × 14 cm"), ("Bretelles", "Rembourrées et réglables")]}),
+    ("Sac à dos collège", "school-bags", "Decathlon", 4200, None, 410, "4.6",
+     ([], ["Noir", "Gris"]), 5, ["10-13", "14-18"], "unisex",
+     {"attributes": [("Volume", "25 L")]}),
+    ("24 crayons de couleur", "school-supplies", "Faber-Castell", 950, None, 880, "4.8",
+     ([], []), 30, ["3-5", "6-9"], "unisex", {}),
+    ("LEGO Classic briques créatives", "toys-building", "LEGO", 6900, 7900, 450, "4.9",
+     ([], []), 8, ["6-9", "10-13"], "unisex", {"attributes": [("Pièces", "484")]}),
+    ("Ours en peluche 35 cm", "toys-plush", None, 2500, None, 530, "4.9",
+     ([], ["Marron", "Beige"]), 6, ["0-2", "3-5"], "unisex", {}),
+    ("Puzzle 100 pièces", "toys-games", None, 1900, None, 310, "4.6", ([], []), 10,
+     ["6-9", "10-13"], "unisex", {}),
+    ("Ballon de football taille 4", "sports-football", "Decathlon", 1600, None, 760, "4.5",
+     ([], []), 20, ["6-9", "10-13", "14-18"], "unisex", {}),
+    ("Vélo enfant 16 pouces", "sports-bikes", "Decathlon", 24000, 27000, 90, "4.8",
+     ([], ["Rouge", "Bleu"]), 2, ["3-5", "6-9"], "unisex", {"attributes": [
+         ("Roues", "16 pouces + stabilisateurs")]}),
+    ("Feutres lavables x24", "arts-drawing", "Maped", 1400, None, 540, "4.6", ([], []), 20,
+     ["3-5", "6-9"], "unisex", {}),
+    ("Imagier mes premiers mots", "books-picture", "Usborne", 1500, None, 230, "4.8",
+     ([], []), 10, ["0-2"], "unisex", {}),
+    ("Ukulélé soprano", "music-instruments", None, 5500, 6200, 85, "4.4", ([], []), 4,
+     ["6-9", "10-13", "14-18"], "unisex", {}),
+    ("Poussette compacte", "baby-strollers", "Chicco", 38000, 42000, 60, "4.8",
+     ([], ["Gris"]), 2, ["0-2"], "unisex", {"attributes": [("Poids", "6,9 kg")]}),
+    ("Biberons anti-colique x2", "baby-feeding", "Chicco", 1900, None, 410, "4.6", ([], []),
+     15, ["0-2"], "unisex", {}),
+    ("Casque audio enfant", "tech-audio", None, 5900, None, 210, "4.4",
+     ([], ["Bleu", "Rose"]), 5, ["6-9", "10-13", "14-18"], "unisex",
+     {"attributes": [("Volume", "Limité à 85 dB")]}),
+    ("Cerf-volant", "outdoor-play", "Decathlon", 1500, None, 150, "4.3", ([], []), 8,
+     ["6-9", "10-13"], "unisex", {"season": "Summer"}),
 ]
-
 
 def _image(label, rgb, size=(800, 800)):
     img = Image.new("RGB", size, rgb)
@@ -132,36 +160,36 @@ def seed_catalog():
     }
 
     categories = {}
-    for position, (root_name, featured, children) in enumerate(CATEGORIES):
-        root = Category(name=root_name, slug=slugify(root_name), position=position,
+    for position, (root_slug, root_name, featured, children) in enumerate(CATEGORIES):
+        root = Category(name=root_name, slug=root_slug, position=position,
                         is_featured=featured)
         root.image.save(f"{root.slug}.jpg", _image(root_name, PALETTE[position % len(PALETTE)]),
                         save=False)
         root.save()
-        categories[root_name] = root
-        for child_position, child_name in enumerate(children):
-            child = Category(parent=root, name=child_name,
-                             slug=slugify(f"{root_name}-{child_name}"), position=child_position,
-                             is_featured=featured and child_position < 2)
+        categories[root_slug] = root
+        for child_position, (child_slug, child_name) in enumerate(children):
+            child = Category(parent=root, name=child_name, slug=child_slug,
+                             position=child_position, is_featured=False)
             child.image.save(f"{child.slug}.jpg",
                              _image(child_name, PALETTE[(position + child_position + 1)
                                                         % len(PALETTE)]), save=False)
             child.save()
-            categories[(root_name, child_name)] = child
+            categories[child_slug] = child
 
     now = timezone.now()
     for index, row in enumerate(PRODUCTS):
-        name, cat_key, brand, price, compare, sold, rating, (sizes, colors), stock, extras = row
+        (name, cat_key, brand, price, compare, sold, rating, (sizes, colors), stock, ages,
+         audience, extras) = row
         product = Product.objects.create(
             name=name,
             slug=slugify(name),
             category=categories[cat_key],
             brand=brands.get(brand),
-            description=(f"{name} — sélectionné par Lajouzi. Matières de qualité, finitions "
-                         "soignées et livraison partout en Algérie."),
+            description=(f"{name} — sélectionné par Wladi pour vos enfants. Matières "
+                         "sûres, finitions soignées et livraison partout en Algérie."),
             price=Decimal(price),
             compare_at_price=Decimal(compare) if compare else None,
-            sku=f"LJZ-{index + 1:04d}",
+            sku=f"WLD-{index + 1:04d}",
             status=Product.Status.PUBLISHED,
             published_at=now - timedelta(days=index),
             sold_count=sold,
@@ -169,6 +197,8 @@ def seed_catalog():
             rating_count=sold // 3,
             fit=extras.get("fit", ""),
             season=extras.get("season", ""),
+            age_ranges=ages,
+            audience=audience,
         )
         for position in range(3):
             content = _image(name, PALETTE[(index + position) % len(PALETTE)])
@@ -190,36 +220,37 @@ def seed_catalog():
         product.save(update_fields=["stock"])
 
     # Cas limites attendus par les ecrans : rupture, precommande, brouillon, planifie.
-    out = Product.objects.get(slug=slugify("Veste en jean"))
+    out = Product.objects.get(slug=slugify("Doudoune à capuche"))
     out.variants.update(stock=0)
     out.stock = 0
     out.save(update_fields=["stock"])
-    backorder = Product.objects.get(slug=slugify("Bottines en daim"))
+    backorder = Product.objects.get(slug=slugify("Bottes de pluie"))
     backorder.variants.update(stock=0)
     backorder.stock = 0
     backorder.allow_backorder = True
     backorder.backorder_lead_time = 10
     backorder.save(update_fields=["stock", "allow_backorder", "backorder_lead_time"])
-    draft = Product.objects.get(slug=slugify("Vase céramique"))
+    draft = Product.objects.get(slug=slugify("Cerf-volant"))
     draft.status = Product.Status.DRAFT
     draft.published_at = None
     draft.save(update_fields=["status", "published_at"])
-    Product.objects.create(name="Casque Pro (lancement)", slug="casque-pro-lancement",
-                           category=categories[("Electronics", "Headphones")],
-                           brand=brands["Samsung"], price=Decimal("24000"),
+    Product.objects.create(name="LEGO Technic (lancement)", slug="lego-technic-lancement",
+                           category=categories["toys-building"], brand=brands["LEGO"],
+                           price=Decimal("12900"), age_ranges=["10-13", "14-18"],
                            planned_launch_at=now + timedelta(days=7))
 
     for position, (title, subtitle, tab) in enumerate([
-        ("Back to school", "Jusqu'à -50 % sur une sélection", ""),
-        ("Nouvelle collection", "Printemps / été", ""),
-        ("Smartphones", "Les meilleurs prix du moment", "electronics"),
+        ("Rentrée des classes", "Jusqu'à -30 % sur les fournitures", ""),
+        ("Nouvelle collection enfants", "Vêtements de 0 à 18 ans", ""),
+        ("Jouets & jeux", "LEGO, peluches et jeux de société", "toys"),
     ]):
         banner = Banner(title=title, subtitle=subtitle, tab=tab, position=position,
-                        link="category:electronics" if tab else "")
+                        link=f"category:{tab}" if tab else "")
         banner.image.save(f"banner-{position}.jpg",
                           _image(title, PALETTE[position], size=(1200, 600)), save=False)
         banner.save()
-    PromoStrip.objects.get_or_create(text="Back to school discount, up to 50% off")
+    PromoStrip.objects.get_or_create(
+        text="Rentrée scolaire : jusqu'à -30 % sur les cartables et fournitures")
 
     return [
         f"catalogue : {Category.objects.count()} categories, {Brand.objects.count()} marques, "

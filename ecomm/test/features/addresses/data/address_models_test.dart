@@ -6,7 +6,10 @@ import '../addresses_fixtures.dart';
 
 void main() {
   test('WilayaModel : snake_case et défauts', () {
-    final wilaya = WilayaModel.fromJson({'code': 5, 'name': 'Batna'}).toEntity();
+    final wilaya = WilayaModel.fromJson({
+      'code': 5,
+      'name': 'Batna',
+    }).toEntity();
     expect(wilaya.code, 5);
     expect(wilaya.nameAr, '');
     expect(wilaya.isDelivered, isTrue);

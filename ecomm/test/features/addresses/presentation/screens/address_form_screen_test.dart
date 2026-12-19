@@ -62,26 +62,35 @@ void main() {
   Address? saved;
 
   setUpAll(() {
-    registerFallbackValue(const AddressDraft(
-      firstName: '',
-      lastName: '',
-      phone: '',
-      wilayaCode: 0,
-      communeId: 0,
-      postcode: '',
-      street: '',
-    ));
+    registerFallbackValue(
+      const AddressDraft(
+        firstName: '',
+        lastName: '',
+        phone: '',
+        wilayaCode: 0,
+        communeId: 0,
+        postcode: '',
+        street: '',
+      ),
+    );
   });
 
   setUp(() {
     repo = MockAddressesRepository();
     shipping = MockShippingRepository();
     saved = null;
-    when(() => repo.addresses()).thenAnswer((_) async => [addr('e1', isDefault: true)]);
-    when(() => shipping.wilayas()).thenAnswer((_) async => [alger, oran, adrar]);
-    when(() => shipping.communes(16)).thenAnswer((_) async => [babEzzouar, hydra]);
-    when(() => shipping.communes(31))
-        .thenAnswer((_) async => [const Commune(id: 3101, name: 'Oran Centre')]);
+    when(
+      () => repo.addresses(),
+    ).thenAnswer((_) async => [addr('e1', isDefault: true)]);
+    when(
+      () => shipping.wilayas(),
+    ).thenAnswer((_) async => [alger, oran, adrar]);
+    when(
+      () => shipping.communes(16),
+    ).thenAnswer((_) async => [babEzzouar, hydra]);
+    when(
+      () => shipping.communes(31),
+    ).thenAnswer((_) async => [const Commune(id: 3101, name: 'Oran Centre')]);
   });
 
   Future<void> pump(
@@ -175,7 +184,9 @@ void main() {
     expect(find.text('Choisissez d’abord une wilaya'), findsOneWidget);
   });
 
-  testWidgets('soumission vide : erreurs de validation, aucun appel', (t) async {
+  testWidgets('soumission vide : erreurs de validation, aucun appel', (
+    t,
+  ) async {
     await pump(t);
     await submit(t);
     expect(find.text('Choisissez une wilaya'), findsOneWidget);
@@ -183,7 +194,9 @@ void main() {
     verifyNever(() => repo.create(any()));
   });
 
-  testWidgets('téléphone et code postal invalides : messages de champ', (t) async {
+  testWidgets('téléphone et code postal invalides : messages de champ', (
+    t,
+  ) async {
     await pump(t);
     await type(t, 'Téléphone', '123');
     await type(t, 'Code postal', '12');
@@ -219,13 +232,15 @@ void main() {
     expect(find.text('Choisir une commune'), findsOneWidget);
   });
 
-  testWidgets('succès : envoie le brouillon (+213), message et retour', (t) async {
+  testWidgets('succès : envoie le brouillon (+213), message et retour', (
+    t,
+  ) async {
     when(() => repo.create(any())).thenAnswer((_) async => addr('n'));
     await pump(t);
     await fillValid(t);
     await submit(t);
-    final draft = verify(() => repo.create(captureAny())).captured.single
-        as AddressDraft;
+    final draft =
+        verify(() => repo.create(captureAny())).captured.single as AddressDraft;
     expect(draft.phone, '+213550123456');
     expect(draft.wilayaCode, 16);
     expect(draft.communeId, 1602);
@@ -235,7 +250,9 @@ void main() {
     expect(find.text('OUVRIR'), findsOneWidget); // retour à l'écran précédent
   });
 
-  testWidgets('interrupteur « par défaut » envoyé dans le brouillon', (t) async {
+  testWidgets('interrupteur « par défaut » envoyé dans le brouillon', (
+    t,
+  ) async {
     when(() => repo.create(any())).thenAnswer((_) async => addr('n'));
     await pump(t);
     await fillValid(t);
@@ -243,12 +260,14 @@ void main() {
     await t.tap(find.byType(SwitchListTile));
     await t.pump();
     await submit(t);
-    final draft = verify(() => repo.create(captureAny())).captured.single
-        as AddressDraft;
+    final draft =
+        verify(() => repo.create(captureAny())).captured.single as AddressDraft;
     expect(draft.isDefault, isTrue);
   });
 
-  testWidgets('mode checkout : bouton Continuer et callback onSaved', (t) async {
+  testWidgets('mode checkout : bouton Continuer et callback onSaved', (
+    t,
+  ) async {
     when(() => repo.create(any())).thenAnswer((_) async => addr('n'));
     await pump(t, forCheckout: true, withCallback: true);
     expect(find.text('Adresse de livraison'), findsOneWidget);
@@ -309,11 +328,26 @@ void main() {
     testWidgets('préremplit les champs', (t) async {
       await pump(t, addressId: 'e1');
       expect(find.text('Modifier l’adresse'), findsOneWidget);
-      expect(t.widget<TextFormField>(field('Prénom')).controller!.text, 'Amine');
-      expect(t.widget<TextFormField>(field('Téléphone')).controller!.text, '550123456');
-      expect(t.widget<TextFormField>(field('Wilaya')).controller!.text, '16 - Alger');
-      expect(t.widget<TextFormField>(field('Commune')).controller!.text, 'Bab Ezzouar');
-      expect(t.widget<TextFormField>(field('Code postal')).controller!.text, '16000');
+      expect(
+        t.widget<TextFormField>(field('Prénom')).controller!.text,
+        'Amine',
+      );
+      expect(
+        t.widget<TextFormField>(field('Téléphone')).controller!.text,
+        '550123456',
+      );
+      expect(
+        t.widget<TextFormField>(field('Wilaya')).controller!.text,
+        '16 - Alger',
+      );
+      expect(
+        t.widget<TextFormField>(field('Commune')).controller!.text,
+        'Bab Ezzouar',
+      );
+      expect(
+        t.widget<TextFormField>(field('Code postal')).controller!.text,
+        '16000',
+      );
     });
 
     testWidgets('enregistre via update', (t) async {
@@ -321,8 +355,9 @@ void main() {
       await pump(t, addressId: 'e1');
       await type(t, 'Rue', 'Nouvelle rue');
       await submit(t);
-      final draft = verify(() => repo.update('e1', captureAny())).captured.single
-          as AddressDraft;
+      final draft =
+          verify(() => repo.update('e1', captureAny())).captured.single
+              as AddressDraft;
       expect(draft.street, 'Nouvelle rue');
       expect(draft.phone, '+213550123456');
       expect(find.text('Adresse mise à jour.'), findsOneWidget);
@@ -333,7 +368,9 @@ void main() {
       expect(find.text('Cette adresse n’existe plus.'), findsOneWidget);
     });
 
-    testWidgets('wilaya devenue exclue : erreur et bouton désactivé', (t) async {
+    testWidgets('wilaya devenue exclue : erreur et bouton désactivé', (
+      t,
+    ) async {
       when(() => repo.addresses()).thenAnswer(
         (_) async => [addr('e1', wilaya: adrar, isDeliverable: false)],
       );
@@ -344,7 +381,9 @@ void main() {
     });
 
     testWidgets('erreur de chargement : réessayer', (t) async {
-      when(() => repo.addresses()).thenAnswer((_) async => throw const NetworkFailure());
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       await pump(t, addressId: 'e1');
       expect(find.text('Réessayer'), findsOneWidget);
     });

@@ -17,7 +17,7 @@ class GuestLoginBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: AppColors.bgMainSubtle,
+    color: AppColors.bgAccentMuted,
     child: InkWell(
       onTap: onLogin,
       child: Padding(
@@ -27,14 +27,16 @@ class GuestLoginBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: AppTypography.body2.copyWith(color: AppColors.textMain),
+                style: AppTypography.body2.copyWith(
+                  color: AppColors.textAccent,
+                ),
               ),
             ),
             const SizedBox(width: 12),
             Text(
               'Se connecter',
               style: AppTypography.body2Bold.copyWith(
-                color: AppColors.textMain,
+                color: AppColors.textAccent,
               ),
             ),
           ],

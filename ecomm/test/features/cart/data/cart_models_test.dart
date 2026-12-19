@@ -7,7 +7,9 @@ import '../cart_fixtures.dart';
 void main() {
   test('CartModel parse lignes et résumé (montants en chaînes)', () {
     final cart = CartModel.fromJson(
-      cartJson([lineJson('p1', variantId: 7, quantity: 2, compareAt: '1500.00')]),
+      cartJson([
+        lineJson('p1', variantId: 7, quantity: 2, compareAt: '1500.00'),
+      ]),
     ).toEntity();
 
     final l = cart.items.single;

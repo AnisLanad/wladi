@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-import type { AdminProduct, ProductVariant, ProductWrite, VariantWrite } from "./types";
+import {
+  AGE_RANGES,
+  AUDIENCES,
+  type AdminProduct,
+  type ProductVariant,
+  type ProductWrite,
+  type VariantWrite,
+} from "./types";
 
 /** Messages = clés `validation.*` (cf. `useFieldErrorMessage`). */
 const PRICE_PATTERN = /^\d{1,10}([.,]\d{1,2})?$/;
@@ -14,10 +21,6 @@ const optionalInt = z
   .string()
   .trim()
   .refine((value) => value === "" || INT_PATTERN.test(value), "integer");
-const optionalUrl = z
-  .string()
-  .trim()
-  .refine((value) => value === "" || z.url().safeParse(value).success, "url");
 
 export const productInfoSchema = z.object({
   name: z.string().trim().min(1, "required").max(200, "tooLong"),
@@ -29,6 +32,8 @@ export const productInfoSchema = z.object({
   sku: z.string().trim().max(64, "tooLong"),
   fit: z.string().trim().max(40, "tooLong"),
   season: z.string().trim().max(40, "tooLong"),
+  age_ranges: z.array(z.enum(AGE_RANGES)),
+  audience: z.enum(AUDIENCES),
   allow_backorder: z.boolean(),
   backorder_lead_time: optionalInt,
 });
@@ -44,6 +49,8 @@ export const EMPTY_PRODUCT_INFO: ProductInfoValues = {
   sku: "",
   fit: "",
   season: "",
+  age_ranges: [],
+  audience: "unisex",
   allow_backorder: false,
   backorder_lead_time: "",
 };
@@ -61,6 +68,8 @@ export function toProductInfoValues(product: AdminProduct): ProductInfoValues {
     sku: product.sku ?? "",
     fit: product.fit,
     season: product.season,
+    age_ranges: product.age_ranges ?? [],
+    audience: product.audience ?? "unisex",
     allow_backorder: product.allow_backorder,
     backorder_lead_time:
       product.backorder_lead_time === null ? "" : String(product.backorder_lead_time),
@@ -78,13 +87,13 @@ export function toProductWrite(values: ProductInfoValues): ProductWrite {
     sku: values.sku.trim() || null,
     fit: values.fit.trim(),
     season: values.season.trim(),
+    // Ordre canonique (0-2 → 14-18).
+    age_ranges: AGE_RANGES.filter((range) => values.age_ranges.includes(range)),
+    audience: values.audience,
     allow_backorder: values.allow_backorder,
     backorder_lead_time: values.backorder_lead_time ? Number(values.backorder_lead_time) : null,
   };
 }
-
-export const mediaSchema = z.object({ video_url: optionalUrl });
-export type MediaValues = z.infer<typeof mediaSchema>;
 
 export const attributesSchema = z.object({
   attributes: z.array(

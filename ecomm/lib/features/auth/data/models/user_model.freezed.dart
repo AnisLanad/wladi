@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserModel {
 
- String get id; String get email; String? get phone; String get firstName; String get lastName; String get avatarUrl; String? get birthDate; String get gender; bool get isVerified; String get role;
+ String get id; String get email; String? get phone; String get firstName; String get lastName; String get avatarUrl; String? get birthDate; String get gender; bool get isVerified; bool get hasPassword; String get role;
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserModelCopyWith<UserModel> get copyWith => _$UserModelCopyWithImpl<UserModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.role, role) || other.role == role));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.hasPassword, hasPassword) || other.hasPassword == hasPassword)&&(identical(other.role, role) || other.role == role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,phone,firstName,lastName,avatarUrl,birthDate,gender,isVerified,role);
+int get hashCode => Object.hash(runtimeType,id,email,phone,firstName,lastName,avatarUrl,birthDate,gender,isVerified,hasPassword,role);
 
 @override
 String toString() {
-  return 'UserModel(id: $id, email: $email, phone: $phone, firstName: $firstName, lastName: $lastName, avatarUrl: $avatarUrl, birthDate: $birthDate, gender: $gender, isVerified: $isVerified, role: $role)';
+  return 'UserModel(id: $id, email: $email, phone: $phone, firstName: $firstName, lastName: $lastName, avatarUrl: $avatarUrl, birthDate: $birthDate, gender: $gender, isVerified: $isVerified, hasPassword: $hasPassword, role: $role)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserModelCopyWith<$Res>  {
   factory $UserModelCopyWith(UserModel value, $Res Function(UserModel) _then) = _$UserModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String email, String? phone, String firstName, String lastName, String avatarUrl, String? birthDate, String gender, bool isVerified, String role
+ String id, String email, String? phone, String firstName, String lastName, String avatarUrl, String? birthDate, String gender, bool isVerified, bool hasPassword, String role
 });
 
 
@@ -65,7 +65,7 @@ class _$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? phone = freezed,Object? firstName = null,Object? lastName = null,Object? avatarUrl = null,Object? birthDate = freezed,Object? gender = null,Object? isVerified = null,Object? role = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? phone = freezed,Object? firstName = null,Object? lastName = null,Object? avatarUrl = null,Object? birthDate = freezed,Object? gender = null,Object? isVerified = null,Object? hasPassword = null,Object? role = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -76,6 +76,7 @@ as String,avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: 
 as String,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as String?,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as String,isVerified: null == isVerified ? _self.isVerified : isVerified // ignore: cast_nullable_to_non_nullable
+as bool,hasPassword: null == hasPassword ? _self.hasPassword : hasPassword // ignore: cast_nullable_to_non_nullable
 as bool,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -162,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  String role)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  bool hasPassword,  String role)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.role);case _:
+return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.hasPassword,_that.role);case _:
   return orElse();
 
 }
@@ -183,10 +184,10 @@ return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  String role)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  bool hasPassword,  String role)  $default,) {final _that = this;
 switch (_that) {
 case _UserModel():
-return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.role);case _:
+return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.hasPassword,_that.role);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +204,10 @@ return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  String role)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String email,  String? phone,  String firstName,  String lastName,  String avatarUrl,  String? birthDate,  String gender,  bool isVerified,  bool hasPassword,  String role)?  $default,) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.role);case _:
+return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,_that.avatarUrl,_that.birthDate,_that.gender,_that.isVerified,_that.hasPassword,_that.role);case _:
   return null;
 
 }
@@ -218,7 +219,7 @@ return $default(_that.id,_that.email,_that.phone,_that.firstName,_that.lastName,
 
 @JsonSerializable(fieldRename: FieldRename.snake)
 class _UserModel extends UserModel {
-  const _UserModel({required this.id, required this.email, this.phone, this.firstName = '', this.lastName = '', this.avatarUrl = '', this.birthDate, this.gender = '', this.isVerified = false, this.role = 'customer'}): super._();
+  const _UserModel({required this.id, required this.email, this.phone, this.firstName = '', this.lastName = '', this.avatarUrl = '', this.birthDate, this.gender = '', this.isVerified = false, this.hasPassword = true, this.role = 'customer'}): super._();
   factory _UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 
 @override final  String id;
@@ -230,6 +231,7 @@ class _UserModel extends UserModel {
 @override final  String? birthDate;
 @override@JsonKey() final  String gender;
 @override@JsonKey() final  bool isVerified;
+@override@JsonKey() final  bool hasPassword;
 @override@JsonKey() final  String role;
 
 /// Create a copy of UserModel
@@ -245,16 +247,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.role, role) || other.role == role));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.hasPassword, hasPassword) || other.hasPassword == hasPassword)&&(identical(other.role, role) || other.role == role));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,phone,firstName,lastName,avatarUrl,birthDate,gender,isVerified,role);
+int get hashCode => Object.hash(runtimeType,id,email,phone,firstName,lastName,avatarUrl,birthDate,gender,isVerified,hasPassword,role);
 
 @override
 String toString() {
-  return 'UserModel(id: $id, email: $email, phone: $phone, firstName: $firstName, lastName: $lastName, avatarUrl: $avatarUrl, birthDate: $birthDate, gender: $gender, isVerified: $isVerified, role: $role)';
+  return 'UserModel(id: $id, email: $email, phone: $phone, firstName: $firstName, lastName: $lastName, avatarUrl: $avatarUrl, birthDate: $birthDate, gender: $gender, isVerified: $isVerified, hasPassword: $hasPassword, role: $role)';
 }
 
 
@@ -265,7 +267,7 @@ abstract mixin class _$UserModelCopyWith<$Res> implements $UserModelCopyWith<$Re
   factory _$UserModelCopyWith(_UserModel value, $Res Function(_UserModel) _then) = __$UserModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String email, String? phone, String firstName, String lastName, String avatarUrl, String? birthDate, String gender, bool isVerified, String role
+ String id, String email, String? phone, String firstName, String lastName, String avatarUrl, String? birthDate, String gender, bool isVerified, bool hasPassword, String role
 });
 
 
@@ -282,7 +284,7 @@ class __$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? phone = freezed,Object? firstName = null,Object? lastName = null,Object? avatarUrl = null,Object? birthDate = freezed,Object? gender = null,Object? isVerified = null,Object? role = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? phone = freezed,Object? firstName = null,Object? lastName = null,Object? avatarUrl = null,Object? birthDate = freezed,Object? gender = null,Object? isVerified = null,Object? hasPassword = null,Object? role = null,}) {
   return _then(_UserModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -293,6 +295,7 @@ as String,avatarUrl: null == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: 
 as String,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as String?,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
 as String,isVerified: null == isVerified ? _self.isVerified : isVerified // ignore: cast_nullable_to_non_nullable
+as bool,hasPassword: null == hasPassword ? _self.hasPassword : hasPassword // ignore: cast_nullable_to_non_nullable
 as bool,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as String,
   ));

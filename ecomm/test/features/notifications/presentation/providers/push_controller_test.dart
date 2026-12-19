@@ -74,21 +74,24 @@ void main() {
     expect(push.initializeCalls, 1);
   });
 
-  test('invite : pas d\'enregistrement, puis connexion -> enregistre', () async {
-    final container = build(status: AuthStatus.unauthenticated);
-    await container.read(pushControllerProvider.notifier).start();
-    verifyNever(
-      () => repo.registerDevice(
-        token: any(named: 'token'),
-        platform: any(named: 'platform'),
-      ),
-    );
-    container.read(_status.notifier).state = AuthStatus.authenticated;
-    await pumpEventQueue();
-    verify(
-      () => repo.registerDevice(token: 'tok-1', platform: 'android'),
-    ).called(1);
-  });
+  test(
+    'invite : pas d\'enregistrement, puis connexion -> enregistre',
+    () async {
+      final container = build(status: AuthStatus.unauthenticated);
+      await container.read(pushControllerProvider.notifier).start();
+      verifyNever(
+        () => repo.registerDevice(
+          token: any(named: 'token'),
+          platform: any(named: 'platform'),
+        ),
+      );
+      container.read(_status.notifier).state = AuthStatus.authenticated;
+      await pumpEventQueue();
+      verify(
+        () => repo.registerDevice(token: 'tok-1', platform: 'android'),
+      ).called(1);
+    },
+  );
 
   test('jeton indisponible : pas d\'enregistrement', () async {
     push.tokenValue = null;
@@ -165,9 +168,7 @@ void main() {
   });
 
   test('message de lancement (application terminee) : PushOpened', () async {
-    push.initial = const PushMessage(
-      data: {'type': 'product', 'slug': 'tee'},
-    );
+    push.initial = const PushMessage(data: {'type': 'product', 'slug': 'tee'});
     final container = build();
     await container.read(pushControllerProvider.notifier).start();
     final state = container.read(pushControllerProvider);
@@ -206,6 +207,17 @@ void main() {
       final controller = container.read(pushControllerProvider.notifier);
       await controller.start();
       await controller.unregister();
+      expect(push.deleteTokenCalls, 1);
+    });
+
+    test('compte supprime (remote: false) : aucun appel API, jeton local '
+        'supprime', () async {
+      final container = build();
+      final controller = container.read(pushControllerProvider.notifier);
+      await controller.start();
+      clearInteractions(repo);
+      await controller.unregister(remote: false);
+      verifyNever(() => repo.unregisterDevice(any()));
       expect(push.deleteTokenCalls, 1);
     });
 

@@ -65,13 +65,13 @@ describe("ReviewDialog", () => {
       reviewRow({
         status: "rejected",
         moderated_at: "2026-09-28T09:00:00Z",
-        moderated_by: "admin@lajouzi.dev",
+        moderated_by: "admin@demo.app",
         rejection_reason: "Hors sujet",
       }),
     );
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Modéré le")).toBeInTheDocument();
-    expect(within(dialog).getByText(/admin@lajouzi.dev/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/admin@demo.app/)).toBeInTheDocument();
     expect(within(dialog).getByText("Motif")).toBeInTheDocument();
     expect(within(dialog).getByText("Hors sujet")).toBeInTheDocument();
     expect(within(dialog).getByText("Refusé")).toBeInTheDocument();

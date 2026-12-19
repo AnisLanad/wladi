@@ -54,7 +54,7 @@ export function UserMenu() {
         aria-label={t("userMenu")}
       >
         <UserAvatar className="size-12" />
-        <span className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border border-primary bg-surface">
+        <span className="absolute -end-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full border border-primary bg-surface">
           <ChevronDown className="size-3 text-icon-main" aria-hidden />
         </span>
       </DropdownMenuTrigger>

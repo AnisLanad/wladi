@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "apps.reviews",
     "apps.promotions",
     "apps.dashboard",
+    "apps.kids",
 ]
 
 AUTH_USER_MODEL = "accounts.User"
@@ -102,6 +103,23 @@ DATABASES = {
         os.getenv("DATABASE_URL", "postgres://ecomm:ecomm@localhost:5433/ecomm")
     )
 }
+# Connexions persistantes en prod (DB_CONN_MAX_AGE en secondes, 0 = une connexion par requete).
+_conn_max_age = int(os.getenv("DB_CONN_MAX_AGE", "0"))
+if _conn_max_age:
+    DATABASES["default"]["CONN_MAX_AGE"] = _conn_max_age
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+
+# Cache partage entre les workers gunicorn (throttling DRF, jetons FCM, tarifs Yalidine).
+# CACHE_URL vide = cache memoire local par process (dev / tests).
+_cache_url = os.getenv("CACHE_URL", "")
+if _cache_url:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": _cache_url,
+            "KEY_PREFIX": "lajouzi",
+        }
+    }
 
 # Base dediee aux tests (cf. DATABASE_URL_TEST dans .env)
 _test_url = os.getenv("DATABASE_URL_TEST")
@@ -156,6 +174,13 @@ FCM_TIMEOUT = float(os.getenv("FCM_TIMEOUT", "10"))
 # Canal Android cree par l'app (MainActivity) pour les notifications push.
 FCM_ANDROID_CHANNEL_ID = os.getenv("FCM_ANDROID_CHANNEL_ID", "lajouzi_default")
 SMS_TIMEOUT = float(os.getenv("SMS_TIMEOUT", "10"))
+# Serveur SMTP saisi dans Settings › Integrations (prioritaire sur EMAIL_BACKEND).
+SMTP_TIMEOUT = float(os.getenv("SMTP_TIMEOUT", "10"))
+
+# Connexion Google (Firebase Authentication) : projet dont les jetons sont acceptes.
+# Vide = connexion Google desactivee.
+FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
+FIREBASE_AUTH_TIMEOUT = float(os.getenv("FIREBASE_AUTH_TIMEOUT", "10"))
 
 # Medias : disque local (MEDIA_ROOT) en dev ; stockage S3-compatible en prod des que
 # AWS_STORAGE_BUCKET_NAME est defini (AWS S3, Scaleway, MinIO, Cloudflare R2...).
@@ -223,10 +248,12 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Lajouzi <no-reply@lajouzi.dev>")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Wladi <no-reply@demo.app>")
 
 CORS_ALLOWED_ORIGINS = env_list("CORS_ORIGIN", "http://localhost:3000")
 CORS_ALLOW_ALL_ORIGINS = DEBUG
+# Origines (scheme + hote) acceptees par la protection CSRF derriere le reverse proxy (Django admin).
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 LOGGING = {
     "version": 1,

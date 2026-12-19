@@ -22,7 +22,7 @@ export function campaign(overrides: Partial<PushCampaign> = {}): PushCampaign {
     recipients_count: 120,
     pushed_count: 100,
     created_at: "2026-09-20T09:00:00Z",
-    created_by: "admin@lajouzi.dz",
+    created_by: "admin@demo.app",
     ...overrides,
   };
 }
@@ -68,9 +68,7 @@ export const CATEGORIES = [
 /** Réponses communes du formulaire d'envoi (réglages boutique, wilayas, catégories). */
 export function mockReferences() {
   server.use(
-    http.get(proxyUrl("admin/settings/general"), () =>
-      HttpResponse.json({ store_name: "Lajouzi" }),
-    ),
+    http.get(proxyUrl("admin/settings/general"), () => HttpResponse.json({ store_name: "Ecom" })),
     http.get(proxyUrl("admin/geo/wilayas"), () =>
       HttpResponse.json({ data: WILAYAS, meta: { page: 1, limit: 100, total: 2 } }),
     ),

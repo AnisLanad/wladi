@@ -8,6 +8,7 @@ import '../config/app_config.dart';
 import '../errors/failure_mapper.dart';
 import '../storage/token_storage.dart';
 import 'auth_interceptor.dart';
+import 'retry_interceptor.dart';
 
 /// Client HTTP unique de l'application.
 ///
@@ -119,6 +120,9 @@ final apiClientProvider = Provider<ApiClient>((ref) {
   final sessionEvents = ref.watch(sessionExpiredEventsProvider);
 
   final dio = Dio(_baseOptions());
+  // Ordre : le retry est déclaré en premier pour s'exécuter en dernier sur les
+  // erreurs (après le refresh du jeton), et rejoue via `dio` donc avec le Bearer.
+  dio.interceptors.add(RetryInterceptor(dio: dio));
   dio.interceptors.add(
     AuthInterceptor(
       tokenStorage: tokenStorage,

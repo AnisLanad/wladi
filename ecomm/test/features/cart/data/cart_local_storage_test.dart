@@ -3,7 +3,9 @@ import 'package:ecomm/features/cart/domain/cart_entities.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<CartLocalStorage> storage([Map<String, Object> initial = const {}]) async {
+Future<CartLocalStorage> storage([
+  Map<String, Object> initial = const {},
+]) async {
   SharedPreferences.setMockInitialValues(initial);
   return CartLocalStorage(await SharedPreferences.getInstance());
 }
@@ -45,7 +47,8 @@ void main() {
   test('plafonné à 100 entrées', () async {
     final s = await storage();
     await s.write([
-      for (var i = 0; i < 120; i++) GuestCartEntry(productId: 'p$i', quantity: 1),
+      for (var i = 0; i < 120; i++)
+        GuestCartEntry(productId: 'p$i', quantity: 1),
     ]);
     expect(s.read(), hasLength(100));
   });

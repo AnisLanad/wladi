@@ -80,6 +80,14 @@ class AuthNotifier extends Notifier<AuthState> {
     state = AuthState(status: AuthStatus.authenticated, user: user);
   }
 
+  /// Connexion / inscription avec Google ; `false` si l'utilisateur annule.
+  Future<bool> signInWithGoogle() async {
+    final user = await ref.read(authRepositoryProvider).signInWithGoogle();
+    if (user == null) return false;
+    state = AuthState(status: AuthStatus.authenticated, user: user);
+    return true;
+  }
+
   Future<void> verifyEmail({
     required String email,
     required String code,

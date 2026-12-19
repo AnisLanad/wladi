@@ -42,12 +42,17 @@ Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
 Future<void> _fillValidForm(
   WidgetTester tester, {
   String email = 'sara@example.com',
+  String phone = '0555123456',
 }) async {
   await tester.enterText(find.widgetWithText(TextFormField, 'Prénom'), 'Sara');
   await tester.enterText(find.widgetWithText(TextFormField, 'Nom'), 'Ali');
   await tester.enterText(
     find.widgetWithText(TextFormField, 'votre@email.com'),
     email,
+  );
+  await tester.enterText(
+    find.widgetWithText(TextFormField, '05 55 12 34 56'),
+    phone,
   );
   await tester.enterText(
     find.widgetWithText(TextFormField, '8 caractères minimum'),
@@ -158,6 +163,28 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Un compte existe déjà avec cet email.'), findsOneWidget);
+  });
+
+  testWidgets('le telephone est obligatoire', (tester) async {
+    await pumpRegister(tester, repository);
+    await _fillValidForm(tester, phone: '');
+
+    await _tapVisible(tester, find.text('Créer mon compte'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Champ obligatoire'), findsOneWidget);
+    verifyNever(() => repository.register(any()));
+  });
+
+  testWidgets('un telephone invalide est refuse', (tester) async {
+    await pumpRegister(tester, repository);
+    await _fillValidForm(tester, phone: 'abc');
+
+    await _tapVisible(tester, find.text('Créer mon compte'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Numéro de téléphone invalide'), findsOneWidget);
+    verifyNever(() => repository.register(any()));
   });
 
   testWidgets('succes : navigue vers la verification de l\'email', (

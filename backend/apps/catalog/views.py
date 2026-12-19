@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 
 from apps.core.exceptions import ApiError
 from apps.favorites.services import favorite_product_ids
+from apps.kids.services import recommended_products
 
 from . import services
 from .filters import filter_products
@@ -172,7 +173,7 @@ class HomeView(PublicMixin, APIView):
 
         promo = active_promo_strip()
         return Response({
-            "tabs": [{"slug": "all", "name": "All"}]
+            "tabs": [{"slug": "all", "name": "Tout"}]
             + [{"slug": c.slug, "name": c.name} for c in payload["tabs"]],
             "banners": BannerSerializer(payload["banners"], many=True, context=context).data,
             "promo_strip": PromoStripSerializer(promo).data if promo else None,
@@ -182,5 +183,15 @@ class HomeView(PublicMixin, APIView):
             "new_products": products(payload["new_products"]),
             "daily_deals": products(payload["daily_deals"]),
             "best_sellers": products(payload["best_sellers"]),
+            # Module 14 : selection d'apres les enfants / centres d'interet du parent connecte
+            # (absente pour un invite ou un profil vide).
+            "for_you": self._for_you(request, tab, products),
         })
+
+    @staticmethod
+    def _for_you(request, tab, products):
+        if tab and tab != "all":
+            return None
+        items = recommended_products(request.user)
+        return products(items) if items else None
 

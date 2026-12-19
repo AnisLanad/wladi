@@ -38,6 +38,9 @@ import '../../features/checkout/presentation/widgets/payment_methods_section.dar
 import '../../features/favorites/presentation/screens/favorites_screen.dart';
 import '../../features/checkout/data/checkout_repository_impl.dart';
 import '../../features/checkout/presentation/widgets/cancel_order_sheet.dart';
+import '../../features/kids/presentation/screens/children_screen.dart';
+import '../../features/kids/presentation/screens/interests_screen.dart';
+import '../../features/kids/presentation/screens/setup_steps_screens.dart';
 import '../../features/notifications/domain/notification_entities.dart';
 import '../../features/notifications/presentation/providers/push_controller.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -45,6 +48,7 @@ import '../../features/orders/domain/order_entities.dart';
 import '../../features/orders/presentation/providers/orders_providers.dart';
 import '../../features/orders/presentation/screens/my_purchases_screen.dart';
 import '../../features/orders/presentation/screens/order_tracking_screen.dart';
+import '../../features/catalog/presentation/providers/catalog_providers.dart';
 import '../../features/catalog/presentation/providers/search_providers.dart';
 import '../../features/favorites/presentation/providers/favorites_provider.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
@@ -154,9 +158,110 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRoutes.onboarding,
         path: AppRoutes.path(AppRoutes.onboarding),
-        builder: (context, state) => OnboardingScreen(
-          onDone: () => context.go(
+        builder: (context, state) {
+          final from = state.uri.queryParameters['from'];
+          return OnboardingScreen(
+            onDone: () => context.go(from ?? AppRoutes.path(AppRoutes.home)),
+            // « Commencer » : étape 1 du parcours Wladi (création de compte).
+            onStart: () => context.goNamed(
+              AppRoutes.register,
+              queryParameters: AppRoutes.query({'from': from}),
+            ),
+          );
+        },
+      ),
+      // Parcours d'inscription Wladi (Module 14) : étapes 3 et 4, puis
+      // notifications, adresse et « Tout est prêt ». `from` = destination.
+      GoRoute(
+        name: AppRoutes.setupChildren,
+        path: AppRoutes.path(AppRoutes.setupChildren),
+        builder: (context, state) {
+          void next() => context.goNamed(
+            AppRoutes.setupInterests,
+            queryParameters: _fromQuery(state),
+          );
+          return ChildrenScreen(onDone: next, onSkip: next);
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.setupInterests,
+        path: AppRoutes.path(AppRoutes.setupInterests),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) {
+            void next() {
+              ref.invalidate(homeFeedProvider);
+              context.goNamed(
+                AppRoutes.setupNotifications,
+                queryParameters: _fromQuery(state),
+              );
+            }
+
+            return InterestsScreen(onDone: next, onSkip: next);
+          },
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.setupNotifications,
+        path: AppRoutes.path(AppRoutes.setupNotifications),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => SetupNotificationsScreen(
+            onEnable: () => ref.read(pushControllerProvider.notifier).enable(),
+            onNext: () => context.goNamed(
+              AppRoutes.setupAddress,
+              queryParameters: _fromQuery(state),
+            ),
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.setupAddress,
+        path: AppRoutes.path(AppRoutes.setupAddress),
+        builder: (context, state) {
+          void next() => context.goNamed(
+            AppRoutes.setupDone,
+            queryParameters: _fromQuery(state),
+          );
+          return SetupAddressScreen(
+            onAddAddress: () async {
+              await context.pushNamed(AppRoutes.addressNew);
+              if (context.mounted) next();
+            },
+            onNext: next,
+          );
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.setupDone,
+        path: AppRoutes.path(AppRoutes.setupDone),
+        builder: (context, state) => SetupDoneScreen(
+          onFinish: () => context.go(
             state.uri.queryParameters['from'] ?? AppRoutes.path(AppRoutes.home),
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.myChildren,
+        path: AppRoutes.path(AppRoutes.myChildren),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => ChildrenScreen(
+            setup: false,
+            onDone: () {
+              ref.invalidate(homeFeedProvider);
+              _closeOr(context, AppRoutes.profile);
+            },
+          ),
+        ),
+      ),
+      GoRoute(
+        name: AppRoutes.myInterests,
+        path: AppRoutes.path(AppRoutes.myInterests),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => InterestsScreen(
+            setup: false,
+            onDone: () {
+              ref.invalidate(homeFeedProvider);
+              _closeOr(context, AppRoutes.profile);
+            },
           ),
         ),
       ),
@@ -168,8 +273,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         name: AppRoutes.changePassword,
         path: AppRoutes.path(AppRoutes.changePassword),
-        builder: (context, state) =>
-            ChangePasswordScreen(onChanged: () => context.pop()),
+        builder: (context, state) => Consumer(
+          builder: (context, ref, _) => ChangePasswordScreen(
+            // Lu une fois : le rafraîchissement du profil après l'envoi ne
+            // doit pas faire réapparaître « Mot de passe actuel ».
+            hasPassword: ref.read(currentUserProvider)?.hasPassword ?? true,
+            onChanged: () {
+              ref.read(authProvider.notifier).refreshUser();
+              _closeOr(context, AppRoutes.settings);
+            },
+          ),
+        ),
       ),
       GoRoute(
         name: AppRoutes.settings,
@@ -185,7 +299,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             return ContactScreen(
               email: user?.email,
               initialPhone: user?.phone,
-              onSent: () => context.pop(),
+              onSent: () => _closeOr(context, AppRoutes.settings),
             );
           },
         ),
@@ -368,7 +482,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               ref
                   .read(deliverySelectionProvider.notifier)
                   .selectAddress(address.id);
-              context.pop();
+              _closeOr(context, AppRoutes.checkoutDelivery);
             },
           ),
         ),
@@ -675,8 +789,19 @@ class _ProfileTab extends ConsumerWidget {
     onOpenOffers: () => context.pushNamed(AppRoutes.offers),
     onOpenNotifications: () => context.pushNamed(AppRoutes.notifications),
     onOpenSettings: () => context.pushNamed(AppRoutes.settings),
+    onOpenChildren: () => context.pushNamed(AppRoutes.myChildren),
+    onOpenInterests: () => context.pushNamed(AppRoutes.myInterests),
   );
 }
+
+/// Ferme l'écran courant. Ouvert directement par son URL (web : lien, page
+/// rechargée), il n'a rien à dépiler : on rejoint alors la route [fallback].
+/// Conserve la destination finale `from` d'une étape à l'autre.
+Map<String, String> _fromQuery(GoRouterState state) =>
+    AppRoutes.query({'from': state.uri.queryParameters['from']});
+
+void _closeOr(BuildContext context, String fallback) =>
+    context.canPop() ? context.pop() : context.goNamed(fallback);
 
 class _EditProfileStep extends ConsumerWidget {
   const _EditProfileStep();
@@ -688,7 +813,7 @@ class _EditProfileStep extends ConsumerWidget {
     return EditProfileScreen(
       user: user,
       onUserChanged: ref.read(authProvider.notifier).updateUser,
-      onSaved: () => context.pop(),
+      onSaved: () => _closeOr(context, AppRoutes.profile),
     );
   }
 }
@@ -703,10 +828,14 @@ class _SettingsStep extends ConsumerWidget {
     WidgetRef ref,
     Future<void> Function() endSession, {
     String? message,
+    bool accountDeleted = false,
   }) async {
     await ref.read(searchHistoryProvider.notifier).clear();
     // Avant la révocation de la session : l'appareil ne reçoit plus de push.
-    await ref.read(pushControllerProvider.notifier).unregister();
+    // Compte supprimé : la session est déjà révoquée, on n'appelle plus l'API.
+    await ref
+        .read(pushControllerProvider.notifier)
+        .unregister(remote: !accountDeleted);
     await endSession();
     if (!context.mounted) return;
     context.goNamed(AppRoutes.home);
@@ -717,6 +846,7 @@ class _SettingsStep extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final auth = ref.read(authProvider.notifier);
     return SettingsScreen(
+      hasPassword: ref.watch(currentUserProvider)?.hasPassword ?? true,
       onChangePassword: () => context.pushNamed(AppRoutes.changePassword),
       onOpenAddresses: () => context.pushNamed(AppRoutes.addresses),
       onOpenHelp: () => context.pushNamed(AppRoutes.help),
@@ -728,6 +858,7 @@ class _SettingsStep extends ConsumerWidget {
         ref,
         auth.endSession,
         message: 'Votre compte a été supprimé.',
+        accountDeleted: true,
       ),
     );
   }

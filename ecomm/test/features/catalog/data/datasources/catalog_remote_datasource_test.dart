@@ -153,16 +153,19 @@ void main() {
       expect(result.items.single.slug, 'p1');
     });
 
-    test('meta absente -> retombe sur page/limit demandes et total = items', () async {
-      final api = buildClient((_) => _json({'data': []}, 200));
-      datasource = CatalogRemoteDataSource(api);
+    test(
+      'meta absente -> retombe sur page/limit demandes et total = items',
+      () async {
+        final api = buildClient((_) => _json({'data': []}, 200));
+        datasource = CatalogRemoteDataSource(api);
 
-      final result = await datasource.products({}, page: 3, limit: 10);
+        final result = await datasource.products({}, page: 3, limit: 10);
 
-      expect(result.page, 3);
-      expect(result.limit, 10);
-      expect(result.total, 0);
-    });
+        expect(result.page, 3);
+        expect(result.limit, 10);
+        expect(result.total, 0);
+      },
+    );
   });
 
   group('filters', () {
@@ -205,7 +208,10 @@ void main() {
 
       await datasource.product('polo été');
 
-      expect(adapter.captured.single.path, '/api/products/polo%20%C3%A9t%C3%A9');
+      expect(
+        adapter.captured.single.path,
+        '/api/products/polo%20%C3%A9t%C3%A9',
+      );
     });
 
     test('404 -> NotFoundFailure', () async {
@@ -248,10 +254,7 @@ void main() {
         );
       datasource = CatalogRemoteDataSource(ApiClient(dio));
 
-      await expectLater(
-        datasource.home('all'),
-        throwsA(isA<NetworkFailure>()),
-      );
+      await expectLater(datasource.home('all'), throwsA(isA<NetworkFailure>()));
     });
 
     test('reponse 400 -> ValidationFailure avec details', () async {
@@ -273,10 +276,7 @@ void main() {
         fail('une Failure aurait du etre levee');
       } catch (error) {
         expect(error, isA<ValidationFailure>());
-        expect(
-          (error as ValidationFailure).errorFor('q'),
-          'Trop court',
-        );
+        expect((error as ValidationFailure).errorFor('q'), 'Trop court');
       }
     });
   });

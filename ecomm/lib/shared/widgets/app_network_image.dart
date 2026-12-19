@@ -5,6 +5,10 @@ import '../../core/theme/app_colors.dart';
 
 /// Image distante mise en cache, avec fond neutre pendant le chargement et
 /// icône de repli si l'URL est absente ou en erreur.
+///
+/// L'image est décodée à la largeur réellement affichée (× densité d'écran) :
+/// une photo produit de 1500 px n'occupe plus qu'une vignette en mémoire, ce
+/// qui accélère le défilement des grilles et réduit la RAM consommée.
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage({
     super.key,
@@ -26,12 +30,15 @@ class AppNetworkImage extends StatelessWidget {
     final fallback = _Placeholder(icon: placeholderIcon);
     final Widget image = (url == null || url!.isEmpty)
         ? fallback
-        : CachedNetworkImage(
-            imageUrl: url!,
-            fit: fit,
-            placeholder: (_, _) => const _Placeholder(),
-            errorWidget: (_, _, _) => fallback,
-            fadeInDuration: const Duration(milliseconds: 150),
+        : LayoutBuilder(
+            builder: (context, constraints) => CachedNetworkImage(
+              imageUrl: url!,
+              fit: fit,
+              memCacheWidth: _decodeWidth(context, constraints),
+              placeholder: (_, _) => const _Placeholder(),
+              errorWidget: (_, _, _) => fallback,
+              fadeInDuration: const Duration(milliseconds: 150),
+            ),
           );
     final labelled = semanticLabel == null
         ? image
@@ -40,6 +47,15 @@ class AppNetworkImage extends StatelessWidget {
         ? labelled
         : ClipRRect(borderRadius: borderRadius!, child: labelled);
   }
+}
+
+/// Largeur de décodage en pixels physiques, ou `null` (taille native) quand la
+/// contrainte n'est pas bornée (liste horizontale sans largeur fixe...).
+int? _decodeWidth(BuildContext context, BoxConstraints constraints) {
+  final width = constraints.maxWidth;
+  if (!width.isFinite || width <= 0) return null;
+  final ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
+  return (width * ratio).ceil();
 }
 
 class _Placeholder extends StatelessWidget {

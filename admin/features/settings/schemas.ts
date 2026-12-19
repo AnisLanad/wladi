@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { locales } from "@/i18n/config";
+
 import { CURRENCIES } from "./types";
 
 export const PHONE_PATTERN = /^\+?\d{8,15}$/;
@@ -14,7 +16,7 @@ export const generalSettingsSchema = z.object({
     .refine((value) => value === "" || PHONE_PATTERN.test(value), "phone"),
   timezone: z.string().min(1, "required"),
   currency: z.enum(CURRENCIES, "required"),
-  default_language: z.enum(["fr", "en"]),
+  default_language: z.enum(locales),
 });
 
 export type GeneralSettingsInput = z.input<typeof generalSettingsSchema>;
@@ -145,3 +147,26 @@ export const workflowSettingsSchema = z.object({
 
 export type WorkflowSettingsInput = z.input<typeof workflowSettingsSchema>;
 export type WorkflowSettingsValues = z.output<typeof workflowSettingsSchema>;
+
+/** Serveur SMTP (Brevo, Gmail, Mailgun…) : codes de vérification et emails de commande. */
+export const smtpCredentialsSchema = z
+  .object({
+    host: z.string().trim().min(1, "required").max(255, "tooLong"),
+    port: z
+      .string()
+      .trim()
+      .regex(/^\d{1,5}$/, "integer")
+      .refine((value) => Number(value) >= 1 && Number(value) <= 65535, "integer")
+      .transform(Number),
+    encryption: z.enum(["tls", "ssl", "none"]),
+    username: z.string().trim().max(255, "tooLong"),
+    password: z.string().max(500, "tooLong"),
+    from_email: z.string().trim().min(1, "required").email("email"),
+    from_name: z.string().trim().max(100, "tooLong"),
+  })
+  .refine((values) => values.username === "" || values.password !== "", {
+    path: ["password"],
+    message: "required",
+  });
+export type SmtpCredentialsInput = z.input<typeof smtpCredentialsSchema>;
+export type SmtpCredentialsValues = z.output<typeof smtpCredentialsSchema>;

@@ -256,7 +256,7 @@ def test_settings_general_get_valeurs_par_defaut(admin_client):
 
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
-    assert body["store_name"] == "Lajouzi"
+    assert body["store_name"] == "Wladi"
     assert body["timezone"] == "Africa/Algiers"
     assert body["currency"] == "DZD"
     assert body["default_language"] == "fr"
@@ -272,13 +272,13 @@ def test_settings_general_patch_partiel_cree_un_audit_log(admin_client):
     assert response.json()["store_name"] == "Lajouzi Store"
 
     log = AuditLog.objects.get(action="settings.update")
-    assert log.changes == {"store_name": ["Lajouzi", "Lajouzi Store"]}
+    assert log.changes == {"store_name": ["Wladi", "Lajouzi Store"]}
     assert log.actor_email == admin_client.user.email
 
 
 @pytest.mark.django_db
 def test_settings_general_patch_sans_changement_ne_journalise_pas(admin_client):
-    admin_client.patch("/api/admin/settings/general", {"store_name": "Lajouzi"}, format="json")
+    admin_client.patch("/api/admin/settings/general", {"store_name": "Wladi"}, format="json")
 
     assert AuditLog.objects.filter(action="settings.update").count() == 0
 
@@ -822,7 +822,7 @@ def test_seed_dev_cree_store_settings_et_notifications(settings):
     call_command("seed_dev")
 
     assert StoreSettings.objects.filter(pk=StoreSettings.SINGLETON_PK).exists()
-    admin = User.objects.get(email="admin@lajouzi.dev")
+    admin = User.objects.get(email="admin@demo.app")
     assert AdminNotification.objects.filter(recipient=admin).count() == 3
 
 
@@ -835,5 +835,5 @@ def test_seed_dev_est_idempotent_pour_le_backoffice(settings):
     call_command("seed_dev")
     call_command("seed_dev")
 
-    admin = User.objects.get(email="admin@lajouzi.dev")
+    admin = User.objects.get(email="admin@demo.app")
     assert AdminNotification.objects.filter(recipient=admin).count() == 3

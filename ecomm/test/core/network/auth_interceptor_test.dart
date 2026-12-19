@@ -125,6 +125,43 @@ void main() {
   });
 
   test(
+    'sur 401 : un envoi multipart (avatar, recu) est rejoue apres le refresh',
+    () async {
+      when(tokenStorage.readAccess).thenAnswer((_) async => 'old-access');
+      when(tokenStorage.readRefresh).thenAnswer((_) async => 'old-refresh');
+      when(() => tokenStorage.save(any())).thenAnswer((_) async {});
+      when(tokenStorage.clear).thenAnswer((_) async {});
+
+      adapter.script('/api/users/me/avatar', [
+        (_) => _json({
+          'error': {'code': 'UNAUTHENTICATED', 'message': 'expire'},
+        }, 401),
+        (options) {
+          expect(options.headers['Authorization'], 'Bearer new-access');
+          // Le corps rejoue est une copie neuve, pas le FormData deja lu.
+          expect(options.data, isA<FormData>());
+          expect((options.data as FormData).files.single.key, 'avatar');
+          return _json({'ok': true}, 200);
+        },
+      ]);
+      adapter.script('/api/auth/refresh', [
+        (_) => _json({'access': 'new-access', 'refresh': 'new-refresh'}, 200),
+      ]);
+
+      final response = await dio.post<dynamic>(
+        '/api/users/me/avatar',
+        data: FormData.fromMap({
+          'avatar': MultipartFile.fromBytes([1, 2, 3], filename: 'a.png'),
+        }),
+      );
+
+      expect(response.statusCode, 200);
+      expect(adapter.callCount('/api/users/me/avatar'), 2);
+      expect(sessionExpired, isFalse);
+    },
+  );
+
+  test(
     'sur 401 : rafraichit puis rejoue la requete avec le nouveau token',
     () async {
       when(tokenStorage.readAccess).thenAnswer((_) async => 'old-access');

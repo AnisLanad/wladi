@@ -47,9 +47,7 @@ export function RevenueChart({ range }: { range: { from: string; to: string } | 
     <SectionCard
       title={t("title")}
       description={
-        data
-          ? t("total", { amount: formatPrice(total, { locale, currency }) })
-          : undefined
+        data ? t("total", { amount: formatPrice(total, { locale, currency }) }) : undefined
       }
       action={
         <div
@@ -83,7 +81,7 @@ export function RevenueChart({ range }: { range: { from: string; to: string } | 
         <div className="flex flex-col gap-2">
           <div className="relative flex h-56 gap-3">
             {/* Axe Y : graduations discrètes. */}
-            <div className="flex w-16 shrink-0 flex-col justify-between text-right text-label text-tertiary">
+            <div className="flex w-16 shrink-0 flex-col justify-between text-end text-label text-tertiary">
               {Array.from({ length: GRID_LINES + 1 }, (_, i) => (
                 <span key={i} className="-translate-y-1/2 first:translate-y-0 last:translate-y-0">
                   {formatNumber((max * (GRID_LINES - i)) / GRID_LINES, locale, max < 10 ? 1 : 0)}
@@ -143,7 +141,7 @@ export function RevenueChart({ range }: { range: { from: string; to: string } | 
               )}
             </div>
           </div>
-          <div aria-hidden className="ml-19 flex gap-0.5 text-label text-tertiary">
+          <div aria-hidden className="ms-19 flex gap-0.5 text-label text-tertiary">
             {days.map((day, index) => (
               <span key={day.date} className="flex-1 truncate text-center">
                 {index % labelEvery === 0 ? day.date.slice(8, 10) + "/" + day.date.slice(5, 7) : ""}

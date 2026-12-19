@@ -354,7 +354,7 @@ export function PushCampaignForm() {
                 {values.body.trim() || t("previewBody")}
               </span>
               <span className="text-caption opacity-40">
-                {t("previewMeta", { store: store.data?.store_name ?? "Lajouzi" })}
+                {t("previewMeta", { store: store.data?.store_name ?? "Wladi" })}
               </span>
             </span>
           </div>
@@ -362,11 +362,11 @@ export function PushCampaignForm() {
         <SectionCard title={t("summary")}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-2">
             <dt className="text-secondary">{t("recipients")}</dt>
-            <dd className="text-right text-primary">{recipientsLabel}</dd>
+            <dd className="text-end text-primary">{recipientsLabel}</dd>
             <dt className="text-secondary">{t("segment")}</dt>
-            <dd className="text-right text-primary">{ta(values.audience)}</dd>
+            <dd className="text-end text-primary">{ta(values.audience)}</dd>
             <dt className="text-secondary">{t("send")}</dt>
-            <dd className="text-right text-primary">{sendLabel}</dd>
+            <dd className="text-end text-primary">{sendLabel}</dd>
           </dl>
           {estimate.data && (
             <p className="text-label text-secondary">

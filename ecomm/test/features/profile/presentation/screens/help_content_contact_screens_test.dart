@@ -65,9 +65,9 @@ void main() {
       );
       expect(find.text('Vous êtes hors ligne'), findsOneWidget);
 
-      when(repository.pages).thenAnswer(
-        (_) async => const [ContentPage(slug: 'faq', title: 'FAQ')],
-      );
+      when(
+        repository.pages,
+      ).thenAnswer((_) async => const [ContentPage(slug: 'faq', title: 'FAQ')]);
       await tester.tap(find.text('Réessayer'));
       await tester.pumpAndSettle();
       expect(find.text('FAQ'), findsOneWidget);
@@ -75,14 +75,10 @@ void main() {
 
     testWidgets('chargement : loader', (tester) async {
       when(repository.pages).thenAnswer(
-        (_) => Future.delayed(
-          const Duration(seconds: 1),
-          () => <ContentPage>[],
-        ),
+        (_) =>
+            Future.delayed(const Duration(seconds: 1), () => <ContentPage>[]),
       );
-      await tester.pumpWidget(
-        wrap(HelpScreen(onOpenPage: (_) {}), repository),
-      );
+      await tester.pumpWidget(wrap(HelpScreen(onOpenPage: (_) {}), repository));
       await tester.pump();
       expect(find.byType(CircularProgressIndicator), findsWidgets);
       await tester.pump(const Duration(seconds: 2));
@@ -104,7 +100,10 @@ void main() {
         const ContentPageScreen(slug: 'terms'),
         repository: repository,
       );
-      expect(find.text('Conditions générales'), findsNWidgets(2)); // appbar + titre
+      expect(
+        find.text('Conditions générales'),
+        findsNWidgets(2),
+      ); // appbar + titre
       expect(find.textContaining('Mis à jour le'), findsOneWidget);
       expect(find.textContaining('Article 1'), findsOneWidget);
     });

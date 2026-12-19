@@ -66,9 +66,7 @@ void main() {
     });
 
     test('erreur de chargement exposee en AsyncError', () async {
-      when(
-        () => repository.favoriteIds(),
-      ).thenThrow(const NetworkFailure());
+      when(() => repository.favoriteIds()).thenThrow(const NetworkFailure());
       final container = build(AuthStatus.unauthenticated);
 
       await expectLater(
@@ -138,19 +136,24 @@ void main() {
       expect(container.read(favoritesProvider).value, {'a'});
     });
 
-    test('favoriteIdsProvider : null tant que non charge, puis le set', () async {
-      final completer = Completer<Set<String>>();
-      when(() => repository.favoriteIds()).thenAnswer((_) => completer.future);
-      final container = build(AuthStatus.unauthenticated);
-      container.listen(favoritesProvider, (_, _) {});
+    test(
+      'favoriteIdsProvider : null tant que non charge, puis le set',
+      () async {
+        final completer = Completer<Set<String>>();
+        when(
+          () => repository.favoriteIds(),
+        ).thenAnswer((_) => completer.future);
+        final container = build(AuthStatus.unauthenticated);
+        container.listen(favoritesProvider, (_, _) {});
 
-      expect(container.read(favoriteIdsProvider), isNull);
+        expect(container.read(favoriteIdsProvider), isNull);
 
-      completer.complete({'a'});
-      await container.read(favoritesProvider.future);
+        completer.complete({'a'});
+        await container.read(favoritesProvider.future);
 
-      expect(container.read(favoriteIdsProvider), {'a'});
-    });
+        expect(container.read(favoriteIdsProvider), {'a'});
+      },
+    );
   });
 
   group('FavoritesListNotifier', () {
@@ -172,9 +175,7 @@ void main() {
       when(
         () => repository.favorites(limit: 20),
       ).thenAnswer((_) async => page([product(1), product(2)], total: 25));
-      when(
-        () => repository.favorites(page: 2, limit: 20),
-      ).thenAnswer(
+      when(() => repository.favorites(page: 2, limit: 20)).thenAnswer(
         (_) async => page([product(2), product(3)], page: 2, total: 25),
       );
       final container = build(AuthStatus.unauthenticated);
@@ -253,9 +254,7 @@ void main() {
       when(() => repository.remove('p1')).thenAnswer((_) async {});
       when(() => repository.favorites(limit: 20)).thenAnswer((_) async {
         call++;
-        return call == 1
-            ? page([product(1)], total: 1)
-            : page([], total: 0);
+        return call == 1 ? page([product(1)], total: 1) : page([], total: 0);
       });
       final container = build(AuthStatus.unauthenticated);
       container.listen(favoritesListProvider, (_, _) {});

@@ -60,10 +60,7 @@ void main() {
           authStatusProvider.overrideWithValue(status),
           favoritesRepositoryProvider.overrideWithValue(repository),
         ],
-        child: MaterialApp.router(
-          theme: AppTheme.light,
-          routerConfig: router,
-        ),
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
       ),
     );
     await tester.pumpAndSettle();
@@ -94,9 +91,9 @@ void main() {
   });
 
   testWidgets('grille avec les produits favoris', (tester) async {
-    when(() => repository.favorites(limit: 20)).thenAnswer(
-      (_) async => page([product(1), product(2), product(3)]),
-    );
+    when(
+      () => repository.favorites(limit: 20),
+    ).thenAnswer((_) async => page([product(1), product(2), product(3)]));
     when(
       () => repository.favoriteIds(),
     ).thenAnswer((_) async => {'p1', 'p2', 'p3'});
@@ -110,8 +107,10 @@ void main() {
     expect(find.text('Produit 1'), findsOneWidget);
     expect(find.text('Produit 2'), findsOneWidget);
     expect(find.text('Aucun favori'), findsNothing);
-    expect(find.text('Connectez-vous pour retrouver vos favoris partout.'),
-        findsNothing);
+    expect(
+      find.text('Connectez-vous pour retrouver vos favoris partout.'),
+      findsNothing,
+    );
   });
 
   testWidgets('erreur : message + Reessayer recharge la liste', (tester) async {

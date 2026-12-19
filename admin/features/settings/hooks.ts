@@ -12,6 +12,7 @@ import type {
   GeneralSettingsValues,
   PaymentSettingsValues,
   SmsCredentialsValues,
+  SmtpCredentialsValues,
   WorkflowSettingsValues,
   YalidineCredentialsValues,
 } from "./schemas";
@@ -19,6 +20,7 @@ import type {
   DeliverySettings,
   FcmIntegration,
   SmsIntegration,
+  SmtpIntegration,
   StoreSettings,
   Wilaya,
   WorkflowSettings,
@@ -35,6 +37,7 @@ export const settingsKeys = {
   yalidine: () => [...settingsKeys.all, "integrations", "yalidine"] as const,
   fcm: () => [...settingsKeys.all, "integrations", "fcm"] as const,
   sms: () => [...settingsKeys.all, "integrations", "sms"] as const,
+  smtp: () => [...settingsKeys.all, "integrations", "smtp"] as const,
 };
 
 export function useGeneralSettings() {
@@ -128,10 +131,11 @@ export function useTestYalidine() {
   });
 }
 
-// --- Intégrations FCM / SMS (Module 10) ------------------------------------------
+// --- Intégrations FCM / SMTP / SMS (Module 10) ------------------------------------------
 
 const FCM_PATH = "admin/settings/integrations/fcm";
 const SMS_PATH = "admin/settings/integrations/sms";
+const SMTP_PATH = "admin/settings/integrations/smtp";
 
 export function useFcmIntegration() {
   return useQuery({
@@ -144,6 +148,13 @@ export function useSmsIntegration() {
   return useQuery({
     queryKey: settingsKeys.sms(),
     queryFn: ({ signal }) => api.get<SmsIntegration>(SMS_PATH, undefined, signal),
+  });
+}
+
+export function useSmtpIntegration() {
+  return useQuery({
+    queryKey: settingsKeys.smtp(),
+    queryFn: ({ signal }) => api.get<SmtpIntegration>(SMTP_PATH, undefined, signal),
   });
 }
 
@@ -172,6 +183,9 @@ export const useFcmMutations = () =>
 
 export const useSmsMutations = () =>
   useIntegrationMutations<SmsIntegration, SmsCredentialsValues>(SMS_PATH, settingsKeys.sms());
+
+export const useSmtpMutations = () =>
+  useIntegrationMutations<SmtpIntegration, SmtpCredentialsValues>(SMTP_PATH, settingsKeys.smtp());
 
 // --- Paiement (Module 7) ------------------------------------------------------
 

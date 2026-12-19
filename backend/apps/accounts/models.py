@@ -127,6 +127,34 @@ class DeviceSession(UUIDModel):
         return self.revoked_at is None and timezone.now() < self.expires_at
 
 
+class SocialAccount(models.Model):
+    """Identite externe (Google...) rattachee a un compte, via Firebase Authentication.
+
+    `uid` est l'identifiant du compte chez le fournisseur : il reste stable si
+    l'utilisateur change d'adresse email.
+    """
+
+    class Provider(models.TextChoices):
+        GOOGLE = "google", "Google"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="social_accounts")
+    provider = models.CharField(max_length=20, choices=Provider.choices)
+    uid = models.CharField(max_length=255)
+    email = models.EmailField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_login_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = "compte social"
+        verbose_name_plural = "comptes sociaux"
+        constraints = [
+            models.UniqueConstraint(fields=("provider", "uid"), name="uniq_social_provider_uid"),
+        ]
+
+    def __str__(self):
+        return f"{self.get_provider_display()} · {self.email or self.uid}"
+
+
 class UserPreferences(models.Model):
     """Preferences du client (ecran Parametres de l'app mobile)."""
 

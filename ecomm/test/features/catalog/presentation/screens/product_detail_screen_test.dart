@@ -39,7 +39,8 @@ void main() {
         limit: any(named: 'limit'),
       ),
     ).thenAnswer(
-      (_) async => const PageResult<Product>(items: [], page: 1, limit: 20, total: 0),
+      (_) async =>
+          const PageResult<Product>(items: [], page: 1, limit: 20, total: 0),
     );
     final container = ProviderContainer(
       overrides: await baseOverrides(
@@ -83,45 +84,47 @@ void main() {
     expect(button.onPressed, isNull);
   });
 
-  testWidgets('produit en precommande : delai affiche et bouton "Précommander"', (
-    tester,
-  ) async {
-    final detail = ProductDetail(
-      summary: Product(
-        id: 'p1',
-        slug: 'precommande',
-        name: 'Produit precommande',
-        price: 1000,
-        stockStatus: StockStatus.backorder,
-      ),
-      stock: 0,
-      allowBackorder: true,
-      backorderLeadTime: 10,
-    );
-    await pumpDetail(tester, detail);
+  testWidgets(
+    'produit en precommande : delai affiche et bouton "Précommander"',
+    (tester) async {
+      final detail = ProductDetail(
+        summary: Product(
+          id: 'p1',
+          slug: 'precommande',
+          name: 'Produit precommande',
+          price: 1000,
+          stockStatus: StockStatus.backorder,
+        ),
+        stock: 0,
+        allowBackorder: true,
+        backorderLeadTime: 10,
+      );
+      await pumpDetail(tester, detail);
 
-    expect(find.text('Précommande, délai 10 j'), findsOneWidget);
-    expect(find.text('Précommander'), findsOneWidget);
-    final button = tester.widget<AppButton>(find.byType(AppButton));
-    expect(button.onPressed, isNotNull);
-  });
+      expect(find.text('Précommande, délai 10 j'), findsOneWidget);
+      expect(find.text('Précommander'), findsOneWidget);
+      final button = tester.widget<AppButton>(find.byType(AppButton));
+      expect(button.onPressed, isNotNull);
+    },
+  );
 
-  testWidgets('selection taille/couleur met a jour le prix et le stock affiches', (
-    tester,
-  ) async {
-    final detail = CatalogFixtures.detail;
-    await pumpDetail(tester, detail);
+  testWidgets(
+    'selection taille/couleur met a jour le prix et le stock affiches',
+    (tester) async {
+      final detail = CatalogFixtures.detail;
+      await pumpDetail(tester, detail);
 
-    expect(find.text('Disponible'), findsOneWidget);
+      expect(find.text('Disponible'), findsOneWidget);
 
-    await tester.tap(find.text('M'));
-    await tester.tap(find.byTooltip('Noir'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('M'));
+      await tester.tap(find.byTooltip('Noir'));
+      await tester.pumpAndSettle();
 
-    // Variante M/Noir : prix 3700, stock 4 (<=5 -> "Plus que 4 en stock").
-    expect(find.textContaining('3700'), findsWidgets);
-    expect(find.text('Plus que 4 en stock'), findsOneWidget);
-  });
+      // Variante M/Noir : prix 3700, stock 4 (<=5 -> "Plus que 4 en stock").
+      expect(find.textContaining('3700'), findsWidgets);
+      expect(find.text('Plus que 4 en stock'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'une couleur sans aucun stock disponible reste desactivee dans le selecteur',

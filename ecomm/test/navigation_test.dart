@@ -67,7 +67,7 @@ void main() {
     await tester.tap(find.text('Profil').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Bonjour ! Bienvenue chez Lajouzi'), findsOneWidget);
+    expect(find.text('Bonjour ! Bienvenue chez Wladi'), findsOneWidget);
   });
 
   testWidgets('avec des jetons presents, « Profil » affiche l ecran Profil', (

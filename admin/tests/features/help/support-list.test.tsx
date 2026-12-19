@@ -230,7 +230,7 @@ describe("SupportList", () => {
         id: 5,
         status: "resolved",
         resolved_at: "2026-09-28T08:00:00Z",
-        resolved_by_email: "admin@lajouzi.dz",
+        resolved_by_email: "admin@demo.app",
       }),
     ]);
     let body: unknown = null;
@@ -244,7 +244,7 @@ describe("SupportList", () => {
     render();
 
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText(/admin@lajouzi\.dz/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/admin@demo\.app/)).toBeInTheDocument();
     expect(within(dialog).queryByRole("button", { name: "Marquer comme traité" })).toBeNull();
     fireEvent.click(within(dialog).getByRole("button", { name: "Rouvrir" }));
 
@@ -257,7 +257,9 @@ describe("SupportList", () => {
     server.use(
       http.patch(proxyUrl("admin/support/5"), () =>
         HttpResponse.json(
-          apiError("VALIDATION_ERROR", "Invalide", { admin_note: ["Note trop longue côté serveur."] }),
+          apiError("VALIDATION_ERROR", "Invalide", {
+            admin_note: ["Note trop longue côté serveur."],
+          }),
           { status: 400 },
         ),
       ),

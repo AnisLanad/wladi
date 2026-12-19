@@ -71,7 +71,7 @@ export function ConfirmationList() {
           className="text-main hover:underline"
           onClick={(event) => event.stopPropagation()}
         >
-          #{row.number}
+          <bdi dir="ltr">#{row.number}</bdi>
         </Link>
       ),
       className: "whitespace-nowrap",
@@ -91,7 +91,7 @@ export function ConfirmationList() {
           className="font-medium whitespace-nowrap text-main hover:underline"
           onClick={(event) => event.stopPropagation()}
         >
-          {row.customer_phone}
+          <bdi dir="ltr">{row.customer_phone}</bdi>
         </a>
       ),
     },
@@ -196,7 +196,7 @@ export function ConfirmationList() {
         </Button>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-primary bg-surface p-1 pr-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-full border border-primary bg-surface p-1 pe-4">
         <CountTabs
           ariaLabel={t("tabsLabel")}
           value={tab}

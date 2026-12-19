@@ -1,11 +1,11 @@
 {
-    "name": "ecomm",
-    "short_name": "ecomm",
+    "name": "Wladi",
+    "short_name": "Wladi",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#3585EB",
+    "theme_color": "#3585EB",
+    "description": "Wladi : vêtements, fournitures scolaires, jouets et sport pour les enfants de 0 à 18 ans.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -26,7 +26,7 @@ export function attempt(overrides: Partial<CallAttempt> = {}): CallAttempt {
     result_label: "Injoignable",
     notes: "",
     callback_at: null,
-    admin: "admin@lajouzi.dz",
+    admin: "admin@demo.app",
     created_at: "2026-09-27T12:00:00Z",
     ...overrides,
   };

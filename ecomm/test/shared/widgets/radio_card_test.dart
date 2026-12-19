@@ -69,7 +69,9 @@ void main() {
     });
 
     testWidgets('prefixText toujours visible sans focus', (t) async {
-      await t.pumpThemed(const AppTextField(label: 'Tél', prefixText: 'DZ +213 | '));
+      await t.pumpThemed(
+        const AppTextField(label: 'Tél', prefixText: 'DZ +213 | '),
+      );
       expect(find.text('DZ +213 | '), findsOneWidget);
     });
 

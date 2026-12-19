@@ -7,7 +7,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <PageMetaProvider>
       <Sidebar />
-      <div className="flex min-h-screen flex-col pl-sidebar">
+      <div className="flex min-h-screen flex-col ps-sidebar">
         <Header />
         <main className="flex-1 p-7">{children}</main>
       </div>

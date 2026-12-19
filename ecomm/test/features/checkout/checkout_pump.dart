@@ -20,7 +20,12 @@ Future<ProviderContainer> pumpCheckout(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final router = GoRouter(
-    routes: [GoRoute(path: '/', builder: (_, _) => scaffold ? Scaffold(body: child) : child)],
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => scaffold ? Scaffold(body: child) : child,
+      ),
+    ],
   );
   addTearDown(router.dispose);
   final container = ProviderContainer(

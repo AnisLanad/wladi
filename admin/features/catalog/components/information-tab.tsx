@@ -30,7 +30,14 @@ import {
   toProductWrite,
   type ProductInfoValues,
 } from "../schemas";
-import type { AdminBrand, AdminProduct, ProductWrite } from "../types";
+import {
+  AGE_RANGES,
+  AUDIENCES,
+  type AdminBrand,
+  type AdminProduct,
+  type Audience,
+  type ProductWrite,
+} from "../types";
 import { CategorySelect } from "./category-select";
 import { useFormTabHandle, type TabHandle } from "./editor-tab";
 
@@ -195,6 +202,73 @@ export function InformationTab({
             placeholder={t("seasonPlaceholder")}
             aria-invalid={Boolean(errors.season)}
             {...form.register("season")}
+          />
+        </FormField>
+      </div>
+      <div className="grid grid-cols-3 gap-5">
+        <div className="col-span-2 flex flex-col gap-2">
+          <span id="product-ages-label" className="text-body-3 font-medium text-primary">
+            {t("ageRanges")}
+          </span>
+          <Controller
+            control={form.control}
+            name="age_ranges"
+            render={({ field }) => (
+              <div
+                role="group"
+                aria-labelledby="product-ages-label"
+                className="flex flex-wrap gap-2"
+              >
+                {AGE_RANGES.map((range) => {
+                  const selected = field.value.includes(range);
+                  return (
+                    <button
+                      key={range}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() =>
+                        field.onChange(
+                          selected
+                            ? field.value.filter((value) => value !== range)
+                            : [...field.value, range],
+                        )
+                      }
+                      className={
+                        selected
+                          ? "rounded-full border border-highlight bg-highlight px-4 py-1.5 text-body-3 font-medium text-inverse"
+                          : "rounded-full border border-primary bg-surface px-4 py-1.5 text-body-3 text-secondary hover:bg-secondary"
+                      }
+                    >
+                      {t("ageRange", { range })}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          />
+          <p className="text-label text-secondary">{t("ageRangesHint")}</p>
+        </div>
+        <FormField id="product-audience" label={t("audience")}>
+          <Controller
+            control={form.control}
+            name="audience"
+            render={({ field }) => (
+              <Select
+                value={field.value}
+                onValueChange={(value) => field.onChange(value as Audience)}
+              >
+                <SelectTrigger id="product-audience" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {AUDIENCES.map((audience) => (
+                    <SelectItem key={audience} value={audience}>
+                      {t(`audiences.${audience}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           />
         </FormField>
       </div>

@@ -8,39 +8,50 @@ import '../../../../shared/widgets/app_button.dart';
 import '../providers/onboarding_provider.dart';
 
 class _Slide {
-  const _Slide(this.icon, this.title, this.text);
+  const _Slide(this.title, this.text);
 
-  final IconData icon;
   final String title;
   final String text;
 }
 
-/// Onboarding de première ouverture (to-do Figma « onboarding », écrans non
-/// encore dessinés) : 3 slides, « Passer », puis [onDone].
+/// Onboarding de première ouverture (Figma Wladi 171:6715 → 171:6878) :
+/// 4 slides illustrées, « Passer », puis [onDone].
+///
+/// Le parcours de création de compte qui suit dans le Figma (étapes 1 à 4,
+/// enfants, centres d'intérêt, notifications, localisation) relève du
+/// Module 14 de `PROGRESS.md`.
 class OnboardingScreen extends ConsumerStatefulWidget {
-  const OnboardingScreen({super.key, required this.onDone});
+  const OnboardingScreen({super.key, required this.onDone, this.onStart});
 
-  /// Appelé une fois le drapeau `onboarding_done` enregistré.
+  /// Appelé une fois le drapeau `onboarding_done` enregistré (« Passer »).
   final VoidCallback onDone;
+
+  /// « Commencer » sur la dernière slide : création de compte (étape 1 du
+  /// parcours Wladi). À défaut, [onDone].
+  final VoidCallback? onStart;
+
+  static const illustration = 'assets/images/onboarding_family.webp';
 
   static const slides = [
     _Slide(
-      Icons.storefront_outlined,
-      'Bienvenue sur Lajouzi',
-      'Parfums, beauté, maison, high-tech : des milliers de produits '
-          'authentiques livrés partout en Algérie.',
+      'Bienvenue chez WLADI',
+      'Vêtements, fournitures scolaires, jouets et sport pour les enfants '
+          'de 0 à 18 ans, dans une seule appli.',
     ),
     _Slide(
-      Icons.payments_outlined,
-      'Payez comme vous voulez',
-      'À la livraison ou par virement CCP : nous vous appelons pour '
-          'confirmer chaque commande avant l’envoi.',
+      'Grandir, trié par âge',
+      'Dites-nous l’âge de vos enfants : nous vous montrons ce qui leur va, '
+          'tailles, jouets et fournitures.',
     ),
     _Slide(
-      Icons.local_shipping_outlined,
-      'Suivez votre colis',
-      'Livraison à domicile ou en point relais Yalidine, suivie étape par '
-          'étape depuis l’application.',
+      'Ils peuvent tout devenir',
+      'Petit astronaute, future artiste, star du foot ? Trouvez tout ce '
+          'qu’ils aiment, aujourd’hui et demain.',
+    ),
+    _Slide(
+      'Livré chez vous',
+      'Commandez en quelques gestes, payez à la livraison et suivez votre '
+          'commande jusqu’à votre porte.',
     ),
   ];
 
@@ -60,14 +71,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool start = false}) async {
     await ref.read(onboardingDoneProvider.notifier).complete();
-    if (mounted) widget.onDone();
+    if (!mounted) return;
+    (start ? widget.onStart ?? widget.onDone : widget.onDone)();
   }
 
   void _next() {
     if (_isLast) {
-      _finish();
+      _finish(start: true);
       return;
     }
     _controller.nextPage(
@@ -78,20 +90,21 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: AppColors.bgSurface,
+    backgroundColor: AppColors.bgPrimary,
     body: SafeArea(
       child: Column(
         children: [
           Align(
             alignment: Alignment.centerRight,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+              padding: const EdgeInsets.fromLTRB(16, 4, 8, 0),
               child: _isLast
                   ? const SizedBox(height: 48)
-                  : TextButton(
+                  : AppButton.tertiary(
                       key: const Key('onboarding-skip'),
+                      label: 'Passer',
+                      size: AppButtonSize.small,
                       onPressed: _finish,
-                      child: const Text('Passer'),
                     ),
             ),
           ),
@@ -100,75 +113,102 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _controller,
               onPageChanged: (index) => setState(() => _index = index),
               children: [
-                for (final slide in OnboardingScreen.slides)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 160,
-                          height: 160,
-                          decoration: const BoxDecoration(
-                            color: AppColors.bgMainSubtle,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            slide.icon,
-                            size: 72,
-                            color: AppColors.iconMain,
-                          ),
-                        ),
-                        const SizedBox(height: 40),
-                        Text(
-                          slide.title,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.header1.copyWith(
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          slide.text,
-                          textAlign: TextAlign.center,
-                          style: AppTypography.body1.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
+                for (var i = 0; i < OnboardingScreen.slides.length; i++)
+                  _SlideView(
+                    slide: OnboardingScreen.slides[i],
+                    index: i,
+                    count: OnboardingScreen.slides.length,
                   ),
               ],
             ),
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < OnboardingScreen.slides.length; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: i == _index ? 24 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: i == _index
-                        ? AppColors.bgInverse
-                        : AppColors.bgTertiary,
-                    borderRadius: BorderRadius.circular(AppTheme.radiusPill),
-                  ),
-                ),
-            ],
-          ),
           Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
             child: AppButton(
               key: const Key('onboarding-next'),
               label: _isLast ? 'Commencer' : 'Suivant',
+              trailingIcon: Icons.arrow_forward,
               onPressed: _next,
             ),
           ),
         ],
       ),
     ),
+  );
+}
+
+/// Indicateur de page (composant Figma `Page indicator` 170:6712).
+class _PageIndicator extends StatelessWidget {
+  const _PageIndicator({required this.count, required this.index});
+
+  final int count;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisAlignment: MainAxisAlignment.center,
+    spacing: 6,
+    children: [
+      for (var i = 0; i < count; i++)
+        Container(
+          width: i == index ? 48 : 8,
+          height: 8,
+          decoration: BoxDecoration(
+            color: i == index ? AppColors.bgMain : AppColors.borderSecondary,
+            borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+          ),
+        ),
+    ],
+  );
+}
+
+class _SlideView extends StatelessWidget {
+  const _SlideView({
+    required this.slide,
+    required this.index,
+    required this.count,
+  });
+
+  final _Slide slide;
+  final int index;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(
+        child: Image.asset(
+          OnboardingScreen.illustration,
+          fit: BoxFit.contain,
+          alignment: Alignment.bottomCenter,
+          width: double.infinity,
+          excludeFromSemantics: true,
+        ),
+      ),
+      const SizedBox(height: 16),
+      _PageIndicator(count: count, index: index),
+      const SizedBox(height: 24),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          spacing: 12,
+          children: [
+            Text(
+              slide.title,
+              textAlign: TextAlign.center,
+              style: AppTypography.onboardingTitle,
+            ),
+            Text(
+              slide.text,
+              textAlign: TextAlign.center,
+              style: AppTypography.body1.copyWith(
+                fontSize: 16,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
   );
 }

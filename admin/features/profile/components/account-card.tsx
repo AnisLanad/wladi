@@ -36,7 +36,7 @@ export function AccountCard({ user }: { user: AdminUser }) {
           {rows.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-secondary">{label}</dt>
-              <dd className="text-right">{value}</dd>
+              <dd className="text-end">{value}</dd>
             </div>
           ))}
         </dl>

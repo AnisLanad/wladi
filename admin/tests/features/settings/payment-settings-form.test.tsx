@@ -23,7 +23,7 @@ const SETTINGS: PaymentSettings = {
   account_holder: "SARL Lajouzi",
   receipt_validation_hours: 24,
   updated_at: "2026-09-01T10:00:00Z",
-  updated_by: "admin@lajouzi.dz",
+  updated_by: "admin@demo.app",
 };
 
 function mockGet(settings: PaymentSettings = SETTINGS) {
@@ -77,7 +77,7 @@ describe("PaymentSettingsForm", () => {
     expect(screen.getByLabelText("RIB / numéro de compte")).toHaveValue("00799999");
     expect(screen.getByLabelText("Titulaire")).toHaveValue("SARL Lajouzi");
     expect(screen.getByText("Validation sous 24 h")).toBeInTheDocument();
-    expect(screen.getByText(/Dernière mise à jour : .* par admin@lajouzi.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/Dernière mise à jour : .* par admin@demo.app/)).toBeInTheDocument();
   });
 
   it("« Enregistrer » désactivé tant que rien n'a changé", async () => {
@@ -145,7 +145,7 @@ describe("PaymentSettingsForm", () => {
     server.use(
       http.patch(proxyUrl("admin/settings/payment"), async ({ request }) => {
         body = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ ...SETTINGS, ...body, updated_by: "moi@lajouzi.dz" });
+        return HttpResponse.json({ ...SETTINGS, ...body, updated_by: "moi@demo.app" });
       }),
     );
     renderForm();
@@ -161,7 +161,7 @@ describe("PaymentSettingsForm", () => {
     expect(body.bank_transfer_enabled).toBe(true);
     expect(body.bank_name).toBe("CPA");
     await waitFor(() => expect(screen.getByRole("button", { name: "Enregistrer" })).toBeDisabled());
-    expect(screen.getByText(/par moi@lajouzi.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/par moi@demo.app/)).toBeInTheDocument();
   });
 
   it("erreur 400 de l'API : message mappé sur le champ", async () => {
@@ -170,7 +170,9 @@ describe("PaymentSettingsForm", () => {
       http.patch(proxyUrl("admin/settings/payment"), () =>
         HttpResponse.json(
           apiError("VALIDATION_ERROR", "Invalide.", {
-            receipt_validation_hours: ["Assurez-vous que cette valeur est inférieure ou égale à 720."],
+            receipt_validation_hours: [
+              "Assurez-vous que cette valeur est inférieure ou égale à 720.",
+            ],
           }),
           { status: 400 },
         ),

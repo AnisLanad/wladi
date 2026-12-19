@@ -6,6 +6,7 @@ import '../../../../core/errors/failure_mapper.dart';
 /// Formulaires de la feature auth : chacun a son propre état de soumission.
 enum AuthForm {
   login,
+  google,
   register,
   verify,
   resend,

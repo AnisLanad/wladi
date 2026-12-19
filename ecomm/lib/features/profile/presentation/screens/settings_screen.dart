@@ -18,6 +18,7 @@ import '../widgets/profile_menu.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({
     super.key,
+    this.hasPassword = true,
     this.onChangePassword,
     this.onOpenAddresses,
     this.onOpenHelp,
@@ -27,6 +28,8 @@ class SettingsScreen extends ConsumerWidget {
     this.onAccountDeleted,
   });
 
+  /// Faux pour un compte créé avec Google sans mot de passe défini.
+  final bool hasPassword;
   final VoidCallback? onChangePassword;
   final VoidCallback? onOpenAddresses;
   final VoidCallback? onOpenHelp;
@@ -104,7 +107,10 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
-    final deleted = await showDeleteAccountDialog(context);
+    final deleted = await showDeleteAccountDialog(
+      context,
+      hasPassword: hasPassword,
+    );
     if (deleted == true) await onAccountDeleted?.call();
   }
 
@@ -128,7 +134,9 @@ class SettingsScreen extends ConsumerWidget {
               ProfileMenuItem(
                 key: const Key('settings-password'),
                 icon: Icons.lock_outline,
-                label: 'Changer le mot de passe',
+                label: hasPassword
+                    ? 'Changer le mot de passe'
+                    : 'Définir un mot de passe',
                 onTap: onChangePassword,
               ),
               ProfileMenuItem(
@@ -244,6 +252,11 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Icons.gavel_outlined,
                 label: 'Mentions légales',
                 onTap: () => onOpenPage?.call(ContentSlugs.legalNotice),
+              ),
+              ProfileMenuItem(
+                icon: Icons.person_remove_outlined,
+                label: 'Suppression du compte',
+                onTap: () => onOpenPage?.call(ContentSlugs.accountDeletion),
               ),
               const ProfileMenuItem(
                 icon: Icons.info_outline,

@@ -254,19 +254,19 @@ function DeliverySettingsEditor({
         <SectionCard title={t("summary")}>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-3">
             <dt className="text-secondary">{t("summaryHome")}</dt>
-            <dd className="text-right">
+            <dd className="text-end">
               {price(values.home_delivery_fee)} · {daysLabel(values.home_delivery_days)}
             </dd>
             <dt className="text-secondary">{t("summaryStopdesk")}</dt>
-            <dd className="text-right">
+            <dd className="text-end">
               {price(values.stopdesk_fee)} · {daysLabel(values.stopdesk_delivery_days)}
             </dd>
             <dt className="text-secondary">{t("summaryFree")}</dt>
-            <dd className="text-right">
+            <dd className="text-end">
               {values.free_delivery_from?.trim() ? price(values.free_delivery_from) : t("never")}
             </dd>
             <dt className="text-secondary">{t("summaryExcluded")}</dt>
-            <dd className="text-right font-medium text-warning">{excluded.length}</dd>
+            <dd className="text-end font-medium text-warning">{excluded.length}</dd>
           </dl>
           <p className="text-label text-secondary">
             {settings.updated_by

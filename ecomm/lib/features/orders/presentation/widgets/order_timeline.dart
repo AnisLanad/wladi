@@ -56,7 +56,7 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cancelled = step.status == OrderStatus.cancelled;
-    final accent = cancelled ? AppColors.alertErrorText : AppColors.textMain;
+    final accent = cancelled ? AppColors.alertErrorText : AppColors.textAccent;
     final done = step.done;
     return IntrinsicHeight(
       child: Row(
@@ -73,7 +73,7 @@ class _Step extends StatelessWidget {
                   color: done
                       ? (cancelled
                             ? AppColors.alertErrorBg
-                            : AppColors.bgMainSubtle)
+                            : AppColors.bgAccentSubtle)
                       : AppColors.bgSurface,
                   border: Border.all(
                     color: done ? accent : AppColors.borderPrimary,
@@ -91,7 +91,7 @@ class _Step extends StatelessWidget {
                     width: 2,
                     margin: const EdgeInsets.symmetric(vertical: 2),
                     color: lineDone
-                        ? AppColors.textMain
+                        ? AppColors.textAccent
                         : AppColors.borderPrimary,
                   ),
                 ),

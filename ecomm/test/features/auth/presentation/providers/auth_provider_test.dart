@@ -176,4 +176,51 @@ void main() {
 
     expect(container.read(authProvider).status, AuthStatus.unauthenticated);
   });
+
+  group('signInWithGoogle', () {
+    setUp(() {
+      when(repository.hasSession).thenAnswer((_) async => false);
+    });
+
+    test('succes : authenticated + utilisateur, retourne true', () async {
+      when(repository.signInWithGoogle).thenAnswer((_) async => testUser);
+      container.read(authProvider);
+      await flush();
+
+      final ok = await container.read(authProvider.notifier).signInWithGoogle();
+
+      expect(ok, isTrue);
+      final state = container.read(authProvider);
+      expect(state.status, AuthStatus.authenticated);
+      expect(state.user, testUser);
+    });
+
+    test('annulation : false, etat inchange', () async {
+      when(repository.signInWithGoogle).thenAnswer((_) async => null);
+      container.read(authProvider);
+      await flush();
+
+      final ok = await container.read(authProvider.notifier).signInWithGoogle();
+
+      expect(ok, isFalse);
+      final state = container.read(authProvider);
+      expect(state.status, AuthStatus.unauthenticated);
+      expect(state.user, isNull);
+    });
+
+    test('erreur propagee, etat inchange', () async {
+      when(repository.signInWithGoogle).thenAnswer(
+        (_) async =>
+            throw const UnauthorizedFailure('Refusee.', 'INVALID_SOCIAL_TOKEN'),
+      );
+      container.read(authProvider);
+      await flush();
+
+      await expectLater(
+        container.read(authProvider.notifier).signInWithGoogle(),
+        throwsA(isA<UnauthorizedFailure>()),
+      );
+      expect(container.read(authProvider).status, AuthStatus.unauthenticated);
+    });
+  });
 }

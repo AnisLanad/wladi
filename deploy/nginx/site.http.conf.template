@@ -1,0 +1,8 @@
+# Configuration temporaire (HTTP seul) utilisee le temps d'obtenir le premier certificat Let's Encrypt.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name __SERVER_NAME__;
+    location ^~ /.well-known/acme-challenge/ { root /var/www/certbot; }
+    location / { return 503; }
+}

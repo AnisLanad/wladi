@@ -14,15 +14,17 @@ void main() {
     result = null;
   });
 
-  Future<void> open(WidgetTester tester) async {
+  Future<void> open(WidgetTester tester, {bool hasPassword = true}) async {
     await pumpScreen(
       tester,
       Builder(
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () async =>
-                  result = await showDeleteAccountDialog(context),
+              onPressed: () async => result = await showDeleteAccountDialog(
+                context,
+                hasPassword: hasPassword,
+              ),
               child: const Text('ouvrir'),
             ),
           ),
@@ -34,7 +36,10 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> submit(WidgetTester tester, [String password = 'secret123']) async {
+  Future<void> submit(
+    WidgetTester tester, [
+    String password = 'secret123',
+  ]) async {
     if (password.isNotEmpty) {
       await tester.enterText(find.byType(TextFormField), password);
     }
@@ -48,7 +53,9 @@ void main() {
     await open(tester);
     await submit(tester, '');
     expect(find.text('Champ obligatoire'), findsOneWidget);
-    verifyNever(() => repository.deleteAccount(password: any(named: 'password')));
+    verifyNever(
+      () => repository.deleteAccount(password: any(named: 'password')),
+    );
   });
 
   testWidgets('succès : ferme le dialog avec true', (tester) async {
@@ -91,5 +98,28 @@ void main() {
     await submit(tester);
     expect(find.text(invalidPassword.message), findsOneWidget);
     expect(find.byType(DeleteAccountDialog), findsOneWidget);
+  });
+
+  testWidgets('hasPassword: true affiche le champ mot de passe', (
+    tester,
+  ) async {
+    await open(tester);
+    expect(find.byKey(const Key('delete-account-password')), findsOneWidget);
+  });
+
+  testWidgets('compte Google : pas de champ, envoie password vide', (
+    tester,
+  ) async {
+    when(
+      () => repository.deleteAccount(password: any(named: 'password')),
+    ).thenAnswer((_) async {});
+    await open(tester, hasPassword: false);
+    expect(find.byKey(const Key('delete-account-password')), findsNothing);
+    expect(find.byType(TextFormField), findsNothing);
+
+    await submit(tester, '');
+
+    verify(() => repository.deleteAccount(password: '')).called(1);
+    expect(result, isTrue);
   });
 }

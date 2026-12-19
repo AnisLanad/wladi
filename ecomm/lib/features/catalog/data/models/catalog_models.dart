@@ -331,6 +331,8 @@ abstract class HomeFeedModel with _$HomeFeedModel {
     @Default(<ProductCardModel>[]) List<ProductCardModel> newProducts,
     @Default(<ProductCardModel>[]) List<ProductCardModel> dailyDeals,
     @Default(<ProductCardModel>[]) List<ProductCardModel> bestSellers,
+    // `null` côté API pour un invité ou un profil vide.
+    @JsonKey(defaultValue: <ProductCardModel>[]) List<ProductCardModel>? forYou,
   }) = _HomeFeedModel;
 
   const HomeFeedModel._();
@@ -346,6 +348,7 @@ abstract class HomeFeedModel with _$HomeFeedModel {
     newProducts: newProducts.map((p) => p.toEntity()).toList(),
     dailyDeals: dailyDeals.map((p) => p.toEntity()).toList(),
     bestSellers: bestSellers.map((p) => p.toEntity()).toList(),
+    forYou: (forYou ?? const []).map((p) => p.toEntity()).toList(),
   );
 }
 
@@ -369,6 +372,7 @@ abstract class ProductFacetsModel with _$ProductFacetsModel {
     @Default(<ColorModel>[]) List<ColorModel> colors,
     @Default(<String>[]) List<String> fits,
     @Default(<String>[]) List<String> seasons,
+    @JsonKey(name: 'age_ranges') @Default(<String>[]) List<String> ageRanges,
     PriceBoundsModel? price,
   }) = _ProductFacetsModel;
 
@@ -383,6 +387,7 @@ abstract class ProductFacetsModel with _$ProductFacetsModel {
     colors: colors.map((c) => c.toEntity()).toList(),
     fits: fits,
     seasons: seasons,
+    ageRanges: ageRanges,
     minPrice: price?.min ?? 0,
     maxPrice: price?.max ?? 0,
   );

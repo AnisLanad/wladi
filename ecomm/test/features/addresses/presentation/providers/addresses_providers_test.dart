@@ -58,14 +58,20 @@ void main() {
     });
 
     test('connecté : charge le carnet', () async {
-      when(() => repo.addresses())
-          .thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
       final c = build(AuthStatus.authenticated);
-      expect((await c.read(addressesProvider.future)).map((a) => a.id), ['a', 'b']);
+      expect((await c.read(addressesProvider.future)).map((a) => a.id), [
+        'a',
+        'b',
+      ]);
     });
 
     test('erreur API : état AsyncError avec la Failure', () async {
-      when(() => repo.addresses()).thenAnswer((_) async => throw const NetworkFailure());
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       final c = build(AuthStatus.authenticated);
       await expectLater(
         c.read(addressesProvider.future),
@@ -79,16 +85,18 @@ void main() {
     late ProviderContainer c;
 
     setUp(() async {
-      when(() => repo.addresses())
-          .thenAnswer((_) async => [addr('a', isDefault: true)]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true)]);
       c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
     });
 
     test('create recharge la liste', () async {
       when(() => repo.create(any())).thenAnswer((_) async => addr('b'));
-      when(() => repo.addresses())
-          .thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
       final created = await c.read(addressesProvider.notifier).create(draft);
       expect(created.id, 'b');
       expect(c.read(addressesProvider).value, hasLength(2));
@@ -96,17 +104,18 @@ void main() {
 
     test('save recharge la liste', () async {
       when(() => repo.update('a', any())).thenAnswer((_) async => addr('a'));
-      when(() => repo.addresses())
-          .thenAnswer((_) async => [addr('a', street: 'Nouvelle rue')]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', street: 'Nouvelle rue')]);
       await c.read(addressesProvider.notifier).save('a', draft);
       expect(c.read(addressesProvider).value!.single.street, 'Nouvelle rue');
     });
 
     test('setDefault recharge (le serveur décide du défaut)', () async {
       when(() => repo.setDefault('b')).thenAnswer((_) async => addr('b'));
-      when(() => repo.addresses()).thenAnswer(
-        (_) async => [addr('b', isDefault: true), addr('a')],
-      );
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('b', isDefault: true), addr('a')]);
       await c.read(addressesProvider.notifier).setDefault('b');
       expect(c.read(addressesProvider).value!.first.id, 'b');
       expect(c.read(addressesProvider).value!.first.isDefault, isTrue);
@@ -114,7 +123,10 @@ void main() {
 
     test('create : l\'échec est propagé, la liste reste intacte', () async {
       when(() => repo.create(any())).thenAnswer(
-        (_) async => throw const BusinessFailure('Limite', code: 'ADDRESS_LIMIT_REACHED'),
+        (_) async => throw const BusinessFailure(
+          'Limite',
+          code: 'ADDRESS_LIMIT_REACHED',
+        ),
       );
       await expectLater(
         c.read(addressesProvider.notifier).create(draft),
@@ -123,13 +135,18 @@ void main() {
       expect(c.read(addressesProvider).value, hasLength(1));
     });
 
-    test('la liste reste affichée si le rechargement échoue après succès', () async {
-      when(() => repo.create(any())).thenAnswer((_) async => addr('b'));
-      when(() => repo.addresses()).thenAnswer((_) async => throw const NetworkFailure());
-      await c.read(addressesProvider.notifier).create(draft);
-      expect(c.read(addressesProvider).hasError, isFalse);
-      expect(c.read(addressesProvider).value, hasLength(1));
-    });
+    test(
+      'la liste reste affichée si le rechargement échoue après succès',
+      () async {
+        when(() => repo.create(any())).thenAnswer((_) async => addr('b'));
+        when(
+          () => repo.addresses(),
+        ).thenAnswer((_) async => throw const NetworkFailure());
+        await c.read(addressesProvider.notifier).create(draft);
+        expect(c.read(addressesProvider).hasError, isFalse);
+        expect(c.read(addressesProvider).value, hasLength(1));
+      },
+    );
 
     test('refresh recharge', () async {
       when(() => repo.addresses()).thenAnswer((_) async => [addr('z')]);
@@ -140,20 +157,22 @@ void main() {
 
   group('delete optimiste', () {
     test('retire l\'adresse immédiatement puis recharge', () async {
-      when(() => repo.addresses()).thenAnswer(
-        (_) async => [addr('a', isDefault: true), addr('b')],
-      );
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
       final c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
 
       final states = <List<String>>[];
       c.listen<AsyncValue<List<Address>>>(
         addressesProvider,
-        (_, next) => states.add([for (final a in next.value ?? const <Address>[]) a.id]),
+        (_, next) =>
+            states.add([for (final a in next.value ?? const <Address>[]) a.id]),
       );
       when(() => repo.delete('a')).thenAnswer((_) async {});
-      when(() => repo.addresses())
-          .thenAnswer((_) async => [addr('b', isDefault: true)]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('b', isDefault: true)]);
 
       await c.read(addressesProvider.notifier).delete('a');
       expect(states.first, ['b']); // retrait optimiste
@@ -163,12 +182,14 @@ void main() {
     });
 
     test('rollback + Failure si l\'API échoue', () async {
-      when(() => repo.addresses()).thenAnswer(
-        (_) async => [addr('a', isDefault: true), addr('b')],
-      );
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true), addr('b')]);
       final c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
-      when(() => repo.delete('b')).thenAnswer((_) async => throw const ServerFailure());
+      when(
+        () => repo.delete('b'),
+      ).thenAnswer((_) async => throw const ServerFailure());
 
       await expectLater(
         c.read(addressesProvider.notifier).delete('b'),
@@ -178,10 +199,14 @@ void main() {
     });
 
     test('une erreur brute est mappée en Failure', () async {
-      when(() => repo.addresses()).thenAnswer((_) async => [addr('a', isDefault: true)]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a', isDefault: true)]);
       final c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
-      when(() => repo.delete('a')).thenAnswer((_) async => throw StateError('boom'));
+      when(
+        () => repo.delete('a'),
+      ).thenAnswer((_) async => throw StateError('boom'));
       await expectLater(
         c.read(addressesProvider.notifier).delete('a'),
         throwsA(isA<UnknownFailure>()),
@@ -192,16 +217,18 @@ void main() {
 
   group('defaultAddressProvider', () {
     test('adresse marquée par défaut', () async {
-      when(() => repo.addresses()).thenAnswer(
-        (_) async => [addr('a'), addr('b', isDefault: true)],
-      );
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a'), addr('b', isDefault: true)]);
       final c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
       expect(c.read(defaultAddressProvider)!.id, 'b');
     });
 
     test('à défaut, la première', () async {
-      when(() => repo.addresses()).thenAnswer((_) async => [addr('a'), addr('b')]);
+      when(
+        () => repo.addresses(),
+      ).thenAnswer((_) async => [addr('a'), addr('b')]);
       final c = build(AuthStatus.authenticated);
       await c.read(addressesProvider.future);
       expect(c.read(defaultAddressProvider)!.id, 'a');
@@ -231,8 +258,9 @@ void main() {
 
     test('création : retourne l\'adresse et repasse au repos', () async {
       when(() => repo.create(any())).thenAnswer((_) async => addr('n'));
-      final saved =
-          await c.read(addressFormControllerProvider.notifier).submit(draft);
+      final saved = await c
+          .read(addressFormControllerProvider.notifier)
+          .submit(draft);
       expect(saved!.id, 'n');
       expect(c.read(addressFormControllerProvider).hasError, isFalse);
       verify(() => repo.create(any())).called(1);
@@ -261,11 +289,16 @@ void main() {
       expect(await controller.submit(draft), isNull);
       final state = c.read(addressFormControllerProvider);
       expect(state.hasError, isTrue);
-      expect((state.failure as ValidationFailure).errorFor('phone'), 'Numéro invalide');
+      expect(
+        (state.failure as ValidationFailure).errorFor('phone'),
+        'Numéro invalide',
+      );
     });
 
     test('clearError remet au repos', () async {
-      when(() => repo.create(any())).thenAnswer((_) async => throw const NetworkFailure());
+      when(
+        () => repo.create(any()),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       final controller = c.read(addressFormControllerProvider.notifier);
       await controller.submit(draft);
       expect(c.read(addressFormControllerProvider).hasError, isTrue);
@@ -309,17 +342,20 @@ void main() {
     });
 
     test('shippingQuoteProvider transmet wilaya et sous-total', () async {
-      when(() => shipping.quote(16, subtotal: 4000))
-          .thenAnswer((_) async => quoteOf());
-      final quote =
-          await c.read(shippingQuoteProvider((wilaya: 16, subtotal: 4000)).future);
+      when(
+        () => shipping.quote(16, subtotal: 4000),
+      ).thenAnswer((_) async => quoteOf());
+      final quote = await c.read(
+        shippingQuoteProvider((wilaya: 16, subtotal: 4000)).future,
+      );
       expect(quote.wilayaCode, 16);
       verify(() => shipping.quote(16, subtotal: 4000)).called(1);
     });
 
     test('shippingQuoteProvider : WILAYA_NOT_DELIVERED remonte', () async {
       when(() => shipping.quote(1, subtotal: null)).thenAnswer(
-        (_) async => throw const BusinessFailure('x', code: 'WILAYA_NOT_DELIVERED'),
+        (_) async =>
+            throw const BusinessFailure('x', code: 'WILAYA_NOT_DELIVERED'),
       );
       await expectLater(
         c.read(shippingQuoteProvider((wilaya: 1, subtotal: null)).future),

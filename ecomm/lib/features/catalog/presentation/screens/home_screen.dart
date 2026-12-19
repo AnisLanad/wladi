@@ -155,6 +155,16 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ],
+      if (feed.forYou.isNotEmpty)
+        SliverToBoxAdapter(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SectionHeader(title: 'Pour vos enfants'),
+              ProductCarousel(products: feed.forYou),
+            ],
+          ),
+        ),
       if (feed.newProducts.isNotEmpty)
         carousel('Nouveautés', feed.newProducts, ProductSort.newest),
       if (feed.dailyDeals.isNotEmpty)

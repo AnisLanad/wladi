@@ -51,12 +51,8 @@ void main() {
           limit: any(named: 'limit'),
         ),
       ).thenAnswer(
-        (_) async => const PageResult<Product>(
-          items: [],
-          page: 1,
-          limit: 20,
-          total: 0,
-        ),
+        (_) async =>
+            const PageResult<Product>(items: [], page: 1, limit: 20, total: 0),
       );
       final reviews = MockReviewsRepository();
       when(
@@ -94,10 +90,7 @@ void main() {
       await tester.pumpAndSettle();
       container
           .read(appRouterProvider)
-          .pushNamed(
-            AppRoutes.productDetail,
-            pathParameters: {'slug': 'robe'},
-          );
+          .pushNamed(AppRoutes.productDetail, pathParameters: {'slug': 'robe'});
       await tester.pumpAndSettle();
 
       // Les valeurs du module remplacent celles du catalogue (99 avis / 1.0).

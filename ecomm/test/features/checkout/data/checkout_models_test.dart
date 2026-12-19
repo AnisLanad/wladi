@@ -31,7 +31,10 @@ void main() {
     test('un code inconnu retombe sur cod', () {
       expect(PaymentMethod.fromApi('bitcoin'), PaymentMethod.cod);
       expect(PaymentMethod.fromApi(null), PaymentMethod.cod);
-      expect(PaymentMethod.fromApi('bank_transfer'), PaymentMethod.bankTransfer);
+      expect(
+        PaymentMethod.fromApi('bank_transfer'),
+        PaymentMethod.bankTransfer,
+      );
     });
   });
 
@@ -44,19 +47,25 @@ void main() {
 
     test('resolve : préférence active conservée', () {
       final options = paymentOptions();
-      expect(options.resolve(PaymentMethod.bankTransfer),
-          PaymentMethod.bankTransfer);
+      expect(
+        options.resolve(PaymentMethod.bankTransfer),
+        PaymentMethod.bankTransfer,
+      );
     });
 
     test('resolve : sans préférence, premier moyen actif', () {
       expect(paymentOptions().resolve(null), PaymentMethod.cod);
-      expect(paymentOptions(cod: false).resolve(null),
-          PaymentMethod.bankTransfer);
+      expect(
+        paymentOptions(cod: false).resolve(null),
+        PaymentMethod.bankTransfer,
+      );
     });
 
     test('resolve : préférence désactivée remplacée par le premier actif', () {
-      expect(paymentOptions(cod: false).resolve(PaymentMethod.cod),
-          PaymentMethod.bankTransfer);
+      expect(
+        paymentOptions(cod: false).resolve(PaymentMethod.cod),
+        PaymentMethod.bankTransfer,
+      );
     });
 
     test('resolve : aucun moyen actif → null', () {
@@ -82,10 +91,9 @@ void main() {
     });
 
     test('ligne : nom, catégorie, taille, couleur', () {
-      final line = CheckoutPreviewModel.fromJson(previewJson())
-          .toEntity()
-          .lines
-          .single;
+      final line = CheckoutPreviewModel.fromJson(
+        previewJson(),
+      ).toEntity().lines.single;
       expect(line.productName, 'T-shirt');
       expect(line.categoryName, 'Homme');
       expect(line.size, 'M');
@@ -94,8 +102,9 @@ void main() {
     });
 
     test('adresse résumée : nom, téléphone, ligne rue / commune / wilaya', () {
-      final address =
-          CheckoutPreviewModel.fromJson(previewJson()).toEntity().address;
+      final address = CheckoutPreviewModel.fromJson(
+        previewJson(),
+      ).toEntity().address;
       expect(address.id, 'addr-1');
       expect(address.fullName, 'Amine Benali');
       expect(address.line, '12 rue Didouche, Alger Centre, Alger');
@@ -153,10 +162,7 @@ void main() {
     test('montant illisible → 0', () {
       final json = previewJson();
       (json['summary'] as Map<String, dynamic>)['tax'] = 'abc';
-      expect(
-        CheckoutPreviewModel.fromJson(json).toEntity().summary.tax,
-        0.0,
-      );
+      expect(CheckoutPreviewModel.fromJson(json).toEntity().summary.tax, 0.0);
     });
   });
 

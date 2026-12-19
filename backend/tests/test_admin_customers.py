@@ -158,6 +158,29 @@ def test_detail_stats_and_addresses(admin_client, make_customer):
 
 
 @pytest.mark.django_db
+def test_detail_children_and_interests(admin_client, make_customer):
+    from apps.kids.models import Child, Interest
+
+    u = make_customer("kids@example.com")
+    Child.objects.create(user=u, first_name="Lina", gender="girl", age_range="3-5", position=0)
+    Child.objects.create(user=u, gender="boy", age_range="10-13", position=1)
+    u.interests.add(*Interest.objects.filter(slug__in=["toys-games", "school"]))
+    body = admin_client.get(f"{USERS}/{u.pk}").json()
+    assert [(c["first_name"], c["gender"], c["age_range"]) for c in body["children"]] == [
+        ("Lina", "girl", "3-5"), ("", "boy", "10-13"),
+    ]
+    assert {i["slug"] for i in body["interests"]} == {"toys-games", "school"}
+    assert all("name" in i for i in body["interests"])
+
+
+@pytest.mark.django_db
+def test_detail_without_children_nor_interests(admin_client, make_customer):
+    u = make_customer("nokids@example.com")
+    body = admin_client.get(f"{USERS}/{u.pk}").json()
+    assert body["children"] == [] and body["interests"] == []
+
+
+@pytest.mark.django_db
 def test_detail_no_orders_average_zero(admin_client, make_customer):
     u = make_customer("zero@example.com")
     assert admin_client.get(f"{USERS}/{u.pk}").json()["stats"]["average_order_value"] == "0.00"

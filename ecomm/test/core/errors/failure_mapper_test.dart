@@ -170,7 +170,10 @@ void main() {
     });
 
     test('422 sans details (ou details en liste) : map vide', () {
-      for (final details in [null, ['a']]) {
+      for (final details in [
+        null,
+        ['a'],
+      ]) {
         final failure = mapToFailure(
           _dioType(
             DioExceptionType.badResponse,

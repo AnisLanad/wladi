@@ -51,4 +51,14 @@ urlpatterns = [
         views.SmsTestView.as_view(),
         name="admin-integration-sms-test",
     ),
+    path(
+        "settings/integrations/smtp",
+        views.SmtpIntegrationView.as_view(),
+        name="admin-integration-smtp",
+    ),
+    path(
+        "settings/integrations/smtp/test",
+        views.SmtpTestView.as_view(),
+        name="admin-integration-smtp-test",
+    ),
 ]

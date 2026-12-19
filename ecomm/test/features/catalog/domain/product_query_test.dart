@@ -89,4 +89,42 @@ void main() {
       expect(cleared.q, 'x');
     });
   });
+
+  group('Module 14 : ages', () {
+    test('sérialisés en clé age (liste séparée par des virgules)', () {
+      const query = ProductQuery(ages: ['6-9', '10-13']);
+      expect(query.toQueryParameters(), {'age': '6-9,10-13'});
+    });
+
+    test('omis par défaut', () {
+      expect(
+        const ProductQuery().toQueryParameters().containsKey('age'),
+        isFalse,
+      );
+    });
+
+    test('fromQueryParameters lit age (espaces et vides ignorés)', () {
+      final query = ProductQuery.fromQueryParameters({'age': '0-2, 3-5,,'});
+      expect(query.ages, ['0-2', '3-5']);
+      expect(ProductQuery.fromQueryParameters({'age': ''}).ages, isEmpty);
+    });
+
+    test('aller-retour', () {
+      const query = ProductQuery(ages: ['14-18'], brands: ['zara']);
+      expect(
+        ProductQuery.fromQueryParameters(query.toQueryParameters()),
+        query,
+      );
+    });
+
+    test('compte pour un groupe de filtres actif et clearFilters le vide', () {
+      const query = ProductQuery(ages: ['6-9', '10-13']);
+      expect(query.activeFilterCount, 1);
+      expect(query.clearFilters().ages, isEmpty);
+      expect(
+        const ProductQuery(ages: ['6-9'], brands: ['a']).activeFilterCount,
+        2,
+      );
+    });
+  });
 }

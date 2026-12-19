@@ -72,6 +72,9 @@ abstract final class ContentSlugs {
   static const returnRefundPolicy = 'return-refund-policy';
   static const safetyPrivacy = 'safety-privacy';
   static const legalNotice = 'legal-notice';
+
+  /// Marche à suivre pour supprimer son compte (URL publique exigée par Google Play).
+  static const accountDeletion = 'account-deletion';
 }
 
 /// Sujets du formulaire « Nous contacter ».

@@ -21,7 +21,10 @@ void main() {
 
   group('NotificationTarget.fromData', () {
     test('commande', () {
-      final t = NotificationTarget.fromData({'type': 'order', 'order_id': 'o1'});
+      final t = NotificationTarget.fromData({
+        'type': 'order',
+        'order_id': 'o1',
+      });
       expect(t, const OrderTarget('o1'));
     });
 
@@ -119,9 +122,7 @@ void main() {
     });
 
     test('hasMore faux quand tout est charge', () {
-      final page = notificationPageFromJson(
-        notificationsPageJson(total: 1),
-      );
+      final page = notificationPageFromJson(notificationsPageJson(total: 1));
       expect(page.hasMore, isFalse);
     });
   });

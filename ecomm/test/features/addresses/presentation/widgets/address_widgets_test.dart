@@ -119,7 +119,9 @@ void main() {
       expect(find.text('Aucun résultat'), findsOneWidget);
     });
 
-    testWidgets('petite liste (8 ou moins) : pas de champ de recherche', (t) async {
+    testWidgets('petite liste (8 ou moins) : pas de champ de recherche', (
+      t,
+    ) async {
       await open(t, ['A', 'B', 'C'], (_) {});
       expect(find.byType(TextField), findsNothing);
     });

@@ -49,6 +49,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     final state = ref.watch(authFormControllerProvider(AuthForm.verify));
 
     return AuthScaffold(
+      step: 2,
       title: 'Vérifiez votre email',
       subtitle: 'Saisissez le code à 6 chiffres envoyé à ${widget.email}.',
       errorMessage: authFormMessage(state.failure),

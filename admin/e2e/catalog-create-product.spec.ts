@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // Comptes / données créés par `manage.py seed_dev` (mot de passe DEV_SEED_PASSWORD).
 const ADMIN = {
-  email: "admin@lajouzi.dev",
+  email: "admin@demo.app",
   password: process.env.DEV_SEED_PASSWORD ?? "motdepasse123",
 };
 

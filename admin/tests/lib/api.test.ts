@@ -34,7 +34,9 @@ describe("request / api", () => {
   });
 
   it("204 retourne undefined", async () => {
-    server.use(http.delete(proxyUrl("admin/sessions/1"), () => new HttpResponse(null, { status: 204 })));
+    server.use(
+      http.delete(proxyUrl("admin/sessions/1"), () => new HttpResponse(null, { status: 204 })),
+    );
 
     await expect(api.delete("admin/sessions/1")).resolves.toBeUndefined();
   });
@@ -42,9 +44,12 @@ describe("request / api", () => {
   it("erreur API -> ApiError(status, code, message, details)", async () => {
     server.use(
       http.patch(proxyUrl("admin/settings/general"), () =>
-        HttpResponse.json(apiError("VALIDATION_ERROR", "Invalide.", { timezone: ["Fuseau horaire inconnu."] }), {
-          status: 400,
-        }),
+        HttpResponse.json(
+          apiError("VALIDATION_ERROR", "Invalide.", { timezone: ["Fuseau horaire inconnu."] }),
+          {
+            status: 400,
+          },
+        ),
       ),
     );
 
@@ -88,7 +93,7 @@ describe("request / api", () => {
       }),
     );
 
-    await request("PATCH", "admin/settings/general", { body: toFormData({ store_name: "Lajouzi" }) });
+    await request("PATCH", "admin/settings/general", { body: toFormData({ store_name: "Ecom" }) });
 
     expect(receivedContentType).not.toBeNull();
     expect(receivedContentType).toContain("multipart/form-data");
@@ -97,13 +102,13 @@ describe("request / api", () => {
 
 describe("toFormData", () => {
   it("envoie null comme chaîne vide (effacement)", () => {
-    const form = toFormData({ logo: null, store_name: "Lajouzi" });
+    const form = toFormData({ logo: null, store_name: "Ecom" });
     expect(form.get("logo")).toBe("");
-    expect(form.get("store_name")).toBe("Lajouzi");
+    expect(form.get("store_name")).toBe("Ecom");
   });
 
   it("ignore les valeurs undefined", () => {
-    const form = toFormData({ contact_phone: undefined, store_name: "Lajouzi" });
+    const form = toFormData({ contact_phone: undefined, store_name: "Ecom" });
     expect(form.has("contact_phone")).toBe(false);
   });
 

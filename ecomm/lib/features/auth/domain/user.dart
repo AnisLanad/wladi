@@ -30,6 +30,9 @@ abstract class User with _$User {
     DateTime? birthDate,
     Gender? gender,
     @Default(false) bool isVerified,
+
+    /// Faux pour un compte créé avec Google sans mot de passe défini.
+    @Default(true) bool hasPassword,
     @Default(UserRole.customer) UserRole role,
   }) = _User;
 

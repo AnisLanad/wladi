@@ -16,7 +16,7 @@ const SETTINGS = {
   stopdesk_delivery_days: "2-3",
   excluded_wilayas: [1, 33],
   updated_at: "2026-09-01T10:00:00Z",
-  updated_by: "admin@lajouzi.dz",
+  updated_by: "admin@demo.app",
 };
 
 const WILAYAS = [
@@ -82,8 +82,12 @@ describe("DeliverySettingsForm", () => {
     expect(screen.getByLabelText(/Livraison offerte à partir de/)).toHaveValue("10000");
     expect(screen.getByLabelText(/Délai de livraison à domicile/)).toHaveValue("2-4");
     expect(screen.getByLabelText(/Délai de retrait en stop-desk/)).toHaveValue("2-3");
-    expect(screen.getByRole("button", { name: "Retirer Adrar des wilayas exclues" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Retirer Illizi des wilayas exclues" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Retirer Adrar des wilayas exclues" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Retirer Illizi des wilayas exclues" }),
+    ).toBeInTheDocument();
   });
 
   it("résumé : prix, délais, nombre de wilayas exclues et dernière mise à jour", async () => {
@@ -97,7 +101,7 @@ describe("DeliverySettingsForm", () => {
     expect(screen.getByText(/600,00.*DZD · 2-4 j/)).toBeInTheDocument();
     expect(screen.getByText(/400,00.*DZD · 2-3 j/)).toBeInTheDocument();
     expect(screen.getByText(/10\s?000,00.*DZD/)).toBeInTheDocument();
-    expect(screen.getByText(/par admin@lajouzi\.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/par admin@demo\.app/)).toBeInTheDocument();
   });
 
   it("résumé : « Jamais » si le seuil est vide, mise à jour sans auteur", async () => {
@@ -105,7 +109,7 @@ describe("DeliverySettingsForm", () => {
     renderForm();
     await screen.findByLabelText(/Livraison à domicile \(DA\)/);
     expect(screen.getByText("Jamais")).toBeInTheDocument();
-    expect(screen.queryByText(/par admin@lajouzi\.dz/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/par admin@demo\.app/)).not.toBeInTheDocument();
     expect(screen.getByText(/Dernière mise à jour :/)).toBeInTheDocument();
   });
 

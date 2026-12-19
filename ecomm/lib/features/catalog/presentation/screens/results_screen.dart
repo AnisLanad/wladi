@@ -32,7 +32,6 @@ class ResultsScreen extends ConsumerStatefulWidget {
 }
 
 class _ResultsScreenState extends ConsumerState<ResultsScreen> {
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
   late final _controller = TextEditingController(text: widget.query.q ?? '');
 
   ProductQuery get _query => widget.query;
@@ -71,8 +70,6 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
     final filterCount = _query.activeFilterCount;
 
     return Scaffold(
-      key: _scaffoldKey,
-      endDrawer: FiltersDrawer(initial: _query, onApply: _open),
       body: SafeArea(
         child: Column(
           children: [
@@ -119,7 +116,11 @@ class _ResultsScreenState extends ConsumerState<ResultsScreen> {
                         ? 'Filtrer'
                         : 'Filtrer ($filterCount)',
                     active: filterCount > 0,
-                    onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                    onTap: () => showFiltersDrawer(
+                      context,
+                      initial: _query,
+                      onApply: _open,
+                    ),
                   ),
                   const SizedBox(width: 8),
                   _PillButton(

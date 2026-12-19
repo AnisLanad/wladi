@@ -81,7 +81,9 @@ void main() {
       firstName: 'Nora',
       lastName: 'Ali',
     );
-    when(() => repository.updateProfile(any())).thenAnswer((_) async => updated);
+    when(
+      () => repository.updateProfile(any()),
+    ).thenAnswer((_) async => updated);
     await pump(tester);
 
     await tester.enterText(field(0), 'Nora');

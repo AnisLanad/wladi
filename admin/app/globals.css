@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Design system Lajouzi — page Figma « Colors + Typography ».
+ * Design system Wladi — page Figma « Colors + Typography » (fichier JX8ljdkQyaDYjTf4fydNZI).
  * Mêmes primitives et tokens sémantiques que le mobile
  * (ecomm/lib/core/theme/app_colors.dart). Thème clair uniquement.
  *
@@ -21,35 +21,40 @@
  */
 
 :root {
-  /* Primitives (collection Colors-layer-01, mode 1) */
-  --lj-blue-50: #f5feff;
-  --lj-blue-100: #dbfaff;
-  --lj-blue-500: #2aa4e7;
-  --lj-blue-600: #2080d6;
-  --lj-blue-700: #0a60ad;
-  --lj-yellow-50: #fffde6;
-  --lj-yellow-300: #ffe033;
-  --lj-yellow-500: #ffd600;
-  --lj-yellow-600: #d4b200;
-  --lj-green-50: #eafff2;
-  --lj-green-400: #56ff9a;
-  --lj-green-500: #30fa82;
-  --lj-green-600: #14d161;
-  --lj-green-700: #00a844;
+  /* Primitives (Figma Wladi, collection Colors-layer-01, mode 1 — 2026-11-11) */
+  --lj-blue-50: #f6faff;
+  --lj-blue-100: #e7f1ff;
+  --lj-blue-400: #66a6fc;
+  --lj-blue-500: #3585eb;
+  --lj-blue-600: #2e72cc;
+  --lj-blue-700: #275eac;
+  --lj-pink-50: #fff5f8;
+  --lj-pink-100: #ffe8f0;
+  --lj-pink-500: #fd72a1;
+  --lj-pink-600: #dd5e8a;
+  --lj-yellow-50: #fefcee;
+  --lj-yellow-300: #f8ea82;
+  --lj-yellow-500: #e2c730;
+  --lj-yellow-600: #b5a539;
+  --lj-green-50: #f3f9f8;
+  --lj-green-400: #89c7b4;
+  --lj-green-500: #6ea897;
+  --lj-green-600: #588f7e;
+  --lj-green-700: #457869;
   --lj-red-50: #ffecec;
   --lj-red-400: #ff4d4d;
   --lj-red-500: #e53935;
   --lj-red-600: #c62828;
   --lj-grey-0: #ffffff;
-  --lj-grey-50: #fdfdfd;
-  --lj-grey-100: #f5f5f5;
-  --lj-grey-200: #e5e5e5;
-  --lj-grey-300: #d4d4d4;
-  --lj-grey-400: #a3a3a3;
-  --lj-grey-500: #737373;
-  --lj-grey-700: #4b4b4b;
-  --lj-grey-800: #2e2e2e;
-  --lj-grey-900: #121212;
+  --lj-grey-50: #fdfdfc;
+  --lj-grey-100: #f6f4f0;
+  --lj-grey-200: #eae8e5;
+  --lj-grey-300: #d8d6d5;
+  --lj-grey-400: #aeabaf;
+  --lj-grey-500: #87858c;
+  --lj-grey-700: #585562;
+  --lj-grey-800: #43404f;
+  --lj-grey-900: #292638;
 
   /* Variables shadcn/ui, adossées aux tokens sémantiques */
   --background: var(--lj-grey-50);
@@ -58,7 +63,7 @@
   --card-foreground: var(--lj-grey-900);
   --popover: var(--lj-grey-0);
   --popover-foreground: var(--lj-grey-900);
-  --primary: var(--lj-grey-900);
+  --primary: var(--lj-blue-500);
   --primary-foreground: var(--lj-grey-50);
   --secondary: var(--lj-grey-100);
   --secondary-foreground: var(--lj-grey-900);
@@ -74,9 +79,9 @@
   --chart-1: var(--lj-blue-500);
   --chart-2: var(--lj-green-600);
   --chart-3: var(--lj-yellow-500);
-  --chart-4: var(--lj-red-500);
+  --chart-4: var(--lj-pink-500);
   --chart-5: var(--lj-grey-500);
-  --sidebar: var(--lj-grey-0);
+  --sidebar: var(--lj-blue-50);
   --sidebar-foreground: var(--lj-grey-900);
   --sidebar-primary: var(--lj-blue-500);
   --sidebar-primary-foreground: var(--lj-grey-50);
@@ -138,6 +143,9 @@
   --text-color-success: var(--lj-green-700);
   --text-color-warning: var(--lj-yellow-500);
   --text-color-error: var(--lj-red-500);
+  /* Rose Wladi : valeurs des KPI, montants, mises en avant. */
+  --text-color-highlight: var(--lj-pink-500);
+  --text-color-link: var(--lj-blue-400);
 
   /* --- bg/* -> bg-<token> --- */
   --background-color-page: var(--lj-grey-50);
@@ -150,7 +158,11 @@
   --background-color-success: var(--lj-green-50);
   --background-color-warning: var(--lj-yellow-50);
   --background-color-error: var(--lj-red-50);
-  --background-color-overlay: rgb(23 23 23 / 0.5);
+  --background-color-overlay: rgb(41 38 56 / 0.5);
+  /* Sidebar et header (Dashboard_SideBar / Dashboard_NavBar : bg/main/default). */
+  --background-color-chrome: var(--lj-blue-50);
+  --background-color-highlight: var(--lj-pink-500);
+  --background-color-highlight-subtle: var(--lj-pink-50);
 
   /* --- border/* -> border-<token> --- */
   --border-color-primary: var(--lj-grey-200);
@@ -161,9 +173,10 @@
   --border-color-success: var(--lj-green-400);
   --border-color-warning: var(--lj-yellow-300);
   --border-color-error: var(--lj-red-400);
+  --border-color-highlight: var(--lj-pink-500);
 
   /* --- icon/*, button/*, input/*, alert/*, nav/* (toutes propriétés) --- */
-  --color-icon-primary: var(--lj-grey-900);
+  --color-icon-primary: var(--lj-grey-700);
   --color-icon-secondary: var(--lj-grey-500);
   --color-icon-tertiary: var(--lj-grey-300);
   --color-icon-main: var(--lj-blue-500);
@@ -171,17 +184,17 @@
   --color-icon-warning: var(--lj-yellow-600);
   --color-icon-error: var(--lj-red-500);
 
-  --color-button-primary-bg: var(--lj-grey-900);
-  --color-button-primary-bg-hover: var(--lj-grey-800);
-  --color-button-primary-bg-pressed: var(--lj-grey-700);
+  --color-button-primary-bg: var(--lj-blue-500);
+  --color-button-primary-bg-hover: var(--lj-blue-600);
+  --color-button-primary-bg-pressed: var(--lj-blue-700);
   --color-button-primary-bg-disabled: var(--lj-grey-200);
   --color-button-primary-text: var(--lj-grey-50);
-  --color-button-primary-text-disabled: var(--lj-grey-400);
+  --color-button-primary-text-disabled: var(--lj-grey-0);
   --color-button-secondary-bg: var(--lj-grey-0);
   --color-button-secondary-bg-hover: var(--lj-grey-100);
   --color-button-secondary-bg-pressed: var(--lj-grey-200);
-  --color-button-secondary-border: var(--lj-grey-300);
-  --color-button-secondary-text: var(--lj-grey-900);
+  --color-button-secondary-border: var(--lj-grey-200);
+  --color-button-secondary-text: var(--lj-grey-700);
   --color-button-tertiary-text: var(--lj-blue-500);
   --color-button-tertiary-text-hover: var(--lj-blue-600);
   --color-button-tertiary-bg-hover: var(--lj-blue-50);
@@ -216,15 +229,17 @@
   --color-alert-info-text: var(--lj-blue-600);
 
   --color-nav-item-active: var(--lj-blue-500);
-  --color-nav-item-active-bg: var(--lj-blue-50);
-  --color-nav-item-inactive: var(--lj-grey-700);
+  --color-nav-item-active-bg: var(--lj-blue-100);
+  --color-nav-item-inactive: var(--lj-grey-500);
 
-  --color-kpi-highlight-from: var(--lj-blue-500);
-  --color-kpi-highlight-to: var(--lj-blue-600);
+  /* Carte « Revenue » rose (Figma Wladi, Stats cards). */
+  --color-kpi-highlight-from: var(--lj-pink-500);
+  --color-kpi-highlight-to: var(--lj-pink-600);
 
-  /* --- Typographie : famille Outfit, letter-spacing -2 %, échelle Desktop/* --- */
-  --font-sans: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  /* --- Typographie : famille Nunito Sans, letter-spacing -2 %, échelle Desktop/* --- */
+  /* Les glyphes arabes (locale ar) retombent sur Tajawal (styles Arabic/* du Figma). */
+  --font-sans: var(--font-nunito), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-nunito), var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   --tracking-lj: -0.02em;
 
   --text-display-1: 8rem; /* 128 */
@@ -270,5 +285,13 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+  /* Arabe : pas de letter-spacing négatif (lettres liées) et icônes directionnelles en miroir. */
+  html[dir="rtl"] {
+    letter-spacing: normal;
+  }
+  [dir="rtl"]
+    :is(.lucide-chevron-right, .lucide-chevron-left, .lucide-arrow-left, .lucide-arrow-right) {
+    transform: scaleX(-1);
   }
 }

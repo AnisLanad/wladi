@@ -33,13 +33,11 @@ void main() {
   });
 
   test('build : charge la premiere page et met a jour le compteur', () async {
-    when(
-      () => repo.notifications(limit: any(named: 'limit')),
-    ).thenAnswer(
-      (_) async => notificationPage(
-        [appNotification(id: 1), appNotification(id: 2)],
-        unread: 2,
-      ),
+    when(() => repo.notifications(limit: any(named: 'limit'))).thenAnswer(
+      (_) async => notificationPage([
+        appNotification(id: 1),
+        appNotification(id: 2),
+      ], unread: 2),
     );
     final container = build(unread: 2);
     final state = await container.read(notificationsListProvider.future);
@@ -63,10 +61,10 @@ void main() {
   group('loadMore', () {
     test('ajoute la page suivante sans doublons', () async {
       when(() => repo.notifications(limit: any(named: 'limit'))).thenAnswer(
-        (_) async => notificationPage(
-          [appNotification(id: 1), appNotification(id: 2)],
-          total: 4,
-        ),
+        (_) async => notificationPage([
+          appNotification(id: 1),
+          appNotification(id: 2),
+        ], total: 4),
       );
       when(
         () => repo.notifications(page: 2, limit: any(named: 'limit')),
@@ -87,9 +85,9 @@ void main() {
     });
 
     test('rien a charger : pas d\'appel supplementaire', () async {
-      when(() => repo.notifications(limit: any(named: 'limit'))).thenAnswer(
-        (_) async => notificationPage([appNotification(id: 1)]),
-      );
+      when(
+        () => repo.notifications(limit: any(named: 'limit')),
+      ).thenAnswer((_) async => notificationPage([appNotification(id: 1)]));
       final container = build();
       await container.read(notificationsListProvider.future);
       await container.read(notificationsListProvider.notifier).loadMore();
@@ -223,7 +221,9 @@ void main() {
 
   test('refresh : recharge depuis l\'API', () async {
     var calls = 0;
-    when(() => repo.notifications(limit: any(named: 'limit'))).thenAnswer((_) async {
+    when(() => repo.notifications(limit: any(named: 'limit'))).thenAnswer((
+      _,
+    ) async {
       calls++;
       return notificationPage([appNotification(id: calls)]);
     });

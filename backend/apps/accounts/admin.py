@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import DeviceSession, OtpCode, User
+from .models import DeviceSession, OtpCode, SocialAccount, User
 
 
 @admin.register(User)
@@ -36,3 +36,11 @@ class DeviceSessionAdmin(admin.ModelAdmin):
     list_display = ("user", "user_agent", "ip_address", "last_seen_at", "revoked_at")
     search_fields = ("user__email", "user_agent")
     readonly_fields = ("current_jti",)
+
+
+@admin.register(SocialAccount)
+class SocialAccountAdmin(admin.ModelAdmin):
+    list_display = ("user", "provider", "email", "created_at", "last_login_at")
+    list_filter = ("provider",)
+    search_fields = ("user__email", "email", "uid")
+    readonly_fields = ("uid", "created_at", "last_login_at")

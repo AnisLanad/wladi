@@ -46,9 +46,9 @@ void main() {
       for (final id in ['c', 'b', 'a']) {
         await local.add(id); // ordre final : a, b, c
       }
-      when(() => remote.productsByIds(['c'])).thenAnswer(
-        (_) async => [product('c')],
-      );
+      when(
+        () => remote.productsByIds(['c']),
+      ).thenAnswer((_) async => [product('c')]);
 
       final page = await repository.favorites(page: 2, limit: 2);
 
@@ -61,9 +61,9 @@ void main() {
       for (final id in ['c', 'b', 'a']) {
         await local.add(id);
       }
-      when(() => remote.productsByIds(['a', 'b', 'c'])).thenAnswer(
-        (_) async => [product('c'), product('a'), product('b')],
-      );
+      when(
+        () => remote.productsByIds(['a', 'b', 'c']),
+      ).thenAnswer((_) async => [product('c'), product('a'), product('b')]);
 
       final page = await repository.favorites();
 
@@ -97,9 +97,7 @@ void main() {
 
     test('delegue ids / list / add / remove au datasource', () async {
       when(() => remote.ids()).thenAnswer((_) async => {'a'});
-      when(
-        () => remote.list(page: 3, limit: 10),
-      ).thenAnswer(
+      when(() => remote.list(page: 3, limit: 10)).thenAnswer(
         (_) async =>
             PageResult(items: [product('a')], page: 3, limit: 10, total: 21),
       );

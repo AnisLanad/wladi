@@ -143,7 +143,7 @@ function GeneralSettingsEditor({ settings }: { settings: StoreSettings }) {
               <Input
                 id="contact_email"
                 type="email"
-                placeholder="contact@lajouzi.dz"
+                placeholder="contact@demo.app"
                 aria-invalid={Boolean(errors.contact_email)}
                 {...form.register("contact_email")}
               />
@@ -210,7 +210,7 @@ function GeneralSettingsEditor({ settings }: { settings: StoreSettings }) {
               <div
                 role="radiogroup"
                 aria-label={t("interfaceLanguage")}
-                className="grid grid-cols-2 gap-4"
+                className="grid grid-cols-3 gap-4"
               >
                 {locales.map((locale) => (
                   <button
@@ -237,7 +237,12 @@ function GeneralSettingsEditor({ settings }: { settings: StoreSettings }) {
 
       <SectionCard title={t("about")}>
         <div className="flex items-center gap-3">
-          <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-main">
+          <div
+            className={cn(
+              "flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md",
+              logoSrc ? "border border-primary bg-surface p-1.5" : "bg-main",
+            )}
+          >
             {logoSrc ? (
               <Image
                 src={logoSrc}
@@ -245,7 +250,7 @@ function GeneralSettingsEditor({ settings }: { settings: StoreSettings }) {
                 width={56}
                 height={56}
                 unoptimized
-                className="size-full object-cover"
+                className="size-full object-contain"
               />
             ) : (
               <span className="text-headline-3 text-inverse">
@@ -296,13 +301,13 @@ function GeneralSettingsEditor({ settings }: { settings: StoreSettings }) {
         )}
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-3">
           <dt className="text-secondary">{t("phone")}</dt>
-          <dd className="truncate text-right">{values.contact_phone || "—"}</dd>
+          <dd className="truncate text-end">{values.contact_phone || "—"}</dd>
           <dt className="text-secondary">{t("email")}</dt>
-          <dd className="truncate text-right">{values.contact_email || "—"}</dd>
+          <dd className="truncate text-end">{values.contact_email || "—"}</dd>
           <dt className="text-secondary">{t("currency")}</dt>
-          <dd className="text-right">{values.currency}</dd>
+          <dd className="text-end">{values.currency}</dd>
           <dt className="text-secondary">{t("language")}</dt>
-          <dd className="text-right">
+          <dd className="text-end">
             {values.default_language ? tl(values.default_language) : "—"}
           </dd>
         </dl>

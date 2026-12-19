@@ -68,7 +68,7 @@ export function ReviewDialog({
                 <ReviewStatusBadge status={review.status} />
                 {review.order && (
                   <Link href={`/orders/${review.order.id}`} className="text-main hover:underline">
-                    #{review.order.number}
+                    <bdi dir="ltr">#{review.order.number}</bdi>
                   </Link>
                 )}
               </div>

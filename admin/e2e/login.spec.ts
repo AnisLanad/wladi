@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 
 // Comptes créés par `manage.py seed_dev` (mot de passe DEV_SEED_PASSWORD).
 const ADMIN = {
-  email: "admin@lajouzi.dev",
+  email: "admin@demo.app",
   password: process.env.DEV_SEED_PASSWORD ?? "motdepasse123",
 };
-const CUSTOMER = { email: "client@lajouzi.dev", password: ADMIN.password };
+const CUSTOMER = { email: "client@demo.app", password: ADMIN.password };
 
 test.describe("connexion au back-office", () => {
   test("redirige vers /login puis vers la page demandée après connexion", async ({ page }) => {

@@ -12,12 +12,12 @@ def test_seed_dev_cree_admin_et_client(django_user_model, settings):
 
     call_command("seed_dev")
 
-    admin = django_user_model.objects.get(email="admin@lajouzi.dev")
+    admin = django_user_model.objects.get(email="admin@demo.app")
     assert admin.is_staff is True
     assert admin.is_superuser is True
 
-    client_user = django_user_model.objects.get(email="client@lajouzi.dev")
-    assert client_user.email == "client@lajouzi.dev"
+    client_user = django_user_model.objects.get(email="client@demo.app")
+    assert client_user.email == "client@demo.app"
 
     password = os.getenv("DEV_SEED_PASSWORD", "motdepasse123")
     assert admin.check_password(password) is True
@@ -31,8 +31,8 @@ def test_seed_dev_est_idempotent(django_user_model, settings):
     call_command("seed_dev")
     call_command("seed_dev")
 
-    assert django_user_model.objects.filter(email="admin@lajouzi.dev").count() == 1
-    assert django_user_model.objects.filter(email="client@lajouzi.dev").count() == 1
+    assert django_user_model.objects.filter(email="admin@demo.app").count() == 1
+    assert django_user_model.objects.filter(email="client@demo.app").count() == 1
 
 
 @pytest.mark.django_db

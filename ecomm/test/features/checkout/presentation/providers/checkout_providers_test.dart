@@ -43,8 +43,9 @@ void main() {
       final preview = await notifier().applyCoupon(request, '  PROMO ');
       expect(preview.summary.total, 2600);
       expect(state().couponCode, 'PROMO');
-      final sent = verify(() => repo.preview(captureAny())).captured.single
-          as CheckoutRequest;
+      final sent =
+          verify(() => repo.preview(captureAny())).captured.single
+              as CheckoutRequest;
       expect(sent.couponCode, 'PROMO');
     });
 
@@ -93,8 +94,9 @@ void main() {
       await notifier().applyCoupon(request, 'PROMO');
       final order = await notifier().placeOrder(request);
       expect(order.id, 'o1');
-      final sent = verify(() => repo.placeOrder(captureAny())).captured.single
-          as CheckoutRequest;
+      final sent =
+          verify(() => repo.placeOrder(captureAny())).captured.single
+              as CheckoutRequest;
       expect(sent.paymentMethod, PaymentMethod.bankTransfer);
       expect(sent.couponCode, 'PROMO');
     });
@@ -105,8 +107,9 @@ void main() {
       await notifier().placeOrder(
         request.copyWith(paymentMethod: PaymentMethod.cod, couponCode: 'X'),
       );
-      final sent = verify(() => repo.placeOrder(captureAny())).captured.single
-          as CheckoutRequest;
+      final sent =
+          verify(() => repo.placeOrder(captureAny())).captured.single
+              as CheckoutRequest;
       expect(sent.paymentMethod, PaymentMethod.cod);
       expect(sent.couponCode, 'X');
     });
@@ -140,8 +143,9 @@ void main() {
 
   group('providers de lecture', () {
     test('paymentOptionsProvider', () async {
-      when(() => repo.paymentOptions())
-          .thenAnswer((_) async => paymentOptions());
+      when(
+        () => repo.paymentOptions(),
+      ).thenAnswer((_) async => paymentOptions());
       final options = await container.read(paymentOptionsProvider.future);
       expect(options.methods.length, 2);
     });
@@ -159,8 +163,9 @@ void main() {
     test('checkoutPreviewProvider : une requête par valeur', () async {
       when(() => repo.preview(any())).thenAnswer((_) async => previewOf());
       final sub = container.listen(checkoutPreviewProvider(request), (_, _) {});
-      final preview =
-          await container.read(checkoutPreviewProvider(request).future);
+      final preview = await container.read(
+        checkoutPreviewProvider(request).future,
+      );
       expect(preview.summary.itemCount, 2);
       sub.close();
     });
@@ -182,18 +187,23 @@ void main() {
       ).thenAnswer((_) async => placedOrder(status: 'cancelled'));
 
       final sub = container.listen(placedOrderProvider('o1'), (_, _) {});
-      expect((await container.read(placedOrderProvider('o1').future)).status,
-          'received');
+      expect(
+        (await container.read(placedOrderProvider('o1').future)).status,
+        'received',
+      );
 
       final cancelled = await container
           .read(orderActionsProvider)
           .cancel('o1', reason: 'changed_mind', note: 'x');
       expect(cancelled.isCancelled, isTrue);
-      expect((await container.read(placedOrderProvider('o1').future)).status,
-          'cancelled');
+      expect(
+        (await container.read(placedOrderProvider('o1').future)).status,
+        'cancelled',
+      );
       expect(reads, 2);
-      verify(() => repo.cancel('o1', reason: 'changed_mind', note: 'x'))
-          .called(1);
+      verify(
+        () => repo.cancel('o1', reason: 'changed_mind', note: 'x'),
+      ).called(1);
       sub.close();
     });
 
@@ -209,7 +219,9 @@ void main() {
           bytes: any(named: 'bytes'),
           filename: any(named: 'filename'),
         ),
-      ).thenAnswer((_) async => placedOrder(method: PaymentMethod.bankTransfer));
+      ).thenAnswer(
+        (_) async => placedOrder(method: PaymentMethod.bankTransfer),
+      );
 
       final sub = container.listen(placedOrderProvider('o1'), (_, _) {});
       await container.read(placedOrderProvider('o1').future);

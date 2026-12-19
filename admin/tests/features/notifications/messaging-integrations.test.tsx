@@ -34,7 +34,7 @@ const FCM_ON = {
   client_email: "push@lajouzi-prod.iam.gserviceaccount.com",
   devices_count: 1250,
   connected_at: "2026-09-01T10:00:00Z",
-  connected_by: "admin@lajouzi.dz",
+  connected_by: "admin@demo.app",
 };
 
 const PROVIDERS = [
@@ -53,9 +53,9 @@ const SMS_ON = {
   is_connected: true,
   name: "Twilio",
   sms_provider: "twilio",
-  credentials: { account_sid: "AC123", auth_token: "••••••••cret", sender: "Lajouzi" },
+  credentials: { account_sid: "AC123", auth_token: "••••••••cret", sender: "Ecom" },
   connected_at: "2026-09-01T10:00:00Z",
-  connected_by: "admin@lajouzi.dz",
+  connected_by: "admin@demo.app",
 };
 
 const SERVICE_ACCOUNT = JSON.stringify({
@@ -231,11 +231,11 @@ describe("FcmCard - connecté", () => {
     const { container } = render(<FcmCard />);
     expect(await screen.findByText("Connecté")).toBeInTheDocument();
     expect(screen.getByDisplayValue("lajouzi-prod")).toHaveAttribute("readonly");
-    expect(
-      screen.getByDisplayValue("push@lajouzi-prod.iam.gserviceaccount.com"),
-    ).toHaveAttribute("readonly");
+    expect(screen.getByDisplayValue("push@lajouzi-prod.iam.gserviceaccount.com")).toHaveAttribute(
+      "readonly",
+    );
     expect(screen.getByText(/1.250 appareils enregistrés/)).toBeInTheDocument();
-    expect(screen.getByText(/Connecté le .* par admin@lajouzi\.dz/)).toBeInTheDocument();
+    expect(screen.getByText(/Connecté le .* par admin@demo\.app/)).toBeInTheDocument();
     expect(container.textContent).not.toContain("PRIVATE KEY");
     expect(screen.queryByRole("button", { name: "Connecter" })).not.toBeInTheDocument();
   });
@@ -251,7 +251,9 @@ describe("FcmCard - connecté", () => {
     );
     render(<FcmCard />);
     fireEvent.click(await screen.findByRole("button", { name: "Tester la connexion" }));
-    expect(await screen.findByText("Connexion à Firebase Cloud Messaging réussie.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Connexion à Firebase Cloud Messaging réussie."),
+    ).toBeInTheDocument();
     expect(called).toBe(true);
   });
 
@@ -313,7 +315,9 @@ describe("FcmCard - connecté", () => {
       http.get(FCM, () => HttpResponse.json({ ...FCM_ON, last_error: "Compte refusé (401)." })),
     );
     render(<FcmCard />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("Dernière erreur : Compte refusé (401).");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Dernière erreur : Compte refusé (401).",
+    );
   });
 });
 
@@ -355,8 +359,10 @@ describe("SmsCard", () => {
       }),
     );
     render(<SmsCard />);
-    fireEvent.change(await screen.findByLabelText(/Expéditeur/), { target: { value: "Lajouzi" } });
-    fireEvent.change(screen.getByLabelText(/Identifiant du compte/), { target: { value: "AC123" } });
+    fireEvent.change(await screen.findByLabelText(/Expéditeur/), { target: { value: "Ecom" } });
+    fireEvent.change(screen.getByLabelText(/Identifiant du compte/), {
+      target: { value: "AC123" },
+    });
     fireEvent.change(screen.getByLabelText(/Jeton d'authentification/), {
       target: { value: "secret-token" },
     });
@@ -366,7 +372,7 @@ describe("SmsCard", () => {
       provider: "twilio",
       account_sid: "AC123",
       auth_token: "secret-token",
-      sender: "Lajouzi",
+      sender: "Ecom",
     });
     expect(await screen.findByDisplayValue("••••••••cret")).toHaveAttribute("readonly");
     expect(screen.queryByDisplayValue("secret-token")).not.toBeInTheDocument();
@@ -423,7 +429,7 @@ describe("SmsCard", () => {
     );
     render(<SmsCard />);
     expect(await screen.findByDisplayValue("Twilio")).toHaveAttribute("readonly");
-    expect(screen.getByDisplayValue("Lajouzi")).toHaveAttribute("readonly");
+    expect(screen.getByDisplayValue("Ecom")).toHaveAttribute("readonly");
     expect(screen.getByDisplayValue("••••••••cret")).toHaveAttribute("readonly");
 
     fireEvent.click(screen.getByRole("button", { name: "Tester la connexion" }));

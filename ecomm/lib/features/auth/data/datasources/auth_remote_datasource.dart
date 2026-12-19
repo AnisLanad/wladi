@@ -18,6 +18,15 @@ class AuthRemoteDataSource {
         ),
       );
 
+  /// Échange un jeton d'identité Firebase (connexion Google) contre une session.
+  Future<AuthSessionModel> googleLogin(String idToken) async =>
+      AuthSessionModel.fromJson(
+        await _api.post<Map<String, dynamic>>(
+          ApiEndpoints.authGoogle,
+          data: {'id_token': idToken},
+        ),
+      );
+
   Future<void> register(Map<String, dynamic> body) =>
       _api.post<Map<String, dynamic>>(ApiEndpoints.authRegister, data: body);
 

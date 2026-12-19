@@ -86,6 +86,13 @@ class PushController extends Notifier<PushEvent?> {
     state = PushReceived(message);
   }
 
+  /// Écran « Activer les notifications » du parcours Wladi (Module 14) :
+  /// demande l'autorisation système puis enregistre l'appareil.
+  Future<void> enable() async {
+    if (ref.read(authStatusProvider) != AuthStatus.authenticated) return;
+    await _registerCurrentDevice();
+  }
+
   Future<void> _registerCurrentDevice() async {
     final service = ref.read(pushServiceProvider);
     await _safely(service.requestPermission);
@@ -110,9 +117,13 @@ class PushController extends Notifier<PushEvent?> {
 
   /// À appeler **avant** la déconnexion : retire le jeton côté API puis
   /// l'invalide localement. Les erreurs sont ignorées.
-  Future<void> unregister() async {
+  ///
+  /// [remote] faux après la suppression du compte : l'API a déjà retiré les
+  /// appareils et révoqué la session, un appel serait refusé (401) et
+  /// déclencherait la redirection « session expirée ».
+  Future<void> unregister({bool remote = true}) async {
     final service = ref.read(pushServiceProvider);
-    final token = _registeredToken ?? await service.token();
+    final token = remote ? _registeredToken ?? await service.token() : null;
     if (token != null) {
       await _safely(
         () => ref.read(notificationsRepositoryProvider).unregisterDevice(token),

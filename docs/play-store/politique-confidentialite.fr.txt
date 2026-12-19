@@ -1,0 +1,59 @@
+Dernière mise à jour : 11 novembre 2026
+
+Wladi est une application d'achat en ligne destinée aux parents, qui y commandent vêtements, fournitures scolaires, jouets et équipements de sport pour leurs enfants de 0 à 18 ans. Elle est éditée par Wladi. La présente politique explique quelles données nous collectons, pourquoi, et comment exercer vos droits.
+
+À qui s'adresse l'application
+
+Wladi s'adresse aux adultes (parents et tuteurs). Elle n'est pas destinée à être utilisée par des enfants et nous ne collectons sciemment aucune donnée directement auprès d'un enfant. Les comptes sont créés par des adultes.
+
+Données que nous collectons
+
+Compte : nom, adresse email, numéro de téléphone, mot de passe (stocké sous forme hachée, jamais lisible) et, si vous choisissez « Continuer avec Google », l'identifiant et l'email de votre compte Google.
+
+Profils enfants (facultatif) : pour personnaliser les suggestions, vous pouvez indiquer pour chaque enfant un prénom (facultatif), un genre et une tranche d'âge, ainsi que vos centres d'intérêt. Nous ne demandons ni date de naissance, ni photo, ni aucune autre information sur l'enfant.
+
+Livraison : adresses de livraison (wilaya, commune, adresse, nom et téléphone du destinataire).
+
+Commandes : produits commandés, montants, mode de paiement, historique et suivi des commandes, avis que vous publiez.
+
+Paiement : si vous payez par virement, la photo ou le fichier du reçu que vous envoyez. Nous ne collectons aucun numéro de carte bancaire.
+
+Photos : uniquement celles que vous choisissez d'envoyer (reçu de paiement, photo jointe à une demande). L'application n'accède pas à votre galerie sans action de votre part.
+
+Appareil : un identifiant de notification (jeton Firebase Cloud Messaging) si vous acceptez les notifications, et la liste de vos sessions actives (type d'appareil, date de connexion).
+
+Messages : le contenu des demandes que vous envoyez au service client.
+
+Nous ne collectons pas votre position géographique, vos contacts, ni de données publicitaires. L'application ne contient aucune publicité.
+
+Pourquoi nous utilisons ces données
+
+Créer et sécuriser votre compte ; préparer, livrer et suivre vos commandes ; vous appeler pour confirmer une commande ; vérifier un paiement par virement ; vous envoyer les notifications liées à vos commandes et, si vous l'acceptez, des offres ; personnaliser les produits proposés selon l'âge de vos enfants ; répondre à vos demandes ; prévenir la fraude.
+
+Avec qui elles sont partagées
+
+Nous ne vendons aucune donnée. Elles sont transmises uniquement à nos prestataires, pour les besoins du service : le transporteur (nom, téléphone et adresse du destinataire, pour livrer le colis), Google Firebase (connexion avec Google et envoi des notifications) et notre hébergeur. Elles peuvent être communiquées aux autorités si la loi l'exige.
+
+Sécurité
+
+Les échanges entre l'application et nos serveurs sont chiffrés (HTTPS). Les mots de passe sont hachés et les jetons de connexion sont conservés dans le stockage sécurisé de votre appareil.
+
+Durée de conservation
+
+Vos données sont conservées tant que votre compte existe. Après suppression du compte, vos données personnelles sont effacées ; les informations de commande nécessaires à nos obligations comptables et légales sont conservées pendant la durée imposée par la loi, sans lien avec votre compte.
+
+Vos droits
+
+Vous pouvez consulter et modifier vos informations, vos adresses et les profils de vos enfants à tout moment dans l'application (Profil). Vous pouvez désactiver les notifications dans Profil › Paramètres ou dans les réglages de votre téléphone. Conformément à la loi algérienne n° 18-07 relative à la protection des données à caractère personnel, vous disposez d'un droit d'accès, de rectification, d'opposition et de suppression.
+
+Suppression du compte
+
+Vous pouvez supprimer votre compte et les données associées à tout moment : dans l'application, Profil › Paramètres › Supprimer mon compte ; ou en écrivant à ma_tabti@esi.dz. La marche à suivre détaillée est décrite sur la page « Suppression du compte » : https://ecom-webapp-delta.vercel.app/#/pages/account-deletion
+
+Modifications
+
+Cette politique peut évoluer. Toute modification importante vous sera signalée dans l'application.
+
+Contact
+
+Pour toute question : ma_tabti@esi.dz

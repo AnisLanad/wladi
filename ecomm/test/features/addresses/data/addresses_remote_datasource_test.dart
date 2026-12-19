@@ -34,8 +34,9 @@ void main() {
 
   group('datasource', () {
     test('addresses : parse la liste', () async {
-      when(() => api.get<Map<String, dynamic>>(ApiEndpoints.addresses))
-          .thenAnswer(
+      when(
+        () => api.get<Map<String, dynamic>>(ApiEndpoints.addresses),
+      ).thenAnswer(
         (_) async => {
           'data': [addressJson('a', isDefault: true), addressJson('b')],
           'meta': {'total': 2},
@@ -47,8 +48,9 @@ void main() {
     });
 
     test('liste : data absent → vide', () async {
-      when(() => api.get<Map<String, dynamic>>(ApiEndpoints.addresses))
-          .thenAnswer((_) async => <String, dynamic>{});
+      when(
+        () => api.get<Map<String, dynamic>>(ApiEndpoints.addresses),
+      ).thenAnswer((_) async => <String, dynamic>{});
       expect(await ds.addresses(), isEmpty);
     });
 
@@ -61,12 +63,14 @@ void main() {
       ).thenAnswer((_) async => addressJson('new'));
       final created = await ds.create(draft);
       expect(created.id, 'new');
-      final sent = verify(
-        () => api.post<Map<String, dynamic>>(
-          ApiEndpoints.addresses,
-          data: captureAny(named: 'data'),
-        ),
-      ).captured.single as Map<String, dynamic>;
+      final sent =
+          verify(
+                () => api.post<Map<String, dynamic>>(
+                  ApiEndpoints.addresses,
+                  data: captureAny(named: 'data'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
       expect(sent['wilaya'], 16);
       expect(sent['commune'], 1601);
       expect(sent['phone'], '+213550123456');
@@ -83,8 +87,9 @@ void main() {
     });
 
     test('delete et setDefault', () async {
-      when(() => api.delete<void>(ApiEndpoints.address('a')))
-          .thenAnswer((_) async {});
+      when(
+        () => api.delete<void>(ApiEndpoints.address('a')),
+      ).thenAnswer((_) async {});
       when(
         () => api.post<Map<String, dynamic>>(ApiEndpoints.addressDefault('a')),
       ).thenAnswer((_) async => addressJson('a', isDefault: true));
@@ -95,10 +100,14 @@ void main() {
     });
 
     test('wilayas', () async {
-      when(() => api.get<Map<String, dynamic>>(ApiEndpoints.geoWilayas))
-          .thenAnswer(
+      when(
+        () => api.get<Map<String, dynamic>>(ApiEndpoints.geoWilayas),
+      ).thenAnswer(
         (_) async => {
-          'data': [wilayaJson(), wilayaJson(code: 1, name: 'Adrar', isDelivered: false)],
+          'data': [
+            wilayaJson(),
+            wilayaJson(code: 1, name: 'Adrar', isDelivered: false),
+          ],
         },
       );
       final wilayas = await ds.wilayas();
@@ -152,18 +161,25 @@ void main() {
           ApiEndpoints.shippingQuote,
           query: any(named: 'query'),
         ),
-      ).thenThrow(const BusinessFailure('Non livrée', code: 'WILAYA_NOT_DELIVERED'));
+      ).thenThrow(
+        const BusinessFailure('Non livrée', code: 'WILAYA_NOT_DELIVERED'),
+      );
       expect(
         ds.quote(1),
         throwsA(
-          isA<BusinessFailure>().having((f) => f.code, 'code', 'WILAYA_NOT_DELIVERED'),
+          isA<BusinessFailure>().having(
+            (f) => f.code,
+            'code',
+            'WILAYA_NOT_DELIVERED',
+          ),
         ),
       );
     });
 
     test('info', () async {
-      when(() => api.get<Map<String, dynamic>>(ApiEndpoints.shippingInfo))
-          .thenAnswer(
+      when(
+        () => api.get<Map<String, dynamic>>(ApiEndpoints.shippingInfo),
+      ).thenAnswer(
         (_) async => {
           'home': optionJson('home'),
           'stopdesk': optionJson('stopdesk', fee: '400.00'),
@@ -201,7 +217,10 @@ void main() {
           query: any(named: 'query'),
         ),
       ).thenAnswer(
-        (_) async => {'data': [], 'meta': {'available': false}},
+        (_) async => {
+          'data': [],
+          'meta': {'available': false},
+        },
       );
       final list = await ds.stopdesks(16);
       expect(list.available, isFalse);
@@ -244,7 +263,9 @@ void main() {
       final quote = quoteOf();
       when(() => remote.wilayas()).thenAnswer((_) async => [alger]);
       when(() => remote.communes(16)).thenAnswer((_) async => [babEzzouar]);
-      when(() => remote.quote(16, subtotal: 100)).thenAnswer((_) async => quote);
+      when(
+        () => remote.quote(16, subtotal: 100),
+      ).thenAnswer((_) async => quote);
       expect(await repo.wilayas(), [alger]);
       expect(await repo.communes(16), [babEzzouar]);
       expect(await repo.quote(16, subtotal: 100), quote);
@@ -252,8 +273,9 @@ void main() {
 
     test('les erreurs (Failure) remontent telles quelles', () {
       final repo = RemoteAddressesRepository(remote);
-      when(() => remote.addresses())
-          .thenAnswer((_) async => throw const NetworkFailure());
+      when(
+        () => remote.addresses(),
+      ).thenAnswer((_) async => throw const NetworkFailure());
       expect(repo.addresses(), throwsA(isA<NetworkFailure>()));
     });
   });
